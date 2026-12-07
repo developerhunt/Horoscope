@@ -145,7 +145,8 @@ export const InputForm: React.FC<InputFormProps> = ({
   // Debounced input handler for Place of Birth (350ms delay)
   // Strictly DO NOT show any suggestions or dropdown when user merely clicks or has < 3 chars
   const handleCityInput = (val: string) => {
-    handleChange('pob', val);
+    setFormData(prev => ({ ...prev, pob: val, lat: undefined, lon: undefined, timezone: undefined }));
+    setSelectedCoordinates(null);
 
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);

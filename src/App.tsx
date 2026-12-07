@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { HoroscopeInput, HoroscopeData } from './types';
-import { calculateHoroscope, enrichBackendDataWithPredictions } from './data/astroEngine';
+import { requestHoroscope } from './data/requestHoroscope';
 import { InputForm } from './components/InputForm';
 import { JathagamLayout } from './components/JathagamLayout';
 import { MarriageMatchingTab } from './components/MarriageMatchingTab';
@@ -30,55 +30,18 @@ export default function App() {
 
   const jathagamContainerRef = useRef<HTMLDivElement>(null);
 
-  // Handle Form Submission: Attempts backend API with instant built-in engine fallback
+  const [generationError, setGenerationError] = useState('');
   const handleFormSubmit = async (data: HoroscopeInput) => {
     setIsGenerating(true);
     setFormData(data);
-    setGenerationStepText('திருக்கணித பஞ்சாங்க கணிப்புகள் துவங்குகிறது...');
-
+    setGenerationError('');
+    setHoroscopeData(null);
+    setGenerationStepText('ஜாதகம் கணிக்கப்படுகிறது…');
     try {
-      // AbortController for checking FastAPI backend via Vite proxy
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 4000);
-
-      try {
-        const response = await fetch('/api/v1/generate-horoscope', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(data),
-          signal: controller.signal
-        });
-
-        clearTimeout(timeoutId);
-
-        if (response.ok) {
-          const calculatedData = await response.json();
-          const enrichedData = enrichBackendDataWithPredictions(calculatedData);
-          setHoroscopeData(enrichedData);
-          setTimeout(() => {
-            jathagamContainerRef.current?.scrollIntoView({ behavior: 'smooth' });
-          }, 150);
-          return;
-        }
-      } catch {
-        // Fall through cleanly to built-in high precision astronomical engine
-      }
-
-      // Built-in Thirukanidappadi Astro Engine & D.S. Astro System calculation
-      setGenerationStepText('கிரக நிலைகள், நவாம்சம் மற்றும் D.S. ஆஸ்ட்ரோ விதிகள் கணிக்கப்படுகிறது...');
-      const calculatedData = calculateHoroscope(data);
-      setHoroscopeData(calculatedData);
-      
-      // Smooth scroll down to generated A4 jathagam view
-      setTimeout(() => {
-        jathagamContainerRef.current?.scrollIntoView({ behavior: 'smooth' });
-      }, 150);
+      setHoroscopeData(await requestHoroscope(data));
+      setTimeout(() => jathagamContainerRef.current?.scrollIntoView({ behavior: 'smooth' }), 150);
     } catch (error) {
-      console.error('Error generating horoscope:', error);
-      const fallbackData = calculateHoroscope(data);
-      setHoroscopeData(fallbackData);
+      setGenerationError(error instanceof Error ? error.message : 'மீண்டும் முயற்சிக்கவும்.');
     } finally {
       setIsGenerating(false);
       setGenerationStepText('');
@@ -188,6 +151,7 @@ export default function App() {
       )}
 
       {/* Main Content Area */}
+      {activeTab === 'horoscope' && generationError && <p role="alert" className="text-center text-red-300">{generationError}</p>}
       <main className="flex-1 w-full max-w-5xl mx-auto pb-16 overflow-visible">
         
         {activeTab === 'horoscope' ? (

@@ -11,6 +11,14 @@ from datetime import datetime, date, timedelta
 import math
 import os
 import pytz
+import re
+from functools import lru_cache
+from typing import Literal
+from timezonefinder import TimezoneFinder
+from skyfield_data import get_skyfield_data_path
+from skyfield.api import load_file
+from skyfield.errors import EphemerisRangeError
+from numpy import cross
 
 # Skyfield imports for NASA Ephemeris
 try:
@@ -66,9 +74,9 @@ def get_skyfield_data():
         try:
             TIMESCALE_DATA = load.timescale()
             # Loads DE421 BSP file (NASA JPL planetary ephemeris 1900-2050)
-            EPHEMERIS_DATA = load('de421.bsp')
+            EPHEMERIS_DATA = load_file(os.path.join(get_skyfield_data_path(), 'de421.bsp'))
         except Exception as e:
-            print(f"Warning: Skyfield DE421 loading failed ({e}). Fallback to high-precision mathematical ephemeris.")
+            print(f"Warning: Skyfield DE421 loading failed ({e}). Chart generation unavailable.")
             EPHEMERIS_DATA = None
     return EPHEMERIS_DATA, TIMESCALE_DATA
 
@@ -150,16 +158,17 @@ EXALTED_HOUSES_MAP = {
 # ---------------------------------------------------------------------------
 
 class HoroscopeInput(BaseModel):
-    name: str = Field(default="க. பிரதீப் குமார்", description="Full Name")
-    gender: str = Field(default="ஆண்", description="Gender (ஆண் / பெண் / இதர)")
-    dob: str = Field(..., example="1998-05-18", description="Date of Birth (YYYY-MM-DD)")
-    tob: str = Field(..., example="07:35", description="Time of Birth (HH:MM 24h format)")
-    pob: str = Field(default="மதுரை", description="Place of Birth / City")
-    fatherName: Optional[str] = Field(default="மு. கணேசன்")
-    motherName: Optional[str] = Field(default="க. லட்சுமி")
-    lat: Optional[str] = Field(default="09.9252", description="Latitude in decimal degrees")
-    lon: Optional[str] = Field(default="78.1198", description="Longitude in decimal degrees")
-    timezone: Optional[str] = Field(default="Asia/Kolkata", description="Timezone name")
+    name: str = Field(min_length=1)
+    gender: str = "ஆண்"
+    dob: str = Field(pattern=r"^\d{4}-\d{2}-\d{2}$")
+    tob: str = Field(pattern=r"^\d{2}:\d{2}$")
+    pob: str = Field(min_length=1)
+    fatherName: Optional[str] = None
+    motherName: Optional[str] = None
+    lat: str
+    lon: str
+    timezone: Optional[str] = None
+    nodeCalculation: Literal["mean", "true"] = "mean"
 
 class PlanetPosition(BaseModel):
     name: str
@@ -327,35 +336,26 @@ KNOWN_CITIES_COORDS = {
     "delhi": (28.6139, 77.2090),
 }
 
-def parse_coordinate(coord_val: Optional[str], default_val: float, pob: Optional[str] = None, is_lat: bool = True) -> float:
-    if coord_val:
-        s = str(coord_val).strip()
-        import re
-        dms_m = re.search(r"([0-9.]+)\s*°?\s*([0-9.]+)?\s*'?\s*([0-9.]+)?\s*\"?\s*([NSEWnsew])?", s)
-        if dms_m and (dms_m.group(4) or "°" in s):
-            d = float(dms_m.group(1)) if dms_m.group(1) else 0.0
-            m = float(dms_m.group(2)) if dms_m.group(2) else 0.0
-            sec = float(dms_m.group(3)) if dms_m.group(3) else 0.0
-            hem = dms_m.group(4).upper() if dms_m.group(4) else ""
-            res = d + m / 60.0 + sec / 3600.0
-            if hem in ["S", "W"]:
-                res = -res
-            return res
-        clean = re.sub(r"[^\d.-]", "", s.replace(",", "."))
-        try:
-            val = float(clean)
-            if val != 0:
-                return val
-        except ValueError:
-            pass
+@lru_cache(maxsize=1)
+def timezone_lookup():
+    return TimezoneFinder()
 
-    if pob:
-        q = pob.lower().strip()
-        for k, v in KNOWN_CITIES_COORDS.items():
-            if k in q:
-                return v[0] if is_lat else v[1]
+def parse_coordinate(value: str, is_lat: bool) -> float:
+    raw = value.strip().upper()
+    try:
+        result = float(raw)
+    except ValueError:
+        match = re.fullmatch(r"(\d+)°\s*(\d+(?:\.\d+)?)'\s*([NSEW])", raw)
+        if not match:
+            raise ValueError("Select a birth place with valid coordinates.")
+        degrees, minutes, direction = match.groups()
+        if float(minutes) >= 60 or direction not in ("NS" if is_lat else "EW"):
+            raise ValueError("Invalid coordinate direction or minutes.")
+        result = (float(degrees) + float(minutes) / 60) * (-1 if direction in "SW" else 1)
+    if not abs(result) <= (90 if is_lat else 180):
+        raise ValueError("Birth coordinates outside valid range.")
+    return result
 
-    return default_val
 
 def get_julian_date(year: int, month: int, day: int, hour: int, minute: int, second: float = 0.0) -> float:
     y = year
@@ -433,25 +433,7 @@ def get_nakshatra_info(moon_lon: float):
 # High-Precision Astronomical Ephemeris Engine (Skyfield + DE421)
 # ---------------------------------------------------------------------------
 
-def calculate_topocentric_ephemeris(
-    year: int, month: int, day: int, hour: int, minute: int,
-    lat: float, lon: float, tz_name: str = "Asia/Kolkata"
-):
-    """
-    Computes geocentric/topocentric positions using Skyfield DE421 Ephemeris with
-    strict Lahiri Ayanamsha Sidereal conversion.
-    """
-    # 1. Convert Local Birth Time to UTC
-    try:
-        local_tz = pytz.timezone(tz_name)
-        dt_local = local_tz.localize(datetime(year, month, day, hour, minute))
-        dt_utc = dt_local.astimezone(pytz.utc)
-    except Exception:
-        # Fallback to IST (+05:30) if timezone string is invalid
-        dt_local = datetime(year, month, day, hour, minute)
-        total_utc_mins = hour * 60 + minute - 330
-        dt_utc = datetime(year, month, day) + timedelta(minutes=total_utc_mins)
-
+def calculate_ephemeris(dt_utc, lat, lon, node_mode):
     ut_year = dt_utc.year
     ut_month = dt_utc.month
     ut_day = dt_utc.day
@@ -491,7 +473,7 @@ def calculate_topocentric_ephemeris(
                 # Apparent Geocentric Ecliptic Longitude
                 app = earth.at(t).observe(body).apparent()
                 _, lon_ecl, _ = app.frame_latlon(ecliptic_frame)
-                trop_lon = lon_ecl.degrees
+                trop_lon = float(lon_ecl.degrees)
 
                 # Retrograde evaluation
                 app_next = earth.at(t_next).observe(body).apparent()
@@ -504,68 +486,20 @@ def calculate_topocentric_ephemeris(
                     "name": name,
                     "abbr": abbr,
                     "rawLon": sid_lon,
-                    "isRetrograde": is_retro
+                    "isRetrograde": bool(is_retro)
                 })
 
-        except Exception as ex:
-            print(f"Skyfield position calculation fallback: {ex}")
-            ephem = None
+        except EphemerisRangeError as exc:
+            raise HTTPException(422, "Birth date outside the DE421 ephemeris range.") from exc
+    else:
+        raise HTTPException(503, "Ephemeris unavailable. Please retry.")
 
-    if ephem is None:
-        # High-Precision VSOP87 / Periodic Analytical Fallback Engine
-        rad = math.pi / 180.0
-        deg = 180.0 / math.pi
-
-        # Sun
-        L0_sun = normalize_angle(280.46646 + 36000.76983 * T)
-        M_sun = normalize_angle(357.52911 + 35999.05029 * T) * rad
-        C_sun = (1.914602 - 0.004817 * T) * math.sin(M_sun) + 0.019993 * math.sin(2 * M_sun)
-        trop_sun = normalize_angle(L0_sun + C_sun)
-        sid_sun = normalize_angle(trop_sun - ayanamsa)
-
-        # Moon
-        L_moon = normalize_angle(218.3164477 + 481267.88128 * T)
-        D_moon = normalize_angle(297.8501921 + 445267.1114034 * T) * rad
-        M_moon = normalize_angle(134.9633964 + 477198.8675055 * T) * rad
-        F_moon = normalize_angle(93.2720950 + 483202.0175233 * T) * rad
-
-        trop_moon = normalize_angle(
-            L_moon +
-            6.288774 * math.sin(M_moon) +
-            1.274027 * math.sin(2 * D_moon - M_moon) +
-            0.658314 * math.sin(2 * D_moon) +
-            0.213618 * math.sin(2 * M_moon) -
-            0.185116 * math.sin(M_sun) -
-            0.114332 * math.sin(2 * F_moon)
-        )
-        sid_moon = normalize_angle(trop_moon - ayanamsa)
-
-        # Simplified Planets
-        def calc_orb(l0, dl, p0, dp, e, a):
-            L = normalize_angle(l0 + dl * T)
-            p = normalize_angle(p0 + dp * T)
-            M = normalize_angle(L - p) * rad
-            nu = M + (2 * e - 0.25 * (e**3)) * math.sin(M) + 1.25 * (e**2) * math.sin(2 * M)
-            return normalize_angle(nu * deg + p - ayanamsa)
-
-        sid_mars = calc_orb(355.45, 19141.69, 336.04, 0.44, 0.0934, 1.52)
-        sid_merc = calc_orb(252.25, 149474.07, 77.45, 0.16, 0.2056, 0.387)
-        sid_jup = calc_orb(34.40, 3036.30, 14.75, 0.21, 0.0484, 5.20)
-        sid_ven = calc_orb(181.98, 58519.21, 131.53, 0.004, 0.0067, 0.723)
-        sid_sat = calc_orb(49.94, 1223.51, 92.43, -0.81, 0.0541, 9.54)
-
-        planetary_data = [
-            {"name": "சூரியன்", "abbr": "சூரி", "rawLon": sid_sun, "isRetrograde": False},
-            {"name": "சந்திரன்", "abbr": "சந்", "rawLon": sid_moon, "isRetrograde": False},
-            {"name": "புதன்", "abbr": "புதன்", "rawLon": sid_merc, "isRetrograde": False},
-            {"name": "சுக்கிரன்", "abbr": "சுக்", "rawLon": sid_ven, "isRetrograde": False},
-            {"name": "செவ்வாய்", "abbr": "செவ்", "rawLon": sid_mars, "isRetrograde": False},
-            {"name": "குரு", "abbr": "குரு", "rawLon": sid_jup, "isRetrograde": False},
-            {"name": "சனி", "abbr": "சனி", "rawLon": sid_sat, "isRetrograde": False},
-        ]
-
-    # Mean Lunar Nodes (Rahu & Ketu)
     trop_rahu = normalize_angle(125.04452 - 1934.136261 * T + 0.0020708 * T * T)
+    if node_mode == "true":
+        moon = (ephem["moon"] - earth).at(t)
+        position, velocity = moon.frame_xyz_and_velocity(ecliptic_frame)
+        hx, hy, _ = cross(position.au, velocity.au_per_d)
+        trop_rahu = math.degrees(math.atan2(hx, -hy))
     sid_rahu = normalize_angle(trop_rahu - ayanamsa)
     sid_ketu = normalize_angle(sid_rahu + 180.0)
 
@@ -926,16 +860,20 @@ def generate_horoscope_endpoint(payload: HoroscopeInput):
     to Lahiri Sidereal, computes Navamsam, Vimshottari Dasas and runs D.S. Astro System rules.
     """
     try:
-        # Parse Dates
-        dob_parts = [int(x) for x in payload.dob.split("-") if x.isdigit()]
-        year = dob_parts[0] if len(dob_parts) > 0 else 1995
-        month = dob_parts[1] if len(dob_parts) > 1 else 5
-        day = dob_parts[2] if len(dob_parts) > 2 else 15
-
-        raw_tob = (payload.tob or "10:30").strip()
-        tob_parts = [int(x) for x in raw_tob.split(":") if x.isdigit()]
-        hour = tob_parts[0] if len(tob_parts) > 0 else 10
-        minute = tob_parts[1] if len(tob_parts) > 1 else 30
+        try:
+            if not payload.name.strip() or not payload.pob.strip():
+                raise ValueError("Enter a name and select a birth place.")
+            local = datetime.strptime(f"{payload.dob} {payload.tob}", "%Y-%m-%d %H:%M")
+            lat_val = parse_coordinate(payload.lat, True)
+            lon_val = parse_coordinate(payload.lon, False)
+            zone = payload.timezone or timezone_lookup().timezone_at(lat=lat_val, lng=lon_val)
+            if not zone:
+                raise ValueError("Birth timezone could not be determined.")
+            utc = pytz.timezone(zone).localize(local, is_dst=None).astimezone(pytz.utc)
+        except (ValueError, pytz.UnknownTimeZoneError, pytz.AmbiguousTimeError, pytz.NonExistentTimeError) as exc:
+            raise HTTPException(422, f"Check birth details and local clock time ({type(exc).__name__}).") from exc
+        year, month, day = local.year, local.month, local.day
+        hour, minute = local.hour, local.minute
 
         # Format TOB and DOB nicely preserving user input
         h12 = 12 if hour == 0 else (hour - 12 if hour > 12 else hour)
@@ -943,14 +881,7 @@ def generate_horoscope_endpoint(payload: HoroscopeInput):
         tob_display = f"{hour:02d}:{minute:02d} ({h12:02d}:{minute:02d} {period})"
         dob_display = f"{day:02d}-{month:02d}-{year}"
 
-        lat_val = parse_coordinate(payload.lat, 9.9252, payload.pob, is_lat=True)
-        lon_val = parse_coordinate(payload.lon, 78.1198, payload.pob, is_lat=False)
-
-        # Step 1: Skyfield DE421 Ephemeris Calculation
-        ayanamsa, raw_planets = calculate_topocentric_ephemeris(
-            year=year, month=month, day=day, hour=hour, minute=minute,
-            lat=lat_val, lon=lon_val, tz_name=payload.timezone or "Asia/Kolkata"
-        )
+        ayanamsa, raw_planets = calculate_ephemeris(utc, lat_val, lon_val, payload.nodeCalculation)
 
         # Step 2: Build Planetary Degree Table (Graha Padasaram)
         sun_p = next(p for p in raw_planets if p["name"] == "சூரியன்")
@@ -976,7 +907,7 @@ def generate_horoscope_endpoint(payload: HoroscopeInput):
             rasi_index=lagna_sign_idx,
             isRetrograde=False,
             isCombust=False,
-            rawLongitude=round(lagna_raw_lon, 4)
+            rawLongitude=lagna_raw_lon
         ))
 
         # 2. Add 9 Planets
@@ -1001,7 +932,7 @@ def generate_horoscope_endpoint(payload: HoroscopeInput):
                     rasi_index=sign_idx,
                     isRetrograde=p["isRetrograde"],
                     isCombust=is_combust,
-                    rawLongitude=round(raw_lon, 4)
+                    rawLongitude=raw_lon
                 ))
 
         # Moon Nakshatra & Lagna Rasi
@@ -1102,15 +1033,15 @@ def generate_horoscope_endpoint(payload: HoroscopeInput):
         basic_details = BasicDetails(
             genderLabel="ஜாதகர் பெயர்" if payload.gender == "ஆண்" else "ஜாதகி பெயர்",
             name=payload.name,
-            fatherName=payload.fatherName or "மு. கணேசன்",
-            motherName=payload.motherName or "க. லட்சுமி",
+            fatherName=payload.fatherName or "",
+            motherName=payload.motherName or "",
             dob=dob_display,
-            tob=tob_display,
+            tob=f"{tob_display} · {zone} · {utc:%Y-%m-%d %H:%M} UTC",
             pob=payload.pob,
             nakshatra=f"{moon_nak_info['starName']} - {moon_nak_info['pada']} ஆம் பாதம்",
             rasi=f"{RASI_NAMES_TAMIL[moon_sign]} ராசி",
-            latLong=f"{lat_val:.2f}° N / {lon_val:.2f}° E",
-            ayanamsa=f"{format_degree_dms(ayanamsa)} (Chitrapaksha Lahiri)",
+            latLong=f"{abs(lat_val):.4f}° {'N' if lat_val >= 0 else 'S'} / {abs(lon_val):.4f}° {'E' if lon_val >= 0 else 'W'}",
+            ayanamsa=f"{format_degree_dms(ayanamsa)} (Lahiri · DE421 · {payload.nodeCalculation} node)",
             lagna=f"{RASI_NAMES_TAMIL[lagna_sign]} லக்னம்",
             sunrise="06:05 AM",
             thithi="சுப திதி"
@@ -1144,6 +1075,8 @@ def generate_horoscope_endpoint(payload: HoroscopeInput):
             dasaInfo=current_dasa_bhukti
         )
 
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(
             status_code=500,
