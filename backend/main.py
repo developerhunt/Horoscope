@@ -261,6 +261,7 @@ class HoroscopeData(BaseModel):
     rasiChart: List[ZodiacBox]
     navamsamChart: List[ZodiacBox]
     footerInfo: FooterInfo
+    transitReadings: List[str] = Field(default_factory=list)
     specialPredictions: List[str]
     divisionalCharts: Optional[Dict[str, Any]] = None
     ashtakavarga: Optional[Dict[str, Any]] = None
@@ -432,6 +433,22 @@ def get_nakshatra_info(moon_lon: float):
 # ---------------------------------------------------------------------------
 # High-Precision Astronomical Ephemeris Engine (Skyfield + DE421)
 # ---------------------------------------------------------------------------
+
+def pilgrimage_reading(utc, ketu_lon):
+    """Bhrigu Nandi Nadi, introductory method, PDF p.2: transiting Jupiter over natal Ketu's sign."""
+    kernel, ts = get_skyfield_data()
+    t = ts.from_datetime(utc)
+    try:
+        apparent = kernel["earth"].at(t).observe(kernel["jupiter barycenter"]).apparent()
+        longitude = apparent.frame_latlon(ecliptic_frame)[1].degrees
+    except EphemerisRangeError:
+        return []
+    jd = get_julian_date(utc.year, utc.month, utc.day, utc.hour, utc.minute, utc.second)
+    sign = int(normalize_angle(longitude - get_lahiri_ayanamsa(jd)) // 30)
+    if sign != int(ketu_lon // 30):
+        return []
+    return [f"{utc:%d-%m-%Y} நிலவரப்படி கோச்சார குரு, பிறப்பு கேது இருக்கும் {RASI_NAMES_TAMIL[sign]} ராசியில் உள்ளார். ஆன்மீகப் பயணம் மேற்கொள்ளும் ஆர்வம் எழலாம்."]
+
 
 def calculate_ephemeris(dt_utc, lat, lon, node_mode):
     ut_year = dt_utc.year
@@ -1069,6 +1086,7 @@ def generate_horoscope_endpoint(payload: HoroscopeInput):
             navamsamChart=navamsam_chart,
             footerInfo=footer_info,
             specialPredictions=special_predictions,
+            transitReadings=pilgrimage_reading(datetime.now(pytz.utc), next(p["rawLon"] for p in raw_planets if p["name"] == "கேது")),
             divisionalCharts=divisional_charts,
             ashtakavarga=ashtakavarga_data,
             shadbala=shadbala_data,

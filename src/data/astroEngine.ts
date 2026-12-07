@@ -76,6 +76,7 @@ export const DASA_LORDS_ORDER = [
 ];
 
 export interface PlanetPosition {
+  starLord?: string;
   name: string;
   sign: number;
   degree: number;
@@ -1398,13 +1399,6 @@ export function generateDSSystemPredictions(
     }
   }
 
-  // 5. RULE: EDUCATION (கல்வி & புதன் - Sun + Mercury Conjunct)
-  if (isConjunct(mercuryObj, sunObj)) {
-    predictions.push(
-      "கல்வி & புத்தி கூர்மை யோகம்: வித்யாகாரகன் புதன், சூரியனுடன் இணைந்து (புதாதித்ய யோகம்) உள்ளதால் கல்வியில் சிறந்த தேர்ச்சியும், நிர்வாகத் திறனும், கூர்மையான புத்திசாலித்தனமும் வெளிப்படும்."
-    );
-  }
-
   // 6. RULE: PROGENY / CHILDBIRTH (புத்திர பாக்கியம், பாலினம், இரட்டை, தத்து)
   const isJupiterAfflicted =
     isConjunct(jupiterObj, saturnObj) ||
@@ -1692,29 +1686,6 @@ export function generateDSPredictionsMap(
       { ruleId: 'DS-GEN-002', title: 'வீடு கொடுத்தவரே லக்னாதிபதி', sourcePage: 6, section: 'விதி 2' }
     ],
     reasoning: `D.S.Astro System விதிப்படி, ஜாதகரின் அனுபவங்கள் ${activePivotPlanetName} நின்ற '${activeLagnaName}' மையமாக கொண்டு சுழல்கின்றன. வீடு கொடுத்த கிரகம் ${dispositorName} வலுப்பெற்றுள்ளதால் செயல்பாடுகளில் பலன் விரைவாகும்.`
-  };
-
-  // 2. EDUCATION
-  const isBudhaditya = isConjunct(mercuryObj, sunObj);
-  resultMap['education'] = {
-    category: 'education',
-    title: 'கல்வி & வித்யா காரகம் (Education & Intellect)',
-    status: 'favorable',
-    summary: isBudhaditya
-      ? 'வித்யாகாரகன் புதன் சூரியனுடன் இணைந்து புதாதித்ய யோகம் தருவதால், உயர் கல்வித் தேர்ச்சி மற்றும் அறிவுத்திறன் வெளிப்படும்.'
-      : 'புதன் வித்யாகாரகனின் அமைப்பால் தொழில்முறைக் கல்வி, பட்டப்படிப்பு மற்றும் புதிய நுட்பங்களை கற்கும் ஆர்வம் சிறக்கும்.',
-    signals: isBudhaditya ? ['புதன் + சூரியன் சேர்க்கை (புதாதித்ய யோகம்)'] : ['புதன் கல்வி காரக பலம்'],
-    obstructions: [],
-    timing: {
-      dasa: currentDasaLord,
-      bhukti: currentBhuktiLord,
-      window: `${currentDasaLord} தசையில் புதன் / சூரியன் புத்தி காலங்கள்`
-    },
-    matchedRules: [
-      { ruleId: 'DS-EDU-001', title: 'புதன் வித்யா காரகன்', sourcePage: 17, section: 'கல்வி' },
-      { ruleId: 'DS-EDU-002', title: 'புதாதித்ய யோகம்', sourcePage: 18, section: 'கல்வி விதிகள்' }
-    ],
-    reasoning: 'D.S.Astro புத்தகத்தின் 17-21 பக்கங்களின்படி, புதனின் ஸ்தானபலம் மற்றும் சூரியன் சேர்க்கை பாகை கொண்டு கல்வித் தரம் கணிக்கப்படுகிறது.'
   };
 
   // 3. MARRIAGE
@@ -2360,6 +2331,7 @@ export function enrichBackendDataWithPredictions(backendData: any): HoroscopeDat
     const rawLon = normalizeAngle(row.rawLongitude);
     positions.push({
       name: row.planet,
+      starLord: row.starLord ?? row.star_lord,
       rawLon,
       sign: Math.floor(rawLon / 30),
       degree: rawLon % 30,
@@ -2374,16 +2346,17 @@ export function enrichBackendDataWithPredictions(backendData: any): HoroscopeDat
   const lagnaRasiIndex = lagna.sign;
   const lagnaLon = lagna.rawLon;
 
-  const specialInsights = [...generateDSSystemPredictions(positions, dasaInfo, lagnaRasiIndex), ...nadiReadings(positions)];
   const input: HoroscopeInput = backendData.input;
   const today = new Date();
   const birthday = input.dob.slice(5);
   const monthDay = [today.getMonth() + 1, today.getDate()].map(n => String(n).padStart(2, '0')).join('-');
   const age = today.getFullYear() - Number(input.dob.slice(0, 4)) - Number(monthDay < birthday);
+  const specialInsights = [...generateDSSystemPredictions(positions, dasaInfo, lagnaRasiIndex), ...nadiReadings(positions, age >= 18 && input.gender === 'பெண்'), ...(backendData.transitReadings ?? [])];
   const evaluate = (mode: 'dasa' | 'bhukti') => evaluatePremiumChart(
     positions, dasaInfo, lagnaRasiIndex, backendData.dasaTimelines, input.gender, mode, age, input.dob
   );
-  const dsPredictions = { ...generateDSPredictionsMap(positions, dasaInfo, lagnaRasiIndex), ...evaluate('dasa') };
+  const legacyCategories = generateDSPredictionsMap(positions, dasaInfo, lagnaRasiIndex);
+  const dsPredictions = { ...legacyCategories, ...evaluate('dasa') };
   const subLagnaPredictions = evaluate('bhukti');
 
   // Check if backend already has advanced calculations, otherwise calculate fallback

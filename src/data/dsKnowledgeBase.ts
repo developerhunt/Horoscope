@@ -1,9 +1,10 @@
+import { educationReadings } from './dsEducation';
 /**
  * D.S. ASTRO SYSTEM - KNOWLEDGE MEMORY DATABASE & DETERMINISTIC RULE ENGINE
  * 
  * Source: "D.S.Astro System: தசாநாதன் இருக்கும் இடத்தை லக்கினமாக பாவித்து பலன் எடுக்கும் முறை"
  * Author: T. Jayashankar, Ayyan Astro Academy, Madurai
- * Pages: 1 - 131 Complete Coverage
+ * Rule references use printed page numbers.
  */
 
 import {
@@ -218,8 +219,8 @@ export function correlateTiming(
     for (const dasa of dasaTimelines) {
       if (dasa.bhuktis && dasa.bhuktis.length > 0) {
         for (const bhukti of dasa.bhuktis) {
-          const bStart = new Date(bhukti.startDate);
-          const bEnd = new Date(bhukti.endDate);
+          const bStart = timelineDate(bhukti.startDate);
+          const bEnd = timelineDate(bhukti.endDate);
 
           // Age during bhukti
           const ageAtStart = (bStart.getTime() - birthDate.getTime()) / (1000 * 60 * 60 * 24 * 365.25);
@@ -253,7 +254,7 @@ export function correlateTiming(
   for (const dasa of dasaTimelines) {
     if (dasa.bhuktis && dasa.bhuktis.length > 0) {
       for (const bhukti of dasa.bhuktis) {
-        const endD = new Date(bhukti.endDate);
+        const endD = timelineDate(bhukti.endDate);
         if (endD >= now) {
           const matches = targetPlanets.some(
             p => bhukti.bhuktiLord.includes(p) || p.includes(bhukti.bhuktiLord) || dasa.dasaLord.includes(p)
@@ -281,9 +282,15 @@ export function correlateTiming(
   };
 }
 
+function timelineDate(value: string): Date {
+  const dayFirst = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value);
+  if (dayFirst) return new Date(Number(dayFirst[3]), Number(dayFirst[2]) - 1, Number(dayFirst[1]));
+  return new Date(value);
+}
+
 function formatDateTamilMonthYear(dateStr: string): string {
   try {
-    const d = new Date(dateStr);
+    const d = timelineDate(dateStr);
     if (isNaN(d.getTime())) return dateStr;
     const months = [
       'ஜனவரி', 'பிப்ரவரி', 'மார்ச்', 'ஏப்ரல்', 'மே', 'ஜூன்',
@@ -297,7 +304,7 @@ function formatDateTamilMonthYear(dateStr: string): string {
 
 /**
  * MASTER EVALUATION FUNCTION
- * Performs full scan across all 10 chapters of the D.S. Astro System.
+ * Evaluates the encoded rules for the selected period lord.
  */
 export function evaluatePremiumChart(
   positions: DSPlanetPosition[],
@@ -501,47 +508,16 @@ export function evaluatePremiumChart(
   // ----------------------------------------------------------------------------------------
   // 4. EDUCATION & MEDICAL/PILOT YOGAS (கல்வி, மருத்துவம் & விமானப் படிப்பு - Pages 17-21, 23-27)
   // ----------------------------------------------------------------------------------------
-  const isBudhaditya = sun && mercury && Math.abs(sun.rawLon - mercury.rawLon) <= 15.0;
-  const isMedicalYoga = (mercury && saturn && moon && (
-    mercury.sign === 5 || // Kanni
-    isTrine(mercury.sign, saturn.sign) ||
-    checkPlanetaryAspect(saturn.sign, mercury.sign, 'சனி')
-  ));
-  const isPilotYoga = mercury && rahu && [2, 6, 10].includes(mercury.sign); // Air signs: Gemini, Libra, Aquarius
-
-  let eduSummary = 'வித்யாகாரகன் புதனின் பலத்தால் முறையான பட்டப்படிப்பு, மேலாண்மை மற்றும் எழுத்து/தகவல் துறை கல்வி அமையும்.';
-  let eduSignals: string[] = ['கல்விக்குரிய காரகன் புதன் நற்பலன் தருகிறார்'];
-
-  if (isBudhaditya) {
-    eduSummary = 'சூரியன் + புதன் 15° பாகைக்குள் இணைந்து புதாதித்ய யோகம் தருவதால், கூர்மையான அறிவுத்திறன், கணிதம் மற்றும் உயர் கல்வித் தேர்ச்சி உறுதிப்படுகிறது.';
-    eduSignals.push('புதாதித்ய யோகம்: 15° பாகைக்குள் சூரியன்-புதன் சேர்க்கை பலம்');
-  }
-  if (isMedicalYoga) {
-    eduSignals.push('M.B.B.S. மருத்துவக் கல்வி யோகம்: புதன் + சனி + சந்திரன் தொடர்பு 6-ஆம் பாவகத்துடன் இணைகிறது');
-  }
-  if (isPilotYoga) {
-    eduSignals.push('விமான ஓட்டுநர் (Pilot) படிப்பு யோகம்: காற்று ராசியில் புதன் + ராகு சேர்க்கை வலுப்பெற்றுள்ளது');
+  const education = educationReadings(positions);
+  if (education.length) {
+    results.education = {
+      category: 'education', title: 'கல்விப் பாதை', status: 'moderate_indication',
+      summary: education[0].title, signals: education.slice(1).map(rule => rule.title),
+      obstructions: [], timing: correlateTiming(dasaTimelines, ['புதன்', 'சூரியன்'], currentDasaLord, currentBhuktiLord),
+      matchedRules: education, reasoning: education.map(rule => rule.title).join(' ')
+    };
   }
 
-  const eduTiming = correlateTiming(dasaTimelines, ['புதன்', 'சூரியன்', 'குரு'], currentDasaLord, currentBhuktiLord);
-
-  results['education'] = {
-    category: 'education',
-    title: 'கல்வி, புதாதித்ய யோகம் & உயர் ஆராய்ச்சி (Education & Acumen)',
-    status: 'favorable',
-    summary: eduSummary,
-    signals: eduSignals,
-    obstructions: [],
-    timing: eduTiming,
-    matchedRules: [
-      { ruleId: 'DS-EDU-001', title: 'புதன் என்னும் வித்யாகாரகன் & கல்வி விதிகள்', sourcePage: 17, section: 'கல்வி' },
-      { ruleId: 'DS-EDU-002', title: 'புதாதித்ய யோகம் 15°-டிகிரிக்குள் இணையும் ரகசியம்', sourcePage: 18, section: 'கல்வி விதிகள்' },
-      { ruleId: 'DS-EDU-006', title: 'M.B.B.S. மருத்துவம் யார் படிப்பார்கள்?', sourcePage: 20, section: 'மருத்துவம்' }
-    ],
-    reasoning: `நூலின் 17-20 பக்கங்களின்படி கல்வி ஒரு 'பொருள் காரகத்துவம்' என்பதால் பாப கிரகங்களால் தடைபடாது; புதன்-சூரியன் பாகை இடைவெளி மற்றும் 6-ஆம் இட கன்னித் தொடர்பால் மருத்துவ/உயர்கல்வி முடிவுகள் எடுக்கப்படுகின்றன.`
-  };
-
-  // ----------------------------------------------------------------------------------------
   // 5. MARRIAGE, TIMING & MARITAL HARMONY (100% CHART & TIMELINE DRIVEN - Pages 21-35)
   // ----------------------------------------------------------------------------------------
   if (age >= 16) {
@@ -622,7 +598,7 @@ export function evaluatePremiumChart(
     );
 
     // Evaluate whether the identified marriage window is in the past or future
-    const isHistoricalMarriage = marTiming.endDate ? new Date(marTiming.endDate) < now : false;
+    const isHistoricalMarriage = marTiming.endDate ? timelineDate(marTiming.endDate) < now : false;
 
     let marTitle = 'திருமணம், தாம்பத்திய பந்தம் & கால நிர்ணயம் (Marriage & Timing)';
     let marStatus: DSPredictionItem['status'] = 'strong_indication';
