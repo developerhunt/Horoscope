@@ -1,5 +1,5 @@
 """
-Ayyan Astro - High-Precision NASA Ephemeris & D.S. Astro System Engine
+- High-Precision NASA Ephemeris & D.S. Astro System Engine
 Powered by Skyfield (DE421 NASA Ephemeris), Lahiri Ayanamsha, and Tamil Thirukanidappadi calculations.
 """
 
@@ -48,7 +48,7 @@ except ImportError:
     )
 
 app = FastAPI(
-    title="Ayyan Astro Skyfield Engine API",
+    title="Skyfield Engine API",
     description="FastAPI Backend for High-Precision Thirukanidappadi Horoscope & D.S. Astro System Rules using Skyfield DE421",
     version="2.0.0"
 )
@@ -556,13 +556,18 @@ def calculate_dasa_timelines(
 
     # First Dasa Bhuktis
     first_bhuktis: List[BhuktiTimeline] = []
-    b_start = current_start
+    b_start = first_end - timedelta(days=first_lord["years"] * 365.25)
     for b in range(9):
         b_lord_idx = (dasa_lord_idx + b) % 9
         b_lord = DASA_LORDS_ORDER[b_lord_idx]
         b_months = (first_lord["years"] * b_lord["years"] * 12.0) / 120.0
         b_days = b_months * 30.4375
         b_end = b_start + timedelta(days=b_days)
+        if b_end <= birth_date:
+            b_start = b_end
+            continue
+        b_start = max(b_start, birth_date)
+        b_months = (b_end - b_start).total_seconds() / (86400 * 30.4375)
         is_b_curr = is_first_current and (b_start <= now < b_end)
 
         by = int(b_months // 12)
@@ -847,7 +852,7 @@ def evaluate_ds_astro_system_rules(
 def root():
     return {
         "status": "online",
-        "service": "Ayyan Astro NASA Skyfield Ephemeris Backend",
+        "service": "NASA Skyfield Ephemeris Backend",
         "skyfield_active": SKYFIELD_AVAILABLE and EPHEMERIS_DATA is not None,
         "ayanamsa": "Chitrapaksha Lahiri Ayanamsha (High-Precision Nirayana)",
         "version": "2.0.0"

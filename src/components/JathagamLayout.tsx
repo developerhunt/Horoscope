@@ -61,7 +61,7 @@ export const JathagamLayout: React.FC<JathagamLayoutProps> = ({
               முழுமையான திருக்கணித ஜாதக அறிக்கை (Full Multi-Page Vedic Report)
             </h2>
             <p className="text-[11px] text-slate-400 font-sans">
-              A4 அச்சு வடிவில் 4 பக்கங்கள்: கட்டங்கள், வர்க்கங்கள், அஷ்டகவர்க்கம், ஷட்பலம் & D.S. ஆஸ்ட்ரோ பலன்கள்
+              A4 அறிக்கை • கட்டங்கள், வர்க்கங்கள், அஷ்டகவர்க்கம், ஷட்பலம் & D.S. ஆஸ்ட்ரோ பலன்கள்
             </p>
           </div>
         </div>
@@ -74,7 +74,7 @@ export const JathagamLayout: React.FC<JathagamLayoutProps> = ({
             className="px-4 py-2 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs sm:text-sm rounded-lg shadow-md flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-60"
           >
             <Download className="w-4 h-4 text-slate-950" />
-            <span>{isDownloadingPdf ? 'PDF தயாராகிறது...' : 'முழு ஜாதகம் PDF Download (A4)'}</span>
+            <span>{isDownloadingPdf ? 'PDF தயாராகிறது...' : 'PDF அறிக்கை (A4)'}</span>
           </button>
         )}
       </div>
@@ -363,7 +363,7 @@ export const JathagamLayout: React.FC<JathagamLayoutProps> = ({
                         </span>
                       )}
                     </div>
-                    <p className="text-neutral-800 text-[9.5px] leading-snug line-clamp-3">
+                    <p className="text-neutral-800 text-[9.5px] leading-snug ">
                       {pred.summary}
                     </p>
                     {pred.matchedRules && pred.matchedRules.length > 0 && (
@@ -378,10 +378,6 @@ export const JathagamLayout: React.FC<JathagamLayoutProps> = ({
             </div>
           )}
 
-          {/* Footnote on Page 4 */}
-          <div className="text-[9px] text-center text-neutral-600 border-t border-neutral-400 pt-1.5">
-            D.S. ஆஸ்ட்ரோ சிஸ்டம் • தசாநாதன் லக்னம் & 131 பக்க மூலநூல் கணிதம் • அய்யன் ஆஸ்ட்ரோ அகாடமி, மதுரை
-          </div>
         </div>
 
         {/* ========================================================================= */}

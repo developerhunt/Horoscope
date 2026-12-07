@@ -50,15 +50,16 @@ export default function App() {
 
   // Handle PDF Export
   const handleDownloadPdf = async () => {
-    if (!jathagamContainerRef.current) return;
+    if (!horoscopeData) return;
     setIsDownloadingPdf(true);
 
     const safeName = (formData.name || 'Jathagam').replace(/\s+/g, '_');
     const fileName = `${safeName}_Thirukanidappadi_Jathagam.pdf`;
 
-    const success = await exportToPdf(jathagamContainerRef.current, fileName);
+    const success = await exportToPdf(horoscopeData, fileName);
     setIsDownloadingPdf(false);
 
+    if (!success) setGenerationError('PDF அறிக்கையைத் திறக்க pop-ups அனுமதிக்கவும்.');
     if (success) {
       setShowPdfSuccess(true);
       setTimeout(() => setShowPdfSuccess(false), 3500);
@@ -134,7 +135,7 @@ export default function App() {
                 className="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs flex items-center gap-1 shadow-md transition-all cursor-pointer disabled:opacity-60"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>{isDownloadingPdf ? 'தயாராகிறது...' : 'முழு PDF பதிவிறக்கம்'}</span>
+                <span>{isDownloadingPdf ? 'தயாராகிறது...' : 'PDF அறிக்கை'}</span>
               </button>
             </div>
           )}
@@ -146,7 +147,7 @@ export default function App() {
       {showPdfSuccess && (
         <div className="fixed top-14 right-4 z-50 bg-emerald-950 border border-emerald-500/60 text-emerald-200 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs animate-in fade-in slide-in-from-top-2 duration-200">
           <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>ஜாதகம் முழுமையான பல பக்க A4 PDF வடிவில் பதிவிறக்கம் செய்யப்பட்டது!</span>
+          <span>அறிக்கை திறக்கப்பட்டது. அச்சிடு / Save as PDF தேர்ந்தெடுக்கவும்.</span>
         </div>
       )}
 

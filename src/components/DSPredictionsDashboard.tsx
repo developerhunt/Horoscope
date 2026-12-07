@@ -252,14 +252,8 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
             </span>
             <div>
               <h2 className="text-base sm:text-xl font-bold font-tamil text-amber-300 tracking-wide flex items-center gap-2">
-                <span>D.S. Astro System • முழுமையான பலன் நிர்ணய பலகை</span>
-                <span className="hidden sm:inline-block px-2 py-0.5 text-[11px] font-mono font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-full">
-                  131 பக்க மூலநூல் கணிதம்
-                </span>
+                <span>உங்கள் ஜாதகப் பலன்கள்</span>
               </h2>
-              <p className="text-xs text-slate-400 font-tamil mt-0.5">
-                ஆசிரியர்: <strong className="text-slate-300">T. ஜெய்சங்கர், மதுரை</strong> (அய்யன் ஆஸ்ட்ரோ அகாடமி) • தசாநாதன் இருக்கும் இடமே லக்னம்
-              </p>
             </div>
           </div>
         </div>
@@ -598,48 +592,6 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
                   </div>
                 )}
 
-                {/* 6. Authentic Book Source Citations (நூல் ஆதார மேற்கோள்) */}
-                {item.matchedRules && item.matchedRules.length > 0 && (
-                  <div className="bg-slate-950/80 border border-slate-800/90 rounded-xl p-3 space-y-2">
-                    <div className="text-[11px] font-bold text-slate-400 font-tamil flex items-center justify-between">
-                      <div className="flex items-center gap-1.5 text-amber-400">
-                        <BookOpen className="w-3.5 h-3.5 text-amber-400" />
-                        <span>நூல் ஆதார மேற்கோள் (Authentic Book Reference):</span>
-                      </div>
-                      <span className="text-[10px] text-slate-500 font-tamil">
-                        ஆசிரியர்: T. ஜெய்சங்கர்
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {item.matchedRules.map((rule, rIdx) => {
-                        const isCopied = copiedRuleId === rule.ruleId;
-                        return (
-                          <div
-                            key={rIdx}
-                            onClick={() => copyRuleInfo(`${rule.ruleId}: பக்கம் ${rule.sourcePage} - ${rule.title}`, rule.ruleId)}
-                            className="bg-slate-900 border border-slate-700/80 hover:border-amber-500/60 transition-all text-slate-300 text-[11px] px-2.5 py-1 rounded-lg font-tamil flex items-center gap-2 cursor-pointer shadow-sm group"
-                            title="விவரங்களை நகலெடுக்க அழுத்தவும்"
-                          >
-                            <span className="font-mono font-bold text-amber-400 group-hover:text-amber-300">
-                              {rule.ruleId}
-                            </span>
-                            <span className="text-slate-500">|</span>
-                            <span className="text-emerald-400 font-semibold">
-                              பக்கம் {rule.sourcePage}
-                            </span>
-                            <span className="text-slate-400 hidden sm:inline">
-                              ({rule.title})
-                            </span>
-                            {isCopied ? (
-                              <Check className="w-3 h-3 text-emerald-400" />
-                            ) : null}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
                 {/* 7. Step-by-Step Reasoning Toggle (D.S. கணித விளக்கம்) */}
                 <div className="pt-2 border-t border-slate-800/80">
                   <button
@@ -677,17 +629,6 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
       </div>
 
       {/* ------------------------------------------------------------- */}
-      {/* 5. Footer Authenticity & System Note                          */}
-      {/* ------------------------------------------------------------- */}
-      <div className="bg-slate-950 border border-slate-800 rounded-xl p-4 text-center space-y-1.5 text-xs font-tamil text-slate-400">
-        <p className="text-amber-300/90 font-medium">
-          D.S. Astro கணிதப் பலகையின் கணிப்புகள் அனைத்தும் அய்யன் ஆஸ்ட்ரோ அகாடமி, மதுரை வெளியீடான 131 பக்க மூலநூலின் விதிகளின்படி துல்லியமாக கணிக்கப்பட்டுள்ளன.
-        </p>
-        <p className="text-[11px] text-slate-500">
-          அனைத்து தசா புத்தி மற்றும் தசா லக்ன / புக்தி உப-லக்ன பிவோட் கணக்கீடுகளும் கணித ரீதியாக மட்டுமே உருவாக்கப்பட்டுள்ளன.
-        </p>
-      </div>
-
     </div>
   );
 };

@@ -5,13 +5,8 @@ import {
   MarriageCompatibilityResult,
   PoruthamItem
 } from '../types';
-import {
 
-  NAKSHATRAS,
-  RASI_NAMES_TAMIL
-} from '../data/astroEngine';
 import {
-  NAKSHATRA_DATABASE,
   calculateMarriageCompatibility,
   PersonMatchInput
 } from '../data/poruthamEngine';
@@ -292,53 +287,10 @@ const LocationInput: React.FC<LocationInputProps> = ({
 };
 
 export const MarriageMatchingTab: React.FC = () => {
-  const [matchMode, setMatchMode] = useState<'quick' | 'full'>('quick');
-
-  // Quick Select State
-  const [boyStarIdx, setBoyStarIdx] = useState<number>(0); // Aswini
-  const [boyPada, setBoyPada] = useState<number>(1);
-  const [boyName, setBoyName] = useState<string>('மணமகன்');
-
-  const [girlStarIdx, setGirlStarIdx] = useState<number>(3); // Rohini
-  const [girlPada, setGirlPada] = useState<number>(1);
-  const [girlName, setGirlName] = useState<string>('மணமகள்');
-
-  // Full Chart Inputs
-  const [boyForm, setBoyForm] = useState<HoroscopeInput>({
-    name: 'மணமகன்',
-    gender: 'ஆண்',
-    dob: '1995-05-15',
-    tob: '08:30',
-    pob: 'சென்னை, தமிழ்நாடு',
-    lat: "13° 05' N",
-    lon: "80° 16' E"
-  });
-
-  const [girlForm, setGirlForm] = useState<HoroscopeInput>({
-    name: 'மணமகள்',
-    gender: 'பெண்',
-    dob: '1997-08-20',
-    tob: '10:15',
-    pob: 'மதுரை, தமிழ்நாடு',
-    lat: "09° 55' N",
-    lon: "78° 07' E"
-  });
-
-  const [result, setResult] = useState<MarriageCompatibilityResult | null>(() => {
-    const boyInput: PersonMatchInput = {
-      name: 'மணமகன்',
-      gender: 'ஆண்',
-      nakshatraIndex: 0,
-      pada: 1
-    };
-    const girlInput: PersonMatchInput = {
-      name: 'மணமகள்',
-      gender: 'பெண்',
-      nakshatraIndex: 3,
-      pada: 1
-    };
-    return calculateMarriageCompatibility(boyInput, girlInput);
-  });
+  const [boyForm, setBoyForm] = useState<HoroscopeInput>({ name: '', gender: 'ஆண்', dob: '', tob: '', pob: '' });
+  const [girlForm, setGirlForm] = useState<HoroscopeInput>({ name: '', gender: 'பெண்', dob: '', tob: '', pob: '' });
+  const [result, setResult] = useState<MarriageCompatibilityResult | null>(null);
+  useEffect(() => { setResult(null); }, [boyForm, girlForm]);
 
   const [boyChartData, setBoyChartData] = useState<HoroscopeData | null>(null);
   const [girlChartData, setGirlChartData] = useState<HoroscopeData | null>(null);
@@ -356,80 +308,22 @@ export const MarriageMatchingTab: React.FC = () => {
     setIsCalculating(true);
 
     try {
-      if (matchMode === 'quick') {
-        setBoyChartData(null);
-        setGirlChartData(null);
-        const boyInput: PersonMatchInput = {
-          name: boyName.trim() || 'மணமகன்',
-          gender: 'ஆண்',
-          nakshatraIndex: boyStarIdx,
-          pada: boyPada
-        };
-        const girlInput: PersonMatchInput = {
-          name: girlName.trim() || 'மணமகள்',
-          gender: 'பெண்',
-          nakshatraIndex: girlStarIdx,
-          pada: girlPada
-        };
-        const res = calculateMarriageCompatibility(boyInput, girlInput);
-        setResult(res);
-      } else {
-        // Calculate Full Charts for both
-        const [boyChart, girlChart] = await Promise.all([requestHoroscope(boyForm), requestHoroscope(girlForm)]);
-        setBoyChartData(boyChart);
-        setGirlChartData(girlChart);
-
-        // Find Moon position / Nakshatra from chart
-        const boyMoon = boyChart.planetaryDegrees.find(p => p.planet.includes('சந்திரன்'));
-        const girlMoon = girlChart.planetaryDegrees.find(p => p.planet.includes('சந்திரன்'));
-
-        let bStar = boyStarIdx;
-        let bPada = boyPada;
-        let bRasi = 0;
-        if (boyMoon) {
-          bStar = boyMoon.nakshatra ? NAKSHATRAS.indexOf(boyMoon.nakshatra) : (boyMoon.star ? NAKSHATRAS.indexOf(boyMoon.star) : -1);
-          if (bStar === -1) bStar = 0;
-          bPada = typeof boyMoon.pada === 'number' ? boyMoon.pada : (parseInt(String(boyMoon.pada), 10) || 1);
-          bRasi = boyMoon.rasiIndex !== undefined
-            ? boyMoon.rasiIndex
-            : (boyMoon.rasi ? RASI_NAMES_TAMIL.indexOf(boyMoon.rasi) : 0);
-          if (bRasi < 0) bRasi = 0;
-        }
-
-        let gStar = girlStarIdx;
-        let gPada = girlPada;
-        let gRasi = 0;
-        if (girlMoon) {
-          gStar = girlMoon.nakshatra ? NAKSHATRAS.indexOf(girlMoon.nakshatra) : (girlMoon.star ? NAKSHATRAS.indexOf(girlMoon.star) : -1);
-          if (gStar === -1) gStar = 0;
-          gPada = typeof girlMoon.pada === 'number' ? girlMoon.pada : (parseInt(String(girlMoon.pada), 10) || 1);
-          gRasi = girlMoon.rasiIndex !== undefined
-            ? girlMoon.rasiIndex
-            : (girlMoon.rasi ? RASI_NAMES_TAMIL.indexOf(girlMoon.rasi) : 0);
-          if (gRasi < 0) gRasi = 0;
-        }
-
-        const boyInput: PersonMatchInput = {
-          name: boyForm.name?.trim() || 'மணமகன்',
-          gender: 'ஆண்',
-          nakshatraIndex: bStar,
-          pada: bPada,
-          rasiIndex: bRasi,
-          chartData: boyChart
-        };
-
-        const girlInput: PersonMatchInput = {
-          name: girlForm.name?.trim() || 'மணமகள்',
-          gender: 'பெண்',
-          nakshatraIndex: gStar,
-          pada: gPada,
-          rasiIndex: gRasi,
-          chartData: girlChart
-        };
-
-        const res = calculateMarriageCompatibility(boyInput, girlInput);
-        setResult(res);
+      if ([boyForm, girlForm].some(person => !person.name.trim() || !person.dob || !person.tob || !person.lat || !person.lon)) {
+        throw new Error('இருவரின் பெயர், பிறந்த தேதி, நேரம் மற்றும் ஊரை நிரப்பவும்.');
       }
+      const [boy, girl] = await Promise.all([requestHoroscope(boyForm), requestHoroscope(girlForm)]);
+      const person = (chart: HoroscopeData, gender: 'ஆண்' | 'பெண்'): PersonMatchInput => {
+        const longitude = chart.planetaryDegrees.find(row => row.planet === 'சந்திரன்')?.rawLongitude;
+        if (longitude == null || !Number.isFinite(longitude) || longitude < 0 || longitude >= 360) {
+          throw new Error('சந்திரனின் நிலையை கணிக்க முடியவில்லை.');
+        }
+        const quarter = Math.floor(longitude * 108 / 360);
+        return { name: chart.input.name, gender, nakshatraIndex: Math.floor(quarter / 4),
+          pada: quarter % 4 + 1, rasiIndex: Math.floor(longitude / 30), chartData: chart };
+      };
+      setResult(calculateMarriageCompatibility(person(boy, 'ஆண்'), person(girl, 'பெண்')));
+      setBoyChartData(boy);
+      setGirlChartData(girl);
     } catch (err) {
       setResult(null);
       setMatchError(err instanceof Error ? err.message : 'மீண்டும் முயற்சிக்கவும்.');
@@ -441,50 +335,21 @@ export const MarriageMatchingTab: React.FC = () => {
     }
   };
 
-  // Quick Preset Handlers
-  const handleApplyPreset = (boyS: number, boyP: number, girlS: number, girlP: number) => {
-    setBoyStarIdx(boyS);
-    setBoyPada(boyP);
-    setGirlStarIdx(girlS);
-    setGirlPada(girlP);
-    setBoyChartData(null);
-    setGirlChartData(null);
-
-    const boyInput: PersonMatchInput = {
-      name: boyName || 'மணமகன்',
-      gender: 'ஆண்',
-      nakshatraIndex: boyS,
-      pada: boyP
-    };
-    const girlInput: PersonMatchInput = {
-      name: girlName || 'மணமகள்',
-      gender: 'பெண்',
-      nakshatraIndex: girlS,
-      pada: girlP
-    };
-    const res = calculateMarriageCompatibility(boyInput, girlInput);
-    setResult(res);
-  };
-
   // PDF Export
   const handleDownloadReportPdf = async () => {
-    if (!reportContainerRef.current) return;
+    if (!result) return;
     setIsDownloadingPdf(true);
 
     const fileName = `Thirumana_Porutham_${result?.boy.name || 'Boy'}_${result?.girl.name || 'Girl'}.pdf`;
-    const success = await exportToPdf(reportContainerRef.current, fileName);
+    const success = await exportToPdf(result, fileName);
     setIsDownloadingPdf(false);
 
+    if (!success) setMatchError('PDF அறிக்கையைத் திறக்க pop-ups அனுமதிக்கவும்.');
     if (success) {
       setShowPdfSuccess(true);
       setTimeout(() => setShowPdfSuccess(false), 3500);
     }
   };
-
-  const boyStarData = NAKSHATRA_DATABASE[boyStarIdx];
-  const girlStarData = NAKSHATRA_DATABASE[girlStarIdx];
-  const boyAutoRasi = boyStarData ? RASI_NAMES_TAMIL[boyStarData.padaRasiMap[boyPada - 1]] : '';
-  const girlAutoRasi = girlStarData ? RASI_NAMES_TAMIL[girlStarData.padaRasiMap[girlPada - 1]] : '';
 
   return (
     <div className="w-full max-w-5xl mx-auto px-2 sm:px-4 py-4 space-y-6">
@@ -509,71 +374,10 @@ export const MarriageMatchingTab: React.FC = () => {
             </div>
           </div>
 
-          {/* Mode Switch Tabs */}
-          <div className="flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800 self-start sm:self-auto">
-            <button
-              type="button"
-              onClick={() => setMatchMode('quick')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium font-tamil transition-all cursor-pointer ${
-                matchMode === 'quick'
-                  ? 'bg-rose-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              ⚡ விரைவு நட்சத்திரப் பொருத்தம்
-            </button>
-            <button
-              type="button"
-              onClick={() => setMatchMode('full')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-medium font-tamil transition-all cursor-pointer ${
-                matchMode === 'full'
-                  ? 'bg-rose-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              🪐 முழு ஜாதகக் கணிப்பு
-            </button>
-          </div>
-        </div>
-
-        {/* Preset Quick Test Buttons */}
-        <div className="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-slate-400 font-tamil text-[11px] flex items-center gap-1">
-            <Sparkles className="w-3 h-3 text-amber-400" /> மாதிரி பொருத்தங்கள்:
-          </span>
-          <button
-            type="button"
-            onClick={() => handleApplyPreset(0, 1, 3, 1)}
-            className="px-2.5 py-1 rounded bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/80 font-tamil transition-all text-[11px] cursor-pointer"
-          >
-            உத்தமப் பொருத்தம் (அஸ்வினி - ரோகிணி)
-          </button>
-          <button
-            type="button"
-            onClick={() => handleApplyPreset(1, 1, 16, 1)}
-            className="px-2.5 py-1 rounded bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/80 font-tamil transition-all text-[11px] cursor-pointer"
-          >
-            வேதை தோஷ ஆய்வு (பரணி - அனுஷம்)
-          </button>
-          <button
-            type="button"
-            onClick={() => handleApplyPreset(4, 1, 13, 1)}
-            className="px-2.5 py-1 rounded bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/80 font-tamil transition-all text-[11px] cursor-pointer"
-          >
-            சிரசு ரஜ்ஜு ஆய்வு (மிருகசீரிஷம் - சித்திரை)
-          </button>
-          <button
-            type="button"
-            onClick={() => handleApplyPreset(0, 1, 14, 1)}
-            className="px-2.5 py-1 rounded bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/80 font-tamil transition-all text-[11px] cursor-pointer"
-          >
-            சம சப்தம ராசி (மேஷம் - துலாம்)
-          </button>
         </div>
       </div>
-
       {/* DUAL INPUT SECTION */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 no-print">
+      <fieldset disabled={isCalculating} className="grid grid-cols-1 md:grid-cols-2 gap-4 no-print">
         
         {/* BOY DETAILS PANEL */}
         <div className="bg-slate-900/90 border border-blue-500/30 rounded-2xl p-4 sm:p-5 shadow-lg relative overflow-hidden">
@@ -591,57 +395,7 @@ export const MarriageMatchingTab: React.FC = () => {
             </span>
           </div>
 
-          {matchMode === 'quick' ? (
-            <div className="space-y-3.5 text-xs font-tamil">
-              <div>
-                <label className="block text-slate-400 mb-1">மணமகன் பெயர்</label>
-                <input
-                  type="text"
-                  value={boyName}
-                  onChange={(e) => setBoyName(e.target.value)}
-                  placeholder="மணமகன் பெயர்"
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
-                />
-              </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-slate-400 mb-1">பிறந்த நட்சத்திரம்</label>
-                  <select
-                    value={boyStarIdx}
-                    onChange={(e) => setBoyStarIdx(Number(e.target.value))}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-blue-500 outline-none cursor-pointer"
-                  >
-                    {NAKSHATRAS.map((star, idx) => (
-                      <option key={star} value={idx}>
-                        {idx + 1}. {star}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-slate-400 mb-1">பாதம் (1 to 4)</label>
-                  <select
-                    value={boyPada}
-                    onChange={(e) => setBoyPada(Number(e.target.value))}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-blue-500 outline-none cursor-pointer"
-                  >
-                    <option value={1}>1-ஆம் பாதம்</option>
-                    <option value={2}>2-ஆம் பாதம்</option>
-                    <option value={3}>3-ஆம் பாதம்</option>
-                    <option value={4}>4-ஆம் பாதம்</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Auto-computed Rasi badge */}
-              <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between text-xs">
-                <span className="text-slate-400">கணிக்கப்பட்ட ராசி:</span>
-                <span className="font-bold text-amber-400">{boyAutoRasi} ராசி</span>
-              </div>
-            </div>
-          ) : (
             <div className="space-y-3 text-xs font-tamil">
               <div>
                 <label className="block text-slate-400 mb-1 flex items-center gap-1">
@@ -692,7 +446,7 @@ export const MarriageMatchingTab: React.FC = () => {
                 }}
               />
             </div>
-          )}
+
         </div>
 
         {/* GIRL DETAILS PANEL */}
@@ -711,57 +465,7 @@ export const MarriageMatchingTab: React.FC = () => {
             </span>
           </div>
 
-          {matchMode === 'quick' ? (
-            <div className="space-y-3.5 text-xs font-tamil">
-              <div>
-                <label className="block text-slate-400 mb-1">மணமகள் பெயர்</label>
-                <input
-                  type="text"
-                  value={girlName}
-                  onChange={(e) => setGirlName(e.target.value)}
-                  placeholder="மணமகள் பெயர்"
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-rose-500 focus:ring-1 focus:ring-rose-500 outline-none"
-                />
-              </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-slate-400 mb-1">பிறந்த நட்சத்திரம்</label>
-                  <select
-                    value={girlStarIdx}
-                    onChange={(e) => setGirlStarIdx(Number(e.target.value))}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-rose-500 outline-none cursor-pointer"
-                  >
-                    {NAKSHATRAS.map((star, idx) => (
-                      <option key={star} value={idx}>
-                        {idx + 1}. {star}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-slate-400 mb-1">பாதம் (1 to 4)</label>
-                  <select
-                    value={girlPada}
-                    onChange={(e) => setGirlPada(Number(e.target.value))}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-rose-500 outline-none cursor-pointer"
-                  >
-                    <option value={1}>1-ஆம் பாதம்</option>
-                    <option value={2}>2-ஆம் பாதம்</option>
-                    <option value={3}>3-ஆம் பாதம்</option>
-                    <option value={4}>4-ஆம் பாதம்</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Auto-computed Rasi badge */}
-              <div className="bg-slate-950/70 border border-slate-800 rounded-xl p-2.5 flex items-center justify-between text-xs">
-                <span className="text-slate-400">கணிக்கப்பட்ட ராசி:</span>
-                <span className="font-bold text-rose-400">{girlAutoRasi} ராசி</span>
-              </div>
-            </div>
-          ) : (
             <div className="space-y-3 text-xs font-tamil">
               <div>
                 <label className="block text-slate-400 mb-1 flex items-center gap-1">
@@ -812,10 +516,10 @@ export const MarriageMatchingTab: React.FC = () => {
                 }}
               />
             </div>
-          )}
+
         </div>
 
-      </div>
+      </fieldset>
 
       {matchError && <p role="alert">{matchError}</p>}
       <div className="flex flex-wrap items-center justify-center gap-3 no-print">
@@ -837,7 +541,7 @@ export const MarriageMatchingTab: React.FC = () => {
             className="px-5 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-xs flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50 font-tamil"
           >
             <Download className="w-4 h-4 text-amber-400" />
-            <span>{isDownloadingPdf ? 'தயாராகிறது...' : 'அறிக்கை PDF பதிவிறக்கம்'}</span>
+            <span>{isDownloadingPdf ? 'தயாராகிறது...' : 'PDF அறிக்கை'}</span>
           </button>
         )}
       </div>
@@ -846,7 +550,7 @@ export const MarriageMatchingTab: React.FC = () => {
       {showPdfSuccess && (
         <div className="fixed top-16 right-4 z-50 bg-emerald-950 border border-emerald-500/60 text-emerald-200 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs animate-in fade-in slide-in-from-top-2 duration-200">
           <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>திருமணப் பொருத்த அறிக்கை PDF வடிவில் பதிவிறக்கம் செய்யப்பட்டது!</span>
+          <span>அறிக்கை திறக்கப்பட்டது. அச்சிடு / Save as PDF தேர்ந்தெடுக்கவும்.</span>
         </div>
       )}
 
@@ -1077,7 +781,7 @@ export const MarriageMatchingTab: React.FC = () => {
           {/* DUAL SOUTH INDIAN CHARTS DISPLAY (GROOM & BRIDE RASI + NAVAMSA CHAKRAS) */}
           {/* Visible in Full Chart Mode when boyChartData and girlChartData exist     */}
           {/* ========================================================================= */}
-          {matchMode === 'full' && boyChartData && girlChartData && (
+          {boyChartData && girlChartData && (
             <div className="space-y-6 pt-3 border-t border-slate-800 print:border-slate-300 print:break-inside-avoid">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 print:border-slate-300 pb-2.5">
                 <div className="flex items-center gap-2">

@@ -21,6 +21,7 @@ import {
   UpagrahaInfo
 } from '../types';
 import { formatDMSCoordinates } from '../utils/geoUtils';
+import { nadiReadings } from './nadiReadings';
 import { evaluatePremiumChart } from './dsKnowledgeBase';
 
 // ==========================================
@@ -2373,8 +2374,17 @@ export function enrichBackendDataWithPredictions(backendData: any): HoroscopeDat
   const lagnaRasiIndex = lagna.sign;
   const lagnaLon = lagna.rawLon;
 
-  const specialInsights = generateDSSystemPredictions(positions, dasaInfo, lagnaRasiIndex);
-  const dsPredictions = backendData.dsPredictions || generateDSPredictionsMap(positions, dasaInfo, lagnaRasiIndex);
+  const specialInsights = [...generateDSSystemPredictions(positions, dasaInfo, lagnaRasiIndex), ...nadiReadings(positions)];
+  const input: HoroscopeInput = backendData.input;
+  const today = new Date();
+  const birthday = input.dob.slice(5);
+  const monthDay = [today.getMonth() + 1, today.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+  const age = today.getFullYear() - Number(input.dob.slice(0, 4)) - Number(monthDay < birthday);
+  const evaluate = (mode: 'dasa' | 'bhukti') => evaluatePremiumChart(
+    positions, dasaInfo, lagnaRasiIndex, backendData.dasaTimelines, input.gender, mode, age, input.dob
+  );
+  const dsPredictions = { ...generateDSPredictionsMap(positions, dasaInfo, lagnaRasiIndex), ...evaluate('dasa') };
+  const subLagnaPredictions = evaluate('bhukti');
 
   // Check if backend already has advanced calculations, otherwise calculate fallback
   let divisionalCharts = backendData.divisionalCharts;
@@ -2409,6 +2419,7 @@ export function enrichBackendDataWithPredictions(backendData: any): HoroscopeDat
   return {
     ...backendData,
     specialPredictions: specialInsights,
+    subLagnaPredictions,
     dsPredictions,
     divisionalCharts,
     ashtakavarga,

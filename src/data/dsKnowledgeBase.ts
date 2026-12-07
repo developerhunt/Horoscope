@@ -945,90 +945,28 @@ export function evaluatePremiumChart(
   // ----------------------------------------------------------------------------------------
   // 11. INTIMACY & SECRET LIFE (அந்தரங்க ஜோதிட ரகசியங்கள் - Pages 97-124)
   // ----------------------------------------------------------------------------------------
-  if (age >= 18 && age < 65) {
-    const lord4Name = SIGN_LORDS[house4Sign];
-    const lord8Name = SIGN_LORDS[house8Sign];
-
-    // Extra-marital affair combination (Pages 34-35, 41, 107): 4, 8, 12 lords + Moon/Venus/Mercury during Dasa without Mars moral protection
-    const isAffairTrigger = (moon && venus && mercury && (
-      [house4Sign, house8Sign, house12Sign].includes(moon.sign) ||
-      [house4Sign, house8Sign, house12Sign].includes(venus.sign) ||
-      [house4Sign, house8Sign, house12Sign].includes(mercury.sign)
-    ) && (!mars || !checkPlanetaryAspect(mars.sign, venus.sign, 'செவ்வாய்')));
-
-    // Prostitution yoga / Boundary violation (Page 30-31, 117): Mercury + Ketu in Venus star/house or Moon house
-    const isProstitutionYoga = mercury && ketu && (
-      mercury.sign === ketu.sign ||
-      (mercury.sign === 1 || mercury.sign === 6 || mercury.sign === 3) // Taurus, Libra, Cancer
-    ) && (moon && venus && isTrine(mercury.sign, venus.sign));
-
-    // Same-sex intimacy combinations explicitly from Book Pages 120-121:
-    // Male Homo-sex (Page 120): Venus, Moon, Mercury in Male signs with Male stars + Saturn/Ketu contact in male chart
-    const isHomoInMale = isMale && venus && moon && mercury &&
-      MALE_SIGNS.includes(venus.sign) && MALE_SIGNS.includes(moon.sign) && MALE_SIGNS.includes(mercury.sign) &&
-      ((saturn && isTrine(venus.sign, saturn.sign)) || (ketu && isTrine(venus.sign, ketu.sign)));
-
-    // Female Lesbian-sex (Page 121): Venus, Moon, Mercury in Female signs with Female stars + Saturn/Rahu contact in female chart
-    const isLesbianInFemale = isFemale && venus && moon && mercury &&
-      FEMALE_SIGNS.includes(venus.sign) && FEMALE_SIGNS.includes(moon.sign) && FEMALE_SIGNS.includes(mercury.sign) &&
-      ((saturn && isTrine(venus.sign, saturn.sign)) || (rahu && isTrine(venus.sign, rahu.sign)));
-
-    // Strict Loyalty by Mars (Pages 35, 108): Mars aspecting Venus or Lagna enforces strict loyalty to spouse
-    const isStrictLoyalty = mars && venus && (checkPlanetaryAspect(mars.sign, venus.sign, 'செவ்வாய்') || mars.sign === venus.sign);
-
-    // Venus + Mars Bed-Life Dynamics (Page 123)
-    const isVenusMarsConjunction = venus && mars && (venus.sign === mars.sign || isTrine(venus.sign, mars.sign));
-
-    let intimacySummary = 'சுக்கிரன் மற்றும் 12-ஆம் பாவக அயன சயன சுப பலத்தால் இல்லற தாம்பத்திய சுகமும் நேர்மையான வாழ்க்கை நெறியும் அமையும்.';
-    let intimacySignals = ['தாம்பத்திய சுக காரகன் சுக்கிரன் சுப பலம்'];
-
-    if (isStrictLoyalty) {
-      intimacySummary = 'மங்களகாரகன் செவ்வாய் சுக்கிரனுடன் நல் தொடர்பு கொண்டுள்ளதால், திருமணத்திற்குப் பின் தனது துணையிடம் மட்டுமே உண்மையான அன்பு, ஒழுக்கம் மற்றும் கற்பு நெறி காக்கும் உன்னத ஜாதகம்.';
-      intimacySignals.push('செவ்வாயின் ஒழுக்கக் கட்டுப்பாடு: திருமணத்திற்குப் பின் வாழ்க்கைத் துணையிடம் மட்டுமே தாம்பத்திய ஈடுபாடு (கற்பு நெறி பலம்)');
-    } else if (isAffairTrigger) {
-      intimacySummary = '4, 8, 12 மறைவு ஸ்தானங்களுடன் சந்திரன், புதன், சுக்கிரன் தொடர்பு பெறுவதால் அந்தரங்க ஈர்ப்புகளில் எல்லை மீறாமல் மனக்கட்டுப்பாடு மற்றும் விவேகம் தேவை.';
-      intimacySignals.push('அந்தரங்க விழிப்புணர்வு: சபல புத்தி மற்றும் எல்லை மீறிய ஈர்ப்புகளை தவிர்க்க மனக்கட்டுப்பாடு அவசியம்');
-    }
-
-    // Gender-specific bed-life nuances from Page 123
-    if (isVenusMarsConjunction) {
-      if (isMale) {
-        intimacySignals.push('ஆண்கள் தாம்பத்திய யோகம் (பக்கம் 123): சுக்கிரன் + செவ்வாய் சேர்க்கையால் மனைவியை மகிழ்விக்கும் வீரியமும் பாசமும் கொண்டவர்');
-      } else {
-        intimacySignals.push('பெண்கள் தாம்பத்திய யோகம் (பக்கம் 123): சுக்கிரன் + செவ்வாய் தொடர்பால் கணவரிடம் கூச்சமின்றி தாம்பத்திய சுகத்தில் முழுமை காணும் நிலை');
+  if (age >= 18 && venus && mars) {
+    const together = venus.sign === mars.sign;
+    const partnershipAxis = [0, 6].includes((mars.sign - lagnaIndex + 12) % 12);
+    if (together || partnershipAxis) {
+      const signals = [];
+      const matchedRules = [];
+      if (together) {
+        signals.push(`சுக்கிரனும் செவ்வாயும் ${SIGN_NAMES_TAMIL[venus.sign]} ராசியில் இணைந்துள்ளனர்.`);
+        matchedRules.push({ ruleId: 'DS-INT-005', title: 'சுக்கிரன்–செவ்வாய் சேர்க்கை', sourcePage: 123, section: 'தாம்பத்தியம்' });
       }
+      if (partnershipAxis) {
+        signals.push(`செவ்வாய் பிறப்பு லக்னத்திலிருந்து ${mars.sign === lagnaIndex ? 1 : 7} ஆம் வீட்டில் உள்ளார்.`);
+        matchedRules.push({ ruleId: 'DS-INT-007', title: 'லக்னமும் ஏழாம் இடமும்', sourcePage: 107, section: 'தாம்பத்தியம்' });
+      }
+      results.intimacy = {
+        category: 'intimacy', title: 'இல்லற நெருக்கம்', status: 'moderate_indication',
+        summary: together ? 'இந்தச் சேர்க்கை உறவில் ஈர்ப்புக்கும் பாசத்தை வெளிப்படுத்துவதற்கும் முக்கியத்துவம் தருகிறது.' :
+          'உறவின் வேகமும் இருவரின் எதிர்பார்ப்புகளும் மாறுபடக்கூடும் என்று இந்த அமைப்பு சுட்டுகிறது.',
+        signals, matchedRules, obstructions: [], reasoning: signals.join(' '),
+        timing: correlateTiming(dasaTimelines, ['சுக்கிரன்', 'செவ்வாய்'], currentDasaLord, currentBhuktiLord)
+      };
     }
-
-    if (isHomoInMale) {
-      intimacySignals.push('நூல் பக்கம் 120 விதி: சுக்கிரன், சந்திரன், புதன் ஆண் ராசிகளில் சனி/கேது தொடர்பால் மாறுபட்ட அந்தரங்க நட்பு ஈர்ப்பு');
-    } else if (isLesbianInFemale) {
-      intimacySignals.push('நூல் பக்கம் 121 விதி: சுக்கிரன், சந்திரன், புதன் பெண் ராசிகளில் சனி/ராகு தொடர்பால் தோழிகள் மீதான அதீத அந்தரங்க பந்தம்');
-    }
-
-    const intimacyTiming = correlateTiming(
-      dasaTimelines,
-      ['சுக்கிரன்', 'செவ்வாய்', SIGN_LORDS[house12Sign], 'ராகு'],
-      currentDasaLord,
-      currentBhuktiLord
-    );
-
-    results['intimacy'] = {
-      category: 'intimacy',
-      title: 'அந்தரங்க ஜோதிட ரகசியங்கள் & தாம்பத்திய ஒழுக்கம் (Intimacy & Secrets)',
-      status: isStrictLoyalty ? 'favorable' : isAffairTrigger ? 'caution' : 'strong_indication',
-      summary: intimacySummary,
-      signals: intimacySignals,
-      obstructions: isAffairTrigger ? ['தவறான நட்புகள் மற்றும் எல்லை மீறிய விவகாரங்களைத் தவிர்க்கவும்'] : [],
-      timing: intimacyTiming,
-      matchedRules: [
-        { ruleId: 'DS-INT-001', title: 'எல்லை மீறிய செயல்கள் & அந்தரங்க ரகசியங்கள்', sourcePage: 97, section: 'அந்தரங்க ரகசியங்கள்' },
-        { ruleId: 'DS-INT-002', title: 'கள்ளத்தொடர்பு காரண கிரகங்கள் (சந்திரன், சுக்கிரன், புதன்)', sourcePage: 35, section: 'கள்ளத்தொடர்பு' },
-        { ruleId: 'DS-INT-003', title: 'விபச்சார யோகம் & மாற்று ஈர்ப்பு ரகசியங்கள்', sourcePage: 30, section: 'விபச்சார யோகம்' },
-        { ruleId: 'DS-INT-004', title: 'செவ்வாய் தரும் ஒழுக்கமும் கற்பு நெறியும்', sourcePage: 35, section: 'ஒழுக்க நெறி' },
-        { ruleId: 'DS-INT-005', title: 'சுக்கிரனுடன் தொடர்பு வரும் கிரகங்கள் & தாம்பத்திய சுகம்', sourcePage: 122, section: 'தாம்பத்திய சுகம்' }
-      ],
-      reasoning: `நூலின் 97-124 பக்கங்களில் மிக விளக்கமாக கூறப்பட்டுள்ள 12 பாவக அந்தரங்க ரகசியங்கள், பாலின வேறுபாடு (${isFemale ? 'பெண்' : 'ஆண்'}), சுக்கிரன்-செவ்வாய் சேர்க்கை ஒழுக்கம் மற்றும் சந்திரன்-புதன்-சுக்கிரன் மறைவு நிலைகள் அடிப்படையில் தொகுக்கப்பட்டது.`
-    };
   }
 
   return results;
