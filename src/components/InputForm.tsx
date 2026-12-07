@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { TAMIL_NADU_CITIES } from '../data/cities';
 import { HoroscopeInput } from '../types';
 import { NominatimPlace, formatPlaceTitle, formatDMSCoordinates } from '../utils/geoUtils';
 import { User, Calendar, Clock, MapPin, Users, Sparkles, Check, ChevronDown, X, Loader2, Globe, Heart } from 'lucide-react';
@@ -94,6 +95,19 @@ export const InputForm: React.FC<InputFormProps> = ({
     }
     abortControllerRef.current = new AbortController();
 
+    const cityQuery = trimmed.toLowerCase();
+    const localCities = TAMIL_NADU_CITIES.filter(city =>
+      city.name.toLowerCase().includes(cityQuery) || city.tamilName.includes(trimmed)
+    ).map(city => ({
+      id: city.name, displayName: city.name, mainName: city.name.split(',')[0],
+      subtitle: city.state, lat: city.lat, lon: city.long, isGlobal: false
+    }));
+    if (localCities.length) {
+      setSuggestions(localCities);
+      setIsCityOpen(true);
+      setIsSearchingLocation(false);
+      return;
+    }
     setIsSearchingLocation(true);
 
     try {
