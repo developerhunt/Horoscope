@@ -2354,69 +2354,24 @@ export function calculateHoroscope(input: HoroscopeInput): HoroscopeData {
 export function enrichBackendDataWithPredictions(backendData: any): HoroscopeData {
   const positions: PlanetPosition[] = [];
 
-  if (Array.isArray(backendData.positions)) {
-    backendData.positions.forEach((p: any) => {
-      const rawLon = typeof p.rawLon === 'number' ? normalizeAngle(p.rawLon) : (p.sign * 30 + 15);
-      positions.push({
-        name: p.name,
-        sign: Math.floor(rawLon / 30) % 12,
-        degree: rawLon % 30,
-        rawLon,
-        isRetrograde: p.isRetrograde
-      });
-    });
-  } else if (Array.isArray(backendData.planetaryDegrees)) {
-    backendData.planetaryDegrees.forEach((pd: any) => {
-      const rawLon = typeof pd.rawLongitude === 'number' ? normalizeAngle(pd.rawLongitude) : 0;
-      const sign = Math.floor(rawLon / 30) % 12;
-      const degree = rawLon % 30;
-      positions.push({
-        name: pd.planet,
-        sign,
-        degree,
-        rawLon,
-        isRetrograde: pd.isRetrograde
-      });
-    });
-  } else if (Array.isArray(backendData.rasiChart)) {
-    backendData.rasiChart.forEach((box: any) => {
-      if (Array.isArray(box.planets)) {
-        box.planets.forEach((pName: string) => {
-          const cleanName = pName.replace('(வ)', '').replace('(R)', '').trim();
-          const isRetro = pName.includes('(வ)') || pName.includes('(R)');
-          positions.push({
-            name: cleanName,
-            sign: box.id % 12,
-            degree: 15,
-            rawLon: (box.id % 12) * 30 + 15,
-            isRetrograde: isRetro
-          });
-        });
-      }
+  for (const row of backendData.planetaryDegrees) {
+    if (!Number.isFinite(row.rawLongitude)) throw new Error('Invalid planetary longitude');
+    const rawLon = normalizeAngle(row.rawLongitude);
+    positions.push({
+      name: row.planet,
+      rawLon,
+      sign: Math.floor(rawLon / 30),
+      degree: rawLon % 30,
+      isRetrograde: row.isRetrograde
     });
   }
 
   const dasaInfo = backendData.currentDasaBhukti || backendData.dasaInfo || { dasaLord: 'குரு' };
 
-  let lagnaRasiIndex = 0;
-  let lagnaLon = 0;
-  if (typeof backendData.lagnaRasiIndex === 'number') {
-    lagnaRasiIndex = backendData.lagnaRasiIndex % 12;
-    lagnaLon = lagnaRasiIndex * 30 + 15;
-  } else if (backendData.basicDetails?.lagna) {
-    const lagnaStr = backendData.basicDetails.lagna;
-    const matchIdx = RASI_NAMES_TAMIL.findIndex(r => lagnaStr.includes(r));
-    if (matchIdx !== -1) {
-      lagnaRasiIndex = matchIdx;
-      lagnaLon = matchIdx * 30 + 15;
-    }
-  } else if (Array.isArray(backendData.rasiChart)) {
-    const lagnaBox = backendData.rasiChart.find((box: any) => box.isLagna || box.planets?.includes('லக்னம்') || box.planets?.includes('லக்'));
-    if (lagnaBox) {
-      lagnaRasiIndex = lagnaBox.id % 12;
-      lagnaLon = lagnaRasiIndex * 30 + 15;
-    }
-  }
+  const lagna = positions.find(p => p.name === 'லக்னம்');
+  if (!lagna) throw new Error('Missing Lagna in chart');
+  const lagnaRasiIndex = lagna.sign;
+  const lagnaLon = lagna.rawLon;
 
   const specialInsights = generateDSSystemPredictions(positions, dasaInfo, lagnaRasiIndex);
   const dsPredictions = backendData.dsPredictions || generateDSPredictionsMap(positions, dasaInfo, lagnaRasiIndex);

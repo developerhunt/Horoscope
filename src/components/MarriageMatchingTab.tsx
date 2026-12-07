@@ -6,7 +6,7 @@ import {
   PoruthamItem
 } from '../types';
 import {
-  calculateHoroscope,
+
   NAKSHATRAS,
   RASI_NAMES_TAMIL
 } from '../data/astroEngine';
@@ -15,6 +15,7 @@ import {
   calculateMarriageCompatibility,
   PersonMatchInput
 } from '../data/poruthamEngine';
+import { requestHoroscope } from '../data/requestHoroscope';
 import { SouthIndianChart } from './SouthIndianChart';
 import { TAMIL_NADU_CITIES, CityOption } from '../data/cities';
 import { formatDMSCoordinates, formatPlaceTitle, NominatimPlace } from '../utils/geoUtils';
@@ -170,7 +171,8 @@ const LocationInput: React.FC<LocationInputProps> = ({
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value;
-    onChange(val, coords?.lat, coords?.lon);
+    onChange(val, undefined, undefined);
+    setCoords(null);
     setIsOpen(true);
     if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
     debounceTimerRef.current = setTimeout(() => {
@@ -348,7 +350,9 @@ export const MarriageMatchingTab: React.FC = () => {
   const reportContainerRef = useRef<HTMLDivElement>(null);
 
   // Re-calculate compatibility
-  const handleCalculateMatch = () => {
+  const [matchError, setMatchError] = useState('');
+  const handleCalculateMatch = async () => {
+    setMatchError('');
     setIsCalculating(true);
 
     try {
@@ -371,8 +375,7 @@ export const MarriageMatchingTab: React.FC = () => {
         setResult(res);
       } else {
         // Calculate Full Charts for both
-        const boyChart = calculateHoroscope(boyForm);
-        const girlChart = calculateHoroscope(girlForm);
+        const [boyChart, girlChart] = await Promise.all([requestHoroscope(boyForm), requestHoroscope(girlForm)]);
         setBoyChartData(boyChart);
         setGirlChartData(girlChart);
 
@@ -428,7 +431,8 @@ export const MarriageMatchingTab: React.FC = () => {
         setResult(res);
       }
     } catch (err) {
-      console.error('Error calculating compatibility:', err);
+      setResult(null);
+      setMatchError(err instanceof Error ? err.message : 'மீண்டும் முயற்சிக்கவும்.');
     } finally {
       setIsCalculating(false);
       setTimeout(() => {
@@ -813,7 +817,7 @@ export const MarriageMatchingTab: React.FC = () => {
 
       </div>
 
-      {/* CALCULATE PRIMARY CTA BUTTON */}
+      {matchError && <p role="alert">{matchError}</p>}
       <div className="flex flex-wrap items-center justify-center gap-3 no-print">
         <button
           type="button"
