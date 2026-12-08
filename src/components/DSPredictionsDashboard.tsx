@@ -57,7 +57,7 @@ const CATEGORY_TABS: CategoryTabConfig[] = [
   { id: 'agriculture', label: 'விவசாயம் & மண் வளம் (Agriculture)', shortLabel: 'விவசாயம்', icon: TreePine },
   { id: 'travel', label: 'பயணம் & வெளிநாடு (Travel)', shortLabel: 'பயணம்', icon: Plane },
   { id: 'rahu-ketu', label: 'ராகு-கேது கர்ம அச்சு (Rahu-Ketu Axis)', shortLabel: 'ராகு-கேது', icon: Sparkles },
-  { id: 'intimacy', label: 'அந்தரங்க ஜோதிட ரகசியங்கள் (Intimacy & Morality)', shortLabel: 'அந்தரங்கம்', icon: Flame, badgeColor: 'text-rose-400 bg-rose-950/60 border-rose-800/60' },
+  { id: 'intimacy', label: 'இல்லற நெருக்கம்', shortLabel: 'அந்தரங்கம்', icon: Flame, badgeColor: 'text-rose-400 bg-rose-950/60 border-rose-800/60' },
   { id: 'general', label: 'லக்ன ஆய்வு & தசா நிலை (General)', shortLabel: 'பொது லக்னம்', icon: Compass }
 ];
 
@@ -138,7 +138,7 @@ const PREDEFINED_QUESTIONS: QuickQuestion[] = [
     ruleCitation: 'பக்கம் 12, 52-54 (DS-HLT-001)'
   },
   {
-    q: 'அந்தரங்க தாம்பத்திய ஒழுக்கம், கற்பு நெறி & கள்ளத்தொடர்பு விழிப்புணர்வு நிலை என்ன?',
+    q: 'இல்லற நெருக்கம் மற்றும் ஒருவருக்கொருவர் விருப்பங்களை வெளிப்படுத்துவது பற்றி என்ன பலன்?',
     category: 'intimacy',
     subtext: 'செவ்வாய்-சுக்கிரன் கட்டுப்பாடு, 4-8-12 மறைவு ஸ்தானங்கள் & சந்திரன்-புதன்-சுக்கிரன் சேர்க்கை',
     ruleCitation: 'பக்கம் 35, 97-124 (DS-INT-001)',

@@ -1,3 +1,4 @@
+import { timelineDate } from '../utils/timelineDate';
 import { periodReading } from './dsPeriod';
 import { educationReadings } from './dsEducation';
 /**
@@ -281,12 +282,6 @@ export function correlateTiming(
     bhukti: currentBhuktiLord,
     window: `${currentDasaLord} தசையில் சாதகமான புக்தி காலம்`
   };
-}
-
-function timelineDate(value: string): Date {
-  const dayFirst = /^(\d{2})-(\d{2})-(\d{4})$/.exec(value);
-  if (dayFirst) return new Date(Number(dayFirst[3]), Number(dayFirst[2]) - 1, Number(dayFirst[1]));
-  return new Date(value);
 }
 
 function formatDateTamilMonthYear(dateStr: string): string {
@@ -937,24 +932,35 @@ export function evaluatePremiumChart(
   // 11. INTIMACY & SECRET LIFE (அந்தரங்க ஜோதிட ரகசியங்கள் - Pages 97-124)
   // ----------------------------------------------------------------------------------------
   if (age >= 18 && venus && mars) {
-    const together = venus.sign === mars.sign;
+    // Printed pp.122–124: use the directly observable same-sign conjunction.
+    const venusPairs = [
+      [sun, 122, 'நெருக்கத்தில் உணர்ச்சியின் வேகம் அதிகரிக்கலாம்.'],
+      [moon, 122, 'பாசத்தையும் நெருக்கத்தையும் அடிக்கடி வெளிப்படுத்த விரும்பலாம்.'],
+      [mercury, 123, 'இல்லற விருப்பங்களை ஒருவரிடம் ஒருவர் வெளிப்படையாகச் சொல்லும் இயல்பு அமையலாம்.'],
+      [mars, 123, 'உறவில் ஈர்ப்பும் பாசத்தை வெளிப்படுத்தும் முனைப்பும் அதிகரிக்கலாம்.'],
+      [jupiter, 123, 'இருவரது நெருக்கம் சார்ந்த எதிர்பார்ப்புகள் வேறுபடலாம்.'],
+      [saturn, 123, 'நெருக்கத்தை வெளிப்படுத்த அதிக நேரம் எடுத்துக்கொள்ளலாம்.'],
+      [rahu, 124, 'இல்லற நெருக்கத்திற்கான விருப்பம் தீவிரமாகலாம்.'],
+      [ketu, 124, 'தனிமைக்கான விருப்பத்துக்கும் சேர்ந்து செலவிடும் நேரத்துக்கும் இடையே மாற்றம் வரலாம்.']
+    ] as const;
+    const signals: string[] = [];
+    const matchedRules: DSPredictionRuleMatch[] = [];
+    for (const [partner, page, reading] of venusPairs) {
+      if (partner?.sign !== venus.sign) continue;
+      const title = `சுக்கிரன்–${partner.name} சேர்க்கை`;
+      signals.push(`${SIGN_NAMES_TAMIL[venus.sign]} ராசியில் ${title}. ${reading}`);
+      matchedRules.push({ ruleId: 'DS-INT-VEN-' + partner.name, title, sourcePage: page, section: 'தாம்பத்தியம்' });
+    }
     const partnershipAxis = [0, 6].includes((mars.sign - lagnaIndex + 12) % 12);
-    if (together || partnershipAxis) {
-      const signals = [];
-      const matchedRules = [];
-      if (together) {
-        signals.push(`சுக்கிரனும் செவ்வாயும் ${SIGN_NAMES_TAMIL[venus.sign]} ராசியில் இணைந்துள்ளனர்.`);
-        matchedRules.push({ ruleId: 'DS-INT-005', title: 'சுக்கிரன்–செவ்வாய் சேர்க்கை', sourcePage: 123, section: 'தாம்பத்தியம்' });
-      }
+    if (signals.length || partnershipAxis) {
       if (partnershipAxis) {
         signals.push(`செவ்வாய் பிறப்பு லக்னத்திலிருந்து ${mars.sign === lagnaIndex ? 1 : 7} ஆம் வீட்டில் உள்ளார்.`);
         matchedRules.push({ ruleId: 'DS-INT-007', title: 'லக்னமும் ஏழாம் இடமும்', sourcePage: 107, section: 'தாம்பத்தியம்' });
       }
       results.intimacy = {
         category: 'intimacy', title: 'இல்லற நெருக்கம்', status: 'moderate_indication',
-        summary: together ? 'இந்தச் சேர்க்கை உறவில் ஈர்ப்புக்கும் பாசத்தை வெளிப்படுத்துவதற்கும் முக்கியத்துவம் தருகிறது.' :
-          'உறவின் வேகமும் இருவரின் எதிர்பார்ப்புகளும் மாறுபடக்கூடும் என்று இந்த அமைப்பு சுட்டுகிறது.',
-        signals, matchedRules, obstructions: [], reasoning: signals.join(' '),
+        summary: signals[0],
+        signals, matchedRules, obstructions: [], reasoning: matchedRules.map(rule => rule.title).join(' · '),
         timing: correlateTiming(dasaTimelines, ['சுக்கிரன்', 'செவ்வாய்'], currentDasaLord, currentBhuktiLord)
       };
     }

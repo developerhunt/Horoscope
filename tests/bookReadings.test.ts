@@ -84,3 +84,23 @@ test('DS chart tables start at Aries in the second cell and finish at Pisces in 
   assert.equal(RASI_SOIL_MAP[11].crop, 'கரும்பு');
   assert.equal(RASI_SOIL_MAP[9].landType, 'நீர்க்கரை');
 });
+
+import { scanDasaSandhi } from '../src/data/poruthamEngine';
+import type { HoroscopeData } from '../src/types';
+test('two-chart dasa sandhi reads day-first dates and enforces the one-year boundary', () => {
+  const chart = (date: string) => ({dasaTimelines:[
+    {dasaLord:'குரு', startDate:'01-01-2000', endDate:date},
+    {dasaLord:'சனி', startDate:date, endDate:'01-01-2060'}
+  ]} as HoroscopeData);
+  assert.ok(scanDasaSandhi(chart('24-05-2030'),chart('24-05-2031')).hasSandhiAlert);
+  assert.equal(scanDasaSandhi(chart('24-05-2030'),chart('25-05-2031')).hasSandhiAlert,false);
+});
+
+test('Venus pair readings require the actual conjunction and an adult chart', () => {
+  const read = (mercury: number, age: number) => evaluatePremiumChart([
+    planet('சுக்கிரன்',80), planet('புதன்',mercury), planet('செவ்வாய்',125)
+  ], {dasaLord:'சுக்கிரன்'}, 0, undefined, 'பெண்', 'dasa', age).intimacy;
+  assert.match(read(65, 25).summary,/வெளிப்படையாக/);
+  assert.equal(read(95, 25), undefined);
+  assert.equal(read(65, 17), undefined);
+});
