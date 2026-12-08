@@ -197,12 +197,12 @@ const LocationInput: React.FC<LocationInputProps> = ({
   return (
     <div ref={containerRef} className="relative space-y-1.5">
       <div className="flex items-center justify-between">
-        <label className="block text-slate-400 text-xs font-tamil flex items-center gap-1">
-          <MapPin className={`w-3 h-3 ${accentColor === 'rose' ? 'text-rose-400' : 'text-blue-400'}`} />
+        <label className="block text-stone-700 text-xs font-tamil flex items-center gap-1">
+          <MapPin className={`w-3 h-3 ${accentColor === 'rose' ? 'text-rose-700' : 'text-blue-700'}`} />
           {label}
         </label>
         {coords && (
-          <span className="text-[10px] text-amber-400 font-mono bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800">
+          <span className="text-[10px] text-amber-700 font-mono bg-[#FDF7E3] px-1.5 py-0.5 rounded border border-stone-400">
             {formatDMSCoordinates(coords.lat, coords.lon)}
           </span>
         )}
@@ -214,7 +214,7 @@ const LocationInput: React.FC<LocationInputProps> = ({
           <select
             value={TAMIL_NADU_CITIES.find(c => c.tamilName === value || c.name === value)?.name || ''}
             onChange={handleCitySelectChange}
-            className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:border-amber-500 outline-none cursor-pointer font-tamil"
+            className="w-full bg-[#FDF7E3] border border-stone-400 rounded-lg px-2.5 py-2 text-xs text-stone-900 focus:border-amber-500 outline-none cursor-pointer font-tamil"
           >
             <option value="">முக்கிய நகரங்கள் பட்டியல்...</option>
             {TAMIL_NADU_CITIES.map(c => (
@@ -235,7 +235,7 @@ const LocationInput: React.FC<LocationInputProps> = ({
               if (!value) searchLocations('');
             }}
             placeholder="அல்லது ஊர் பெயரை தட்டச்சு செய்க..."
-            className={`w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 placeholder-slate-500 outline-none transition-all ${ringFocus}`}
+            className={`w-full bg-[#FDF7E3] border border-stone-400 rounded-lg px-3 py-2 text-xs text-stone-900 placeholder-stone-700 outline-none transition-all ${ringFocus}`}
           />
           <button
             type="button"
@@ -243,7 +243,7 @@ const LocationInput: React.FC<LocationInputProps> = ({
               setIsOpen(!isOpen);
               if (!isOpen && !value) searchLocations('');
             }}
-            className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 cursor-pointer p-1"
+            className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-700 hover:text-stone-900 cursor-pointer p-1"
           >
             <ChevronDown className="w-3.5 h-3.5" />
           </button>
@@ -252,15 +252,15 @@ const LocationInput: React.FC<LocationInputProps> = ({
 
       {/* Autocomplete Dropdown */}
       {isOpen && (
-        <div className="absolute left-0 right-0 z-50 mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl overflow-hidden max-h-48 overflow-y-auto">
+        <div className="absolute left-0 right-0 z-50 mt-1 bg-[#FFFDF7] border border-stone-400 rounded-xl shadow-2xl overflow-hidden max-h-48 overflow-y-auto">
           {isSearching && (
-            <div className="p-2.5 text-center text-xs text-slate-400 flex items-center justify-center gap-1.5 font-tamil">
-              <RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-400" />
+            <div className="p-2.5 text-center text-xs text-stone-700 flex items-center justify-center gap-1.5 font-tamil">
+              <RefreshCw className="w-3.5 h-3.5 animate-spin text-amber-700" />
               <span>இடங்களைத் தேடுகிறது...</span>
             </div>
           )}
           {!isSearching && suggestions.length === 0 && (
-            <div className="p-2.5 text-center text-xs text-slate-400 font-tamil">
+            <div className="p-2.5 text-center text-xs text-stone-700 font-tamil">
               இடம் கிடைக்கவில்லை
             </div>
           )}
@@ -269,13 +269,13 @@ const LocationInput: React.FC<LocationInputProps> = ({
               key={s.id}
               type="button"
               onClick={() => handleSelect(s)}
-              className="w-full text-left px-3 py-2 text-xs hover:bg-slate-800 border-b border-slate-800/60 last:border-0 flex items-center justify-between text-slate-200 transition-colors cursor-pointer"
+              className="w-full text-left px-3 py-2 text-xs hover:bg-amber-100 border-b border-stone-400/60 last:border-0 flex items-center justify-between text-stone-900 transition-colors cursor-pointer"
             >
               <div>
-                <div className="font-semibold font-tamil text-slate-100">{s.mainName}</div>
-                <div className="text-[10px] text-slate-400">{s.subtitle}</div>
+                <div className="font-semibold font-tamil text-stone-900">{s.mainName}</div>
+                <div className="text-[10px] text-stone-700">{s.subtitle}</div>
               </div>
-              <span className="text-[10px] text-slate-400 font-mono">
+              <span className="text-[10px] text-stone-700 font-mono">
                 {formatDMSCoordinates(s.lat, s.lon)}
               </span>
             </button>
@@ -344,7 +344,7 @@ export const MarriageMatchingTab: React.FC = () => {
     const success = await exportToPdf(result, fileName);
     setIsDownloadingPdf(false);
 
-    if (!success) setMatchError('PDF அறிக்கையைத் திறக்க pop-ups அனுமதிக்கவும்.');
+    if (!success) setMatchError('PDF உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.');
     if (success) {
       setShowPdfSuccess(true);
       setTimeout(() => setShowPdfSuccess(false), 3500);
@@ -355,20 +355,20 @@ export const MarriageMatchingTab: React.FC = () => {
     <div className="w-full max-w-5xl mx-auto px-2 sm:px-4 py-4 space-y-6">
       
       {/* Top Banner & Mode Selector */}
-      <div className="bg-gradient-to-r from-rose-950/70 via-slate-900 to-amber-950/70 border border-rose-500/30 rounded-2xl p-4 sm:p-6 shadow-xl no-print">
+      <div className="bg-gradient-to-r from-[#FDF7E3]/70 via-[#FFFDF7] to-[#FDF7E3]/70 border border-rose-500/30 rounded-2xl p-4 sm:p-6 shadow-xl no-print">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center text-slate-950 font-bold shadow-lg shadow-rose-500/20">
               <Heart className="w-6 h-6 fill-slate-950" />
             </div>
             <div>
-              <h1 className="text-lg sm:text-xl font-bold text-slate-100 font-tamil flex items-center gap-2">
+              <h1 className="text-lg sm:text-xl font-bold text-stone-900 font-tamil flex items-center gap-2">
                 <span>திருமணப் பொருத்தம் & 10 பொருத்தம் கணிப்பான்</span>
-                <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-900 border border-rose-500/30">
                   Master Engine
                 </span>
               </h1>
-              <p className="text-xs text-slate-400 font-tamil mt-0.5">
+              <p className="text-xs text-stone-700 font-tamil mt-0.5">
                 திருக்கணித முறைப்படி 10 பொருத்தங்கள், ரஜ்ஜு, வேதை, செவ்வாய் தோஷம், ராகு-கேது (சர்ப்ப) தோஷம், பாப சாம்யம் மற்றும் தசா சந்தி முழு ஆய்வு
               </p>
             </div>
@@ -380,17 +380,17 @@ export const MarriageMatchingTab: React.FC = () => {
       <fieldset disabled={isCalculating} className="grid grid-cols-1 md:grid-cols-2 gap-4 no-print">
         
         {/* BOY DETAILS PANEL */}
-        <div className="bg-slate-900/90 border border-blue-500/30 rounded-2xl p-4 sm:p-5 shadow-lg relative overflow-hidden">
+        <div className="bg-[#FFFDF7]/90 border border-blue-500/30 rounded-2xl p-4 sm:p-5 shadow-lg relative overflow-hidden">
           <div className="absolute top-0 right-0 w-24 h-24 bg-blue-500/5 rounded-full blur-2xl pointer-events-none" />
           
-          <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+          <div className="flex items-center justify-between border-b border-stone-400 pb-3 mb-4">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-md bg-blue-500/20 text-blue-400 flex items-center justify-center text-xs font-bold font-tamil">
+              <span className="w-6 h-6 rounded-md bg-blue-500/20 text-blue-700 flex items-center justify-center text-xs font-bold font-tamil">
                 ஆ
               </span>
-              <h3 className="font-bold text-sm text-blue-200 font-tamil">மணமகன் விபரம் (Groom)</h3>
+              <h3 className="font-bold text-sm text-blue-900 font-tamil">மணமகன் விபரம் (Groom)</h3>
             </div>
-            <span className="text-[10px] text-blue-400/80 bg-blue-950/60 border border-blue-800/50 px-2 py-0.5 rounded-full font-tamil">
+            <span className="text-[10px] text-blue-700/80 bg-[#FDF7E3]/60 border border-stone-400/50 px-2 py-0.5 rounded-full font-tamil">
               ஆண் ஜாதகம்
             </span>
           </div>
@@ -398,39 +398,39 @@ export const MarriageMatchingTab: React.FC = () => {
 
             <div className="space-y-3 text-xs font-tamil">
               <div>
-                <label className="block text-slate-400 mb-1 flex items-center gap-1">
-                  <User className="w-3 h-3 text-blue-400" /> பெயர்
+                <label className="block text-stone-700 mb-1 flex items-center gap-1">
+                  <User className="w-3 h-3 text-blue-700" /> பெயர்
                 </label>
                 <input
                   type="text"
                   value={boyForm.name}
                   onChange={(e) => setBoyForm(prev => ({ ...prev, name: e.target.value }))}
                   placeholder="மணமகன் பெயர்"
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-blue-500 outline-none"
+                  className="w-full bg-[#FDF7E3] border border-stone-400 rounded-lg px-3 py-2 text-stone-900 focus:border-blue-500 outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-slate-400 mb-1 flex items-center gap-1">
-                    <Calendar className="w-3 h-3 text-blue-400" /> பிறந்த தேதி
+                  <label className="block text-stone-700 mb-1 flex items-center gap-1">
+                    <Calendar className="w-3 h-3 text-blue-700" /> பிறந்த தேதி
                   </label>
                   <input
                     type="date"
                     value={boyForm.dob}
                     onChange={(e) => setBoyForm(prev => ({ ...prev, dob: e.target.value }))}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-blue-500 outline-none"
+                    className="w-full bg-[#FDF7E3] border border-stone-400 rounded-lg px-3 py-2 text-stone-900 focus:border-blue-500 outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1 flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-blue-400" /> பிறந்த நேரம்
+                  <label className="block text-stone-700 mb-1 flex items-center gap-1">
+                    <Clock className="w-3 h-3 text-blue-700" /> பிறந்த நேரம்
                   </label>
                   <input
                     type="time"
                     value={boyForm.tob}
                     onChange={(e) => setBoyForm(prev => ({ ...prev, tob: e.target.value }))}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-blue-500 outline-none"
+                    className="w-full bg-[#FDF7E3] border border-stone-400 rounded-lg px-3 py-2 text-stone-900 focus:border-blue-500 outline-none"
                   />
                 </div>
               </div>
@@ -450,17 +450,17 @@ export const MarriageMatchingTab: React.FC = () => {
         </div>
 
         {/* GIRL DETAILS PANEL */}
-        <div className="bg-slate-900/90 border border-rose-500/30 rounded-2xl p-4 sm:p-5 shadow-lg relative overflow-hidden">
+        <div className="bg-[#FFFDF7]/90 border border-rose-500/30 rounded-2xl p-4 sm:p-5 shadow-lg relative overflow-hidden">
           <div className="absolute top-0 right-0 w-24 h-24 bg-rose-500/5 rounded-full blur-2xl pointer-events-none" />
           
-          <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+          <div className="flex items-center justify-between border-b border-stone-400 pb-3 mb-4">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-md bg-rose-500/20 text-rose-400 flex items-center justify-center text-xs font-bold font-tamil">
+              <span className="w-6 h-6 rounded-md bg-rose-500/20 text-rose-700 flex items-center justify-center text-xs font-bold font-tamil">
                 பெ
               </span>
-              <h3 className="font-bold text-sm text-rose-200 font-tamil">மணமகள் விபரம் (Bride)</h3>
+              <h3 className="font-bold text-sm text-rose-900 font-tamil">மணமகள் விபரம் (Bride)</h3>
             </div>
-            <span className="text-[10px] text-rose-400/80 bg-rose-950/60 border border-rose-800/50 px-2 py-0.5 rounded-full font-tamil">
+            <span className="text-[10px] text-rose-700/80 bg-[#FDF7E3]/60 border border-stone-400/50 px-2 py-0.5 rounded-full font-tamil">
               பெண் ஜாதகம்
             </span>
           </div>
@@ -468,39 +468,39 @@ export const MarriageMatchingTab: React.FC = () => {
 
             <div className="space-y-3 text-xs font-tamil">
               <div>
-                <label className="block text-slate-400 mb-1 flex items-center gap-1">
-                  <User className="w-3 h-3 text-rose-400" /> பெயர்
+                <label className="block text-stone-700 mb-1 flex items-center gap-1">
+                  <User className="w-3 h-3 text-rose-700" /> பெயர்
                 </label>
                 <input
                   type="text"
                   value={girlForm.name}
                   onChange={(e) => setGirlForm(prev => ({ ...prev, name: e.target.value }))}
                   placeholder="மணமகள் பெயர்"
-                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-rose-500 outline-none"
+                  className="w-full bg-[#FDF7E3] border border-stone-400 rounded-lg px-3 py-2 text-stone-900 focus:border-rose-500 outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-slate-400 mb-1 flex items-center gap-1">
-                    <Calendar className="w-3 h-3 text-rose-400" /> பிறந்த தேதி
+                  <label className="block text-stone-700 mb-1 flex items-center gap-1">
+                    <Calendar className="w-3 h-3 text-rose-700" /> பிறந்த தேதி
                   </label>
                   <input
                     type="date"
                     value={girlForm.dob}
                     onChange={(e) => setGirlForm(prev => ({ ...prev, dob: e.target.value }))}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-rose-500 outline-none"
+                    className="w-full bg-[#FDF7E3] border border-stone-400 rounded-lg px-3 py-2 text-stone-900 focus:border-rose-500 outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 mb-1 flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-rose-400" /> பிறந்த நேரம்
+                  <label className="block text-stone-700 mb-1 flex items-center gap-1">
+                    <Clock className="w-3 h-3 text-rose-700" /> பிறந்த நேரம்
                   </label>
                   <input
                     type="time"
                     value={girlForm.tob}
                     onChange={(e) => setGirlForm(prev => ({ ...prev, tob: e.target.value }))}
-                    className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-slate-100 focus:border-rose-500 outline-none"
+                    className="w-full bg-[#FDF7E3] border border-stone-400 rounded-lg px-3 py-2 text-stone-900 focus:border-rose-500 outline-none"
                   />
                 </div>
               </div>
@@ -538,9 +538,9 @@ export const MarriageMatchingTab: React.FC = () => {
             type="button"
             onClick={handleDownloadReportPdf}
             disabled={isDownloadingPdf}
-            className="px-5 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-xs flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50 font-tamil"
+            className="px-5 py-3.5 rounded-xl bg-amber-100 hover:bg-stone-200 text-stone-900 border border-stone-400 font-medium text-xs flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50 font-tamil"
           >
-            <Download className="w-4 h-4 text-amber-400" />
+            <Download className="w-4 h-4 text-amber-700" />
             <span>{isDownloadingPdf ? 'தயாராகிறது...' : 'PDF அறிக்கை'}</span>
           </button>
         )}
@@ -548,9 +548,9 @@ export const MarriageMatchingTab: React.FC = () => {
 
       {/* PDF Download Toast */}
       {showPdfSuccess && (
-        <div className="fixed top-16 right-4 z-50 bg-emerald-950 border border-emerald-500/60 text-emerald-200 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs animate-in fade-in slide-in-from-top-2 duration-200">
-          <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>அறிக்கை திறக்கப்பட்டது. அச்சிடு / Save as PDF தேர்ந்தெடுக்கவும்.</span>
+        <div className="fixed top-16 right-4 z-50 bg-[#FDF7E3] border border-emerald-500/60 text-emerald-900 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs animate-in fade-in slide-in-from-top-2 duration-200">
+          <Check className="w-4 h-4 text-emerald-700 shrink-0" />
+          <span>PDF பதிவிறக்கம் தொடங்கியது.</span>
         </div>
       )}
 
@@ -560,31 +560,31 @@ export const MarriageMatchingTab: React.FC = () => {
       {result && (
         <div
           ref={reportContainerRef}
-          className="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 sm:p-7 shadow-2xl space-y-6 text-slate-100 print:bg-white print:text-black print:p-4 print:border-none print:shadow-none"
+          className="bg-[#FFFDF7]/95 border border-stone-400 rounded-2xl p-4 sm:p-7 shadow-2xl space-y-6 text-stone-900 print:bg-white print:text-black print:p-4 print:border-none print:shadow-none"
         >
           
           {/* A4 REPORT HEADER */}
-          <div className="border-b border-slate-800 print:border-slate-300 pb-5">
+          <div className="border-b border-stone-400 print:border-slate-300 pb-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-2xl font-bold text-amber-400 print:text-amber-700 font-tamil">௨</span>
-                  <h2 className="text-base sm:text-xl font-bold text-slate-100 print:text-slate-900 font-tamil">
+                  <span className="text-2xl font-bold text-amber-700 print:text-amber-700 font-tamil">௨</span>
+                  <h2 className="text-base sm:text-xl font-bold text-stone-900 print:text-slate-900 font-tamil">
                     திருமணப் பொருத்த சாஸ்திர அறிக்கை (10 Porutham Master Report)
                   </h2>
                 </div>
-                <p className="text-xs text-slate-400 print:text-slate-600 font-tamil">
+                <p className="text-xs text-stone-700 print:text-slate-600 font-tamil">
                   திருக்கணித பஞ்சாங்க ஜோதிட சாஸ்திர விதிகளின்படி கணிக்கப்பட்டது
                 </p>
               </div>
 
               {/* Score Badge */}
               <div className="flex items-center gap-3 self-start sm:self-auto">
-                <div className="bg-slate-950 print:bg-slate-100 border border-slate-800 print:border-slate-300 rounded-xl px-4 py-2.5 text-center">
-                  <div className="text-xl sm:text-2xl font-black text-amber-400 print:text-amber-700 font-mono leading-none">
-                    {result.totalScore} <span className="text-xs text-slate-400">/ {result.maxScore}</span>
+                <div className="bg-[#FDF7E3] print:bg-slate-100 border border-stone-400 print:border-slate-300 rounded-xl px-4 py-2.5 text-center">
+                  <div className="text-xl sm:text-2xl font-black text-amber-700 print:text-amber-700 font-mono leading-none">
+                    {result.totalScore} <span className="text-xs text-stone-700">/ {result.maxScore}</span>
                   </div>
-                  <div className="text-[10px] text-slate-400 print:text-slate-600 font-tamil mt-1">
+                  <div className="text-[10px] text-stone-700 print:text-slate-600 font-tamil mt-1">
                     {result.matchCount} பொருத்தங்கள் உண்டு ({result.percentage}%)
                   </div>
                 </div>
@@ -592,43 +592,43 @@ export const MarriageMatchingTab: React.FC = () => {
             </div>
 
             {/* SIDE-BY-SIDE BOY & GIRL ASTROLOGICAL PROFILE SUMMARY */}
-            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950/80 print:bg-slate-50 border border-slate-800/80 print:border-slate-300 rounded-xl p-3.5 text-xs font-tamil">
+            <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 bg-[#FDF7E3]/80 print:bg-slate-50 border border-stone-400/80 print:border-slate-300 rounded-xl p-3.5 text-xs font-tamil">
               {/* Boy Profile */}
-              <div className="space-y-2 border-b sm:border-b-0 sm:border-r border-slate-800 print:border-slate-300 pb-3 sm:pb-0 sm:pr-3.5">
+              <div className="space-y-2 border-b sm:border-b-0 sm:border-r border-stone-400 print:border-slate-300 pb-3 sm:pb-0 sm:pr-3.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded bg-blue-500/20 text-blue-400 font-bold text-[10px] flex items-center justify-center">ஆ</span>
-                    <span className="font-bold text-slate-100 print:text-slate-900 text-sm">{result.boy.name}</span>
+                    <span className="w-5 h-5 rounded bg-blue-500/20 text-blue-700 font-bold text-[10px] flex items-center justify-center">ஆ</span>
+                    <span className="font-bold text-stone-900 print:text-slate-900 text-sm">{result.boy.name}</span>
                   </div>
-                  <span className="text-[10px] bg-blue-950/80 text-blue-300 px-2 py-0.5 rounded border border-blue-800/60 font-semibold">
+                  <span className="text-[10px] bg-[#FDF7E3]/80 text-blue-900 px-2 py-0.5 rounded border border-stone-400/60 font-semibold">
                     மணமகன்
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-slate-300 print:text-slate-700">
+                <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-stone-900 print:text-slate-700">
                   <div>
-                    <span className="text-slate-400">நட்சத்திரம்:</span> <b className="text-amber-300 print:text-amber-800">{result.boy.nakshatra} ({result.boy.pada})</b>
+                    <span className="text-stone-700">நட்சத்திரம்:</span> <b className="text-amber-900 print:text-amber-800">{result.boy.nakshatra} ({result.boy.pada})</b>
                   </div>
                   <div>
-                    <span className="text-slate-400">ராசி:</span> <b>{result.boy.rasi}</b> ({result.boy.rasiLord})
+                    <span className="text-stone-700">ராசி:</span> <b>{result.boy.rasi}</b> ({result.boy.rasiLord})
                   </div>
                   {result.boy.lagna && (
                     <div>
-                      <span className="text-slate-400">லக்னம்:</span> <b className="text-blue-300 print:text-blue-700">{result.boy.lagna}</b> ({result.boy.lagnaLord})
+                      <span className="text-stone-700">லக்னம்:</span> <b className="text-blue-900 print:text-blue-700">{result.boy.lagna}</b> ({result.boy.lagnaLord})
                     </div>
                   )}
                   {result.boy.currentDasa && (
                     <div>
-                      <span className="text-slate-400">நடப்பு தசை:</span> <b className="text-emerald-300 print:text-emerald-700">{result.boy.currentDasa}</b>
+                      <span className="text-stone-700">நடப்பு தசை:</span> <b className="text-emerald-900 print:text-emerald-700">{result.boy.currentDasa}</b>
                     </div>
                   )}
                   <div>
-                    <span className="text-slate-400">கணம்:</span> {result.boy.gana}
+                    <span className="text-stone-700">கணம்:</span> {result.boy.gana}
                   </div>
                   <div>
-                    <span className="text-slate-400">யோனி:</span> {result.boy.yoni.animal} ({result.boy.yoni.gender})
+                    <span className="text-stone-700">யோனி:</span> {result.boy.yoni.animal} ({result.boy.yoni.gender})
                   </div>
                   <div className="col-span-2">
-                    <span className="text-slate-400">ரஜ்ஜு:</span> <b className="text-slate-200 print:text-slate-800">{result.boy.rajju} ரஜ்ஜு</b>
+                    <span className="text-stone-700">ரஜ்ஜு:</span> <b className="text-stone-900 print:text-slate-800">{result.boy.rajju} ரஜ்ஜு</b>
                   </div>
                 </div>
               </div>
@@ -637,38 +637,38 @@ export const MarriageMatchingTab: React.FC = () => {
               <div className="space-y-2 pt-2 sm:pt-0 sm:pl-3.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded bg-rose-500/20 text-rose-400 font-bold text-[10px] flex items-center justify-center">பெ</span>
-                    <span className="font-bold text-slate-100 print:text-slate-900 text-sm">{result.girl.name}</span>
+                    <span className="w-5 h-5 rounded bg-rose-500/20 text-rose-700 font-bold text-[10px] flex items-center justify-center">பெ</span>
+                    <span className="font-bold text-stone-900 print:text-slate-900 text-sm">{result.girl.name}</span>
                   </div>
-                  <span className="text-[10px] bg-rose-950/80 text-rose-300 px-2 py-0.5 rounded border border-rose-800/60 font-semibold">
+                  <span className="text-[10px] bg-[#FDF7E3]/80 text-rose-900 px-2 py-0.5 rounded border border-stone-400/60 font-semibold">
                     மணமகள்
                   </span>
                 </div>
-                <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-slate-300 print:text-slate-700">
+                <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[11px] text-stone-900 print:text-slate-700">
                   <div>
-                    <span className="text-slate-400">நட்சத்திரம்:</span> <b className="text-amber-300 print:text-amber-800">{result.girl.nakshatra} ({result.girl.pada})</b>
+                    <span className="text-stone-700">நட்சத்திரம்:</span> <b className="text-amber-900 print:text-amber-800">{result.girl.nakshatra} ({result.girl.pada})</b>
                   </div>
                   <div>
-                    <span className="text-slate-400">ராசி:</span> <b>{result.girl.rasi}</b> ({result.girl.rasiLord})
+                    <span className="text-stone-700">ராசி:</span> <b>{result.girl.rasi}</b> ({result.girl.rasiLord})
                   </div>
                   {result.girl.lagna && (
                     <div>
-                      <span className="text-slate-400">லக்னம்:</span> <b className="text-rose-300 print:text-rose-700">{result.girl.lagna}</b> ({result.girl.lagnaLord})
+                      <span className="text-stone-700">லக்னம்:</span> <b className="text-rose-900 print:text-rose-700">{result.girl.lagna}</b> ({result.girl.lagnaLord})
                     </div>
                   )}
                   {result.girl.currentDasa && (
                     <div>
-                      <span className="text-slate-400">நடப்பு தசை:</span> <b className="text-emerald-300 print:text-emerald-700">{result.girl.currentDasa}</b>
+                      <span className="text-stone-700">நடப்பு தசை:</span> <b className="text-emerald-900 print:text-emerald-700">{result.girl.currentDasa}</b>
                     </div>
                   )}
                   <div>
-                    <span className="text-slate-400">கணம்:</span> {result.girl.gana}
+                    <span className="text-stone-700">கணம்:</span> {result.girl.gana}
                   </div>
                   <div>
-                    <span className="text-slate-400">யோனி:</span> {result.girl.yoni.animal} ({result.girl.yoni.gender})
+                    <span className="text-stone-700">யோனி:</span> {result.girl.yoni.animal} ({result.girl.yoni.gender})
                   </div>
                   <div className="col-span-2">
-                    <span className="text-slate-400">ரஜ்ஜு:</span> <b className="text-slate-200 print:text-slate-800">{result.girl.rajju} ரஜ்ஜு</b>
+                    <span className="text-stone-700">ரஜ்ஜு:</span> <b className="text-stone-900 print:text-slate-800">{result.girl.rajju} ரஜ்ஜு</b>
                   </div>
                 </div>
               </div>
@@ -679,22 +679,22 @@ export const MarriageMatchingTab: React.FC = () => {
           <div
             className={`rounded-2xl p-4 sm:p-5 border transition-all ${
               result.finalVerdict === 'excellent'
-                ? 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200 print:bg-emerald-50 print:border-emerald-300 print:text-emerald-900'
+                ? 'bg-[#FDF7E3]/40 border-emerald-500/40 text-emerald-900 print:bg-emerald-50 print:border-emerald-300 print:text-emerald-900'
                 : result.finalVerdict === 'moderate'
-                ? 'bg-amber-950/40 border-amber-500/40 text-amber-200 print:bg-amber-50 print:border-amber-300 print:text-amber-900'
-                : 'bg-rose-950/40 border-rose-500/40 text-rose-200 print:bg-rose-50 print:border-rose-300 print:text-rose-900'
+                ? 'bg-[#FDF7E3]/40 border-amber-500/40 text-amber-900 print:bg-amber-50 print:border-amber-300 print:text-amber-900'
+                : 'bg-[#FDF7E3]/40 border-rose-500/40 text-rose-900 print:bg-rose-50 print:border-rose-300 print:text-rose-900'
             }`}
           >
             <div className="flex items-start gap-3.5">
               <div className="mt-0.5">
                 {result.finalVerdict === 'excellent' && (
-                  <CheckCircle2 className="w-6 h-6 text-emerald-400 print:text-emerald-700 shrink-0" />
+                  <CheckCircle2 className="w-6 h-6 text-emerald-700 print:text-emerald-700 shrink-0" />
                 )}
                 {result.finalVerdict === 'moderate' && (
-                  <Sparkles className="w-6 h-6 text-amber-400 print:text-amber-700 shrink-0" />
+                  <Sparkles className="w-6 h-6 text-amber-700 print:text-amber-700 shrink-0" />
                 )}
                 {result.finalVerdict === 'not_recommended' && (
-                  <XCircle className="w-6 h-6 text-rose-400 print:text-rose-700 shrink-0" />
+                  <XCircle className="w-6 h-6 text-rose-700 print:text-rose-700 shrink-0" />
                 )}
               </div>
               <div className="flex-1 space-y-1">
@@ -702,7 +702,7 @@ export const MarriageMatchingTab: React.FC = () => {
                   <h3 className="font-bold text-base sm:text-lg font-tamil">
                     {result.verdictTitleTamil}
                   </h3>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full font-tamil bg-slate-900/60 print:bg-white border border-current font-semibold">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full font-tamil bg-[#FFFDF7]/60 print:bg-white border border-current font-semibold">
                     {result.verdictSubtitleTamil}
                   </span>
                 </div>
@@ -719,27 +719,27 @@ export const MarriageMatchingTab: React.FC = () => {
             <div
               className={`rounded-xl p-3.5 border text-xs font-tamil ${
                 result.isRajjuMatch
-                  ? 'bg-slate-950/80 print:bg-slate-50 border-emerald-500/40 text-slate-200'
-                  : 'bg-rose-950/50 print:bg-rose-50 border-rose-500/50 text-rose-200'
+                  ? 'bg-[#FDF7E3]/80 print:bg-slate-50 border-emerald-500/40 text-stone-900'
+                  : 'bg-[#FDF7E3]/50 print:bg-rose-50 border-rose-500/50 text-rose-900'
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
                 <span className="font-bold flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                  <ShieldCheck className="w-4 h-4 text-emerald-700" />
                   ரஜ்ஜு பொருத்தம் (மாங்கல்ய பலம்)
                 </span>
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded font-bold ${
                     result.isRajjuMatch
-                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                      : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                      ? 'bg-emerald-500/20 text-emerald-900 border border-emerald-500/40'
+                      : 'bg-rose-500/20 text-rose-900 border border-rose-500/40'
                   }`}
                 >
                   {result.isRajjuMatch ? 'உத்தமம் (பாஸ்)' : 'கடுமையான தோஷம்'}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 print:text-slate-600 leading-relaxed">
-                பெண்: <b className="text-slate-200 print:text-slate-900">{result.girl.rajju} ரஜ்ஜு</b> • ஆண்: <b className="text-slate-200 print:text-slate-900">{result.boy.rajju} ரஜ்ஜு</b>.
+              <p className="text-[11px] text-stone-700 print:text-slate-600 leading-relaxed">
+                பெண்: <b className="text-stone-900 print:text-slate-900">{result.girl.rajju} ரஜ்ஜு</b> • ஆண்: <b className="text-stone-900 print:text-slate-900">{result.boy.rajju} ரஜ்ஜு</b>.
                 {result.isRajjuMatch
                   ? ' இருவரும் வெவ்வேறு ரஜ்ஜு கொண்டிருப்பதால் மாங்கல்ய தோஷமில்லை.'
                   : ' ஒரே ரஜ்ஜு அமைந்திருப்பதால் சாஸ்திரப்படி எச்சரிக்கை.'}
@@ -750,26 +750,26 @@ export const MarriageMatchingTab: React.FC = () => {
             <div
               className={`rounded-xl p-3.5 border text-xs font-tamil ${
                 result.isVedhaMatch
-                  ? 'bg-slate-950/80 print:bg-slate-50 border-emerald-500/40 text-slate-200'
-                  : 'bg-rose-950/50 print:bg-rose-50 border-rose-500/50 text-rose-200'
+                  ? 'bg-[#FDF7E3]/80 print:bg-slate-50 border-emerald-500/40 text-stone-900'
+                  : 'bg-[#FDF7E3]/50 print:bg-rose-50 border-rose-500/50 text-rose-900'
               }`}
             >
               <div className="flex items-center justify-between mb-1.5">
                 <span className="font-bold flex items-center gap-1.5">
-                  <AlertTriangle className="w-4 h-4 text-amber-400" />
+                  <AlertTriangle className="w-4 h-4 text-amber-700" />
                   வேதைப் பொருத்தம் (தாக்குதல் இன்மை)
                 </span>
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded font-bold ${
                     result.isVedhaMatch
-                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                      : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                      ? 'bg-emerald-500/20 text-emerald-900 border border-emerald-500/40'
+                      : 'bg-rose-500/20 text-rose-900 border border-rose-500/40'
                   }`}
                 >
                   {result.isVedhaMatch ? 'வேதை இல்லை' : 'வேதை தோஷம்'}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400 print:text-slate-600 leading-relaxed">
+              <p className="text-[11px] text-stone-700 print:text-slate-600 leading-relaxed">
                 {result.isVedhaMatch
                   ? `${result.girl.nakshatra} மற்றும் ${result.boy.nakshatra} நட்சத்திரங்களுக்குள் வேதை பகை இல்லை.`
                   : `${result.girl.nakshatra} மற்றும் ${result.boy.nakshatra} ஒன்றுக்கொன்று வேதை நட்சத்திரங்களாக அமைகின்றன.`}
@@ -782,15 +782,15 @@ export const MarriageMatchingTab: React.FC = () => {
           {/* Visible in Full Chart Mode when boyChartData and girlChartData exist     */}
           {/* ========================================================================= */}
           {boyChartData && girlChartData && (
-            <div className="space-y-6 pt-3 border-t border-slate-800 print:border-slate-300 print:break-inside-avoid">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 print:border-slate-300 pb-2.5">
+            <div className="space-y-6 pt-3 border-t border-stone-400 print:border-slate-300 print:break-inside-avoid">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-400 print:border-slate-300 pb-2.5">
                 <div className="flex items-center gap-2">
-                  <Compass className="w-5 h-5 text-amber-400 print:text-amber-800 shrink-0" />
-                  <h3 className="font-bold text-sm sm:text-base text-slate-100 print:text-slate-900 font-tamil">
+                  <Compass className="w-5 h-5 text-amber-700 print:text-amber-800 shrink-0" />
+                  <h3 className="font-bold text-sm sm:text-base text-stone-900 print:text-slate-900 font-tamil">
                     மணமக்கள் இருவரின் ஜாதக கட்டங்கள் (Rasi & Navamsa Chakras)
                   </h3>
                 </div>
-                <span className="text-[11px] text-slate-400 print:text-slate-600 font-tamil">
+                <span className="text-[11px] text-stone-700 print:text-slate-600 font-tamil">
                   திருக்கணித சக்கரங்கள் & தசா இருப்பு
                 </span>
               </div>
@@ -799,19 +799,19 @@ export const MarriageMatchingTab: React.FC = () => {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 
                 {/* GROOM (மணமகன்) CHARTS CARD */}
-                <div className="bg-slate-950/80 print:bg-white border border-blue-500/30 print:border-slate-300 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4 relative overflow-hidden">
+                <div className="bg-[#FDF7E3]/80 print:bg-white border border-blue-500/30 print:border-slate-300 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4 relative overflow-hidden">
                   <div className="flex items-center justify-between border-b border-blue-500/20 print:border-slate-200 pb-3">
                     <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-md bg-blue-500/20 text-blue-400 font-bold text-xs flex items-center justify-center font-tamil">
+                      <span className="w-6 h-6 rounded-md bg-blue-500/20 text-blue-700 font-bold text-xs flex items-center justify-center font-tamil">
                         ஆ
                       </span>
                       <div>
-                        <h4 className="font-bold text-blue-200 print:text-blue-900 text-sm font-tamil">
+                        <h4 className="font-bold text-blue-900 print:text-blue-900 text-sm font-tamil">
                           மணமகன் ஜாதக கட்டங்கள் ({boyChartData.input.name || 'மணமகன்'})
                         </h4>
                       </div>
                     </div>
-                    <span className="text-[10px] bg-blue-950/80 print:bg-blue-50 text-blue-300 print:text-blue-800 px-2.5 py-0.5 rounded-full border border-blue-800/60 font-tamil font-semibold">
+                    <span className="text-[10px] bg-[#FDF7E3]/80 print:bg-blue-50 text-blue-900 print:text-blue-800 px-2.5 py-0.5 rounded-full border border-stone-400/60 font-tamil font-semibold">
                       {boyChartData.basicDetails.lagna} லக்னம் • {boyChartData.basicDetails.rasi} ராசி
                     </span>
                   </div>
@@ -837,20 +837,20 @@ export const MarriageMatchingTab: React.FC = () => {
                   </div>
 
                   {/* Boy Dasa Balance Banner */}
-                  <div className="bg-blue-950/40 print:bg-slate-50 border border-blue-900/50 print:border-slate-200 rounded-xl p-3 text-xs font-tamil space-y-1">
+                  <div className="bg-[#FDF7E3]/40 print:bg-slate-50 border border-stone-400/50 print:border-slate-200 rounded-xl p-3 text-xs font-tamil space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400 print:text-slate-600 font-semibold flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-blue-400" />
+                      <span className="text-stone-700 print:text-slate-600 font-semibold flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-blue-700" />
                         ஜென்ம தசா இருப்பு:
                       </span>
-                      <span className="font-bold text-blue-200 print:text-blue-900">
+                      <span className="font-bold text-blue-900 print:text-blue-900">
                         {boyChartData.footerInfo?.janmaDasaIruppu || boyChartData.dasaTimelines[0]?.duration || 'கணிக்கப்பட்டது'}
                       </span>
                     </div>
                     {boyChartData.footerInfo?.nadappuDasaBhukti && (
-                      <div className="flex items-center justify-between pt-1 border-t border-blue-900/30 print:border-slate-200 text-[11px]">
-                        <span className="text-slate-400 print:text-slate-600">நடப்பு தசா - புக்தி:</span>
-                        <span className="font-medium text-emerald-300 print:text-emerald-800">
+                      <div className="flex items-center justify-between pt-1 border-t border-stone-400/30 print:border-slate-200 text-[11px]">
+                        <span className="text-stone-700 print:text-slate-600">நடப்பு தசா - புக்தி:</span>
+                        <span className="font-medium text-emerald-900 print:text-emerald-800">
                           {boyChartData.footerInfo.nadappuDasaBhukti}
                         </span>
                       </div>
@@ -859,19 +859,19 @@ export const MarriageMatchingTab: React.FC = () => {
                 </div>
 
                 {/* BRIDE (மணமகள்) CHARTS CARD */}
-                <div className="bg-slate-950/80 print:bg-white border border-rose-500/30 print:border-slate-300 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4 relative overflow-hidden">
+                <div className="bg-[#FDF7E3]/80 print:bg-white border border-rose-500/30 print:border-slate-300 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4 relative overflow-hidden">
                   <div className="flex items-center justify-between border-b border-rose-500/20 print:border-slate-200 pb-3">
                     <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-md bg-rose-500/20 text-rose-400 font-bold text-xs flex items-center justify-center font-tamil">
+                      <span className="w-6 h-6 rounded-md bg-rose-500/20 text-rose-700 font-bold text-xs flex items-center justify-center font-tamil">
                         பெ
                       </span>
                       <div>
-                        <h4 className="font-bold text-rose-200 print:text-rose-900 text-sm font-tamil">
+                        <h4 className="font-bold text-rose-900 print:text-rose-900 text-sm font-tamil">
                           மணமகள் ஜாதக கட்டங்கள் ({girlChartData.input.name || 'மணமகள்'})
                         </h4>
                       </div>
                     </div>
-                    <span className="text-[10px] bg-rose-950/80 print:bg-rose-50 text-rose-300 print:text-rose-800 px-2.5 py-0.5 rounded-full border border-rose-800/60 font-tamil font-semibold">
+                    <span className="text-[10px] bg-[#FDF7E3]/80 print:bg-rose-50 text-rose-900 print:text-rose-800 px-2.5 py-0.5 rounded-full border border-stone-400/60 font-tamil font-semibold">
                       {girlChartData.basicDetails.lagna} லக்னம் • {girlChartData.basicDetails.rasi} ராசி
                     </span>
                   </div>
@@ -897,20 +897,20 @@ export const MarriageMatchingTab: React.FC = () => {
                   </div>
 
                   {/* Girl Dasa Balance Banner */}
-                  <div className="bg-rose-950/40 print:bg-slate-50 border border-rose-900/50 print:border-slate-200 rounded-xl p-3 text-xs font-tamil space-y-1">
+                  <div className="bg-[#FDF7E3]/40 print:bg-slate-50 border border-stone-400/50 print:border-slate-200 rounded-xl p-3 text-xs font-tamil space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-slate-400 print:text-slate-600 font-semibold flex items-center gap-1.5">
-                        <Clock className="w-3.5 h-3.5 text-rose-400" />
+                      <span className="text-stone-700 print:text-slate-600 font-semibold flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-rose-700" />
                         ஜென்ம தசா இருப்பு:
                       </span>
-                      <span className="font-bold text-rose-200 print:text-rose-900">
+                      <span className="font-bold text-rose-900 print:text-rose-900">
                         {girlChartData.footerInfo?.janmaDasaIruppu || girlChartData.dasaTimelines[0]?.duration || 'கணிக்கப்பட்டது'}
                       </span>
                     </div>
                     {girlChartData.footerInfo?.nadappuDasaBhukti && (
-                      <div className="flex items-center justify-between pt-1 border-t border-rose-900/30 print:border-slate-200 text-[11px]">
-                        <span className="text-slate-400 print:text-slate-600">நடப்பு தசா - புக்தி:</span>
-                        <span className="font-medium text-emerald-300 print:text-emerald-800">
+                      <div className="flex items-center justify-between pt-1 border-t border-stone-400/30 print:border-slate-200 text-[11px]">
+                        <span className="text-stone-700 print:text-slate-600">நடப்பு தசா - புக்தி:</span>
+                        <span className="font-medium text-emerald-900 print:text-emerald-800">
                           {girlChartData.footerInfo.nadappuDasaBhukti}
                         </span>
                       </div>
@@ -924,19 +924,19 @@ export const MarriageMatchingTab: React.FC = () => {
 
           {/* 10 PORUTHAM BREAKDOWN TABLE */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between border-b border-slate-800 print:border-slate-300 pb-2">
-              <h3 className="font-bold text-sm text-amber-400 print:text-amber-800 font-tamil flex items-center gap-2">
+            <div className="flex items-center justify-between border-b border-stone-400 print:border-slate-300 pb-2">
+              <h3 className="font-bold text-sm text-amber-700 print:text-amber-800 font-tamil flex items-center gap-2">
                 <Layers className="w-4 h-4" />
                 <span>10 பொருத்தங்களின் விரிவான சாஸ்திர விபரங்கள்</span>
               </h3>
-              <span className="text-xs text-slate-400 print:text-slate-600 font-mono">
+              <span className="text-xs text-stone-700 print:text-slate-600 font-mono">
                 {result.totalScore} / {result.maxScore} மதிப்பெண்கள்
               </span>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-slate-800 print:border-slate-300">
+            <div className="overflow-x-auto rounded-xl border border-stone-400 print:border-slate-300">
               <table className="w-full text-left text-xs font-tamil">
-                <thead className="bg-slate-950/80 print:bg-slate-100 text-slate-400 print:text-slate-700 border-b border-slate-800 print:border-slate-300">
+                <thead className="bg-[#FDF7E3]/80 print:bg-slate-100 text-stone-700 print:text-slate-700 border-b border-stone-400 print:border-slate-300">
                   <tr>
                     <th className="py-2.5 px-3 font-semibold">வ.எண்</th>
                     <th className="py-2.5 px-3 font-semibold">பொருத்தத்தின் பெயர்</th>
@@ -945,26 +945,26 @@ export const MarriageMatchingTab: React.FC = () => {
                     <th className="py-2.5 px-3 font-semibold">காரகம் & பலன்கள்</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60 print:divide-slate-200">
+                <tbody className="divide-y divide-stone-400/60 print:divide-slate-200">
                   {result.poruthams.map((p, idx) => {
                     const isGood = p.status === 'good';
                     const isAvg = p.status === 'average';
                     return (
                       <tr
                         key={p.id}
-                        className="hover:bg-slate-800/30 print:hover:bg-transparent transition-colors"
+                        className="hover:bg-amber-100/30 print:hover:bg-transparent transition-colors"
                       >
-                        <td className="py-2.5 px-3 font-mono text-slate-400 text-[11px]">{idx + 1}</td>
-                        <td className="py-2.5 px-3 font-medium text-slate-200 print:text-slate-900">
+                        <td className="py-2.5 px-3 font-mono text-stone-700 text-[11px]">{idx + 1}</td>
+                        <td className="py-2.5 px-3 font-medium text-stone-900 print:text-slate-900">
                           <div className="flex items-center gap-1.5">
                             <span>{p.nameTamil}</span>
                             {p.importance === 'critical' && (
-                              <span className="text-[9px] px-1 py-0.2 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                              <span className="text-[9px] px-1 py-0.2 rounded bg-rose-500/20 text-rose-900 border border-rose-500/30">
                                 முக்கியம்
                               </span>
                             )}
                           </div>
-                          <div className="text-[10px] text-slate-500 print:text-slate-400 font-sans">
+                          <div className="text-[10px] text-stone-700 print:text-stone-700 font-sans">
                             {p.nameEnglish}
                           </div>
                         </td>
@@ -972,19 +972,19 @@ export const MarriageMatchingTab: React.FC = () => {
                           <span
                             className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
                               isGood
-                                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                                ? 'bg-emerald-500/20 text-emerald-900 border border-emerald-500/30'
                                 : isAvg
-                                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                                : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                                ? 'bg-amber-500/20 text-amber-900 border border-amber-500/30'
+                                : 'bg-rose-500/20 text-rose-900 border border-rose-500/30'
                             }`}
                           >
                             {p.resultTamil}
                           </span>
                         </td>
-                        <td className="py-2.5 px-3 text-center font-mono font-bold text-amber-400 print:text-amber-800">
-                          {p.score} <span className="text-[10px] text-slate-500">/ {p.maxScore}</span>
+                        <td className="py-2.5 px-3 text-center font-mono font-bold text-amber-700 print:text-amber-800">
+                          {p.score} <span className="text-[10px] text-stone-700">/ {p.maxScore}</span>
                         </td>
-                        <td className="py-2.5 px-3 text-[11px] text-slate-300 print:text-slate-700 leading-relaxed max-w-xs">
+                        <td className="py-2.5 px-3 text-[11px] text-stone-900 print:text-slate-700 leading-relaxed max-w-xs">
                           {p.explanation}
                         </td>
                       </tr>
@@ -999,17 +999,17 @@ export const MarriageMatchingTab: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
             
             {/* Kuja Dosha Card */}
-            <div className="bg-slate-950/80 print:bg-slate-50 border border-slate-800 print:border-slate-300 rounded-xl p-4 space-y-3 font-tamil text-xs">
-              <div className="flex items-center justify-between border-b border-slate-800 print:border-slate-300 pb-2">
-                <div className="flex items-center gap-1.5 font-bold text-rose-300 print:text-rose-800">
-                  <Flame className="w-4 h-4 text-rose-500" />
+            <div className="bg-[#FDF7E3]/80 print:bg-slate-50 border border-stone-400 print:border-slate-300 rounded-xl p-4 space-y-3 font-tamil text-xs">
+              <div className="flex items-center justify-between border-b border-stone-400 print:border-slate-300 pb-2">
+                <div className="flex items-center gap-1.5 font-bold text-rose-900 print:text-rose-800">
+                  <Flame className="w-4 h-4 text-rose-700" />
                   <span>செவ்வாய் தோஷ ஒப்பீடு (Kuja Dosha)</span>
                 </div>
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded font-bold ${
                     result.kujaDosha.isBalanced
-                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                      : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                      ? 'bg-emerald-500/20 text-emerald-900 border border-emerald-500/40'
+                      : 'bg-rose-500/20 text-rose-900 border border-rose-500/40'
                   }`}
                 >
                   {result.kujaDosha.isBalanced ? 'சமநிலை உண்டு' : 'சமநிலையின்மை'}
@@ -1017,58 +1017,58 @@ export const MarriageMatchingTab: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <div className="bg-slate-900 print:bg-white border border-slate-800/80 print:border-slate-200 rounded-lg p-2.5">
-                  <div className="flex items-center justify-between font-semibold text-slate-300 print:text-slate-800 mb-1">
+                <div className="bg-[#FFFDF7] print:bg-white border border-stone-400/80 print:border-slate-200 rounded-lg p-2.5">
+                  <div className="flex items-center justify-between font-semibold text-stone-900 print:text-slate-800 mb-1">
                     <span>ஆண் செவ்வாய் நிலை:</span>
-                    <span className="text-[11px] text-amber-400 print:text-amber-700 font-mono">
+                    <span className="text-[11px] text-amber-700 print:text-amber-700 font-mono">
                       புள்ளிகள்: {result.kujaDosha.boy.score}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-400 print:text-slate-600">
+                  <p className="text-[11px] text-stone-700 print:text-slate-600">
                     {result.kujaDosha.boy.balanceStatus}
                   </p>
                   {result.kujaDosha.boy.exceptions.length > 0 && (
-                    <div className="text-[10px] text-emerald-400 print:text-emerald-700 mt-1">
+                    <div className="text-[10px] text-emerald-700 print:text-emerald-700 mt-1">
                       ✓ {result.kujaDosha.boy.exceptions.join(', ')}
                     </div>
                   )}
                 </div>
 
-                <div className="bg-slate-900 print:bg-white border border-slate-800/80 print:border-slate-200 rounded-lg p-2.5">
-                  <div className="flex items-center justify-between font-semibold text-slate-300 print:text-slate-800 mb-1">
+                <div className="bg-[#FFFDF7] print:bg-white border border-stone-400/80 print:border-slate-200 rounded-lg p-2.5">
+                  <div className="flex items-center justify-between font-semibold text-stone-900 print:text-slate-800 mb-1">
                     <span>பெண் செவ்வாய் நிலை:</span>
-                    <span className="text-[11px] text-rose-400 print:text-rose-700 font-mono">
+                    <span className="text-[11px] text-rose-700 print:text-rose-700 font-mono">
                       புள்ளிகள்: {result.kujaDosha.girl.score}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-400 print:text-slate-600">
+                  <p className="text-[11px] text-stone-700 print:text-slate-600">
                     {result.kujaDosha.girl.balanceStatus}
                   </p>
                   {result.kujaDosha.girl.exceptions.length > 0 && (
-                    <div className="text-[10px] text-emerald-400 print:text-emerald-700 mt-1">
+                    <div className="text-[10px] text-emerald-700 print:text-emerald-700 mt-1">
                       ✓ {result.kujaDosha.girl.exceptions.join(', ')}
                     </div>
                   )}
                 </div>
 
-                <div className="text-[11px] text-slate-300 print:text-slate-700 italic pt-1">
+                <div className="text-[11px] text-stone-900 print:text-slate-700 italic pt-1">
                   முடிவு: {result.kujaDosha.balanceVerdict}
                 </div>
               </div>
             </div>
 
             {/* Rahu-Ketu (Sarpa) Dosha Card */}
-            <div className="bg-slate-950/80 print:bg-slate-50 border border-slate-800 print:border-slate-300 rounded-xl p-4 space-y-3 font-tamil text-xs">
-              <div className="flex items-center justify-between border-b border-slate-800 print:border-slate-300 pb-2">
-                <div className="flex items-center gap-1.5 font-bold text-purple-300 print:text-purple-800">
-                  <Activity className="w-4 h-4 text-purple-400" />
+            <div className="bg-[#FDF7E3]/80 print:bg-slate-50 border border-stone-400 print:border-slate-300 rounded-xl p-4 space-y-3 font-tamil text-xs">
+              <div className="flex items-center justify-between border-b border-stone-400 print:border-slate-300 pb-2">
+                <div className="flex items-center gap-1.5 font-bold text-purple-900 print:text-purple-800">
+                  <Activity className="w-4 h-4 text-purple-700" />
                   <span>ராகு-கேது (சர்ப்ப) தோஷம்</span>
                 </div>
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded font-bold ${
                     result.rahuKetuDosha.isBalanced
-                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                      : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                      ? 'bg-emerald-500/20 text-emerald-900 border border-emerald-500/40'
+                      : 'bg-rose-500/20 text-rose-900 border border-rose-500/40'
                   }`}
                 >
                   {result.rahuKetuDosha.isBalanced ? 'சமநிலை உண்டு' : 'சமநிலையின்மை'}
@@ -1076,58 +1076,58 @@ export const MarriageMatchingTab: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <div className="bg-slate-900 print:bg-white border border-slate-800/80 print:border-slate-200 rounded-lg p-2.5">
-                  <div className="flex items-center justify-between font-semibold text-slate-300 print:text-slate-800 mb-1">
+                <div className="bg-[#FFFDF7] print:bg-white border border-stone-400/80 print:border-slate-200 rounded-lg p-2.5">
+                  <div className="flex items-center justify-between font-semibold text-stone-900 print:text-slate-800 mb-1">
                     <span>ஆண் ராகு-கேது நிலை:</span>
-                    <span className="text-[11px] text-purple-400 print:text-purple-700 font-mono">
+                    <span className="text-[11px] text-purple-700 print:text-purple-700 font-mono">
                       புள்ளிகள்: {result.rahuKetuDosha.boy.score}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-400 print:text-slate-600">
+                  <p className="text-[11px] text-stone-700 print:text-slate-600">
                     {result.rahuKetuDosha.boy.balanceStatus}
                   </p>
                   {result.rahuKetuDosha.boy.placements.length > 0 && (
-                    <div className="text-[10px] text-slate-400 mt-1">
+                    <div className="text-[10px] text-stone-700 mt-1">
                       {result.rahuKetuDosha.boy.placements.join(' • ')}
                     </div>
                   )}
                 </div>
 
-                <div className="bg-slate-900 print:bg-white border border-slate-800/80 print:border-slate-200 rounded-lg p-2.5">
-                  <div className="flex items-center justify-between font-semibold text-slate-300 print:text-slate-800 mb-1">
+                <div className="bg-[#FFFDF7] print:bg-white border border-stone-400/80 print:border-slate-200 rounded-lg p-2.5">
+                  <div className="flex items-center justify-between font-semibold text-stone-900 print:text-slate-800 mb-1">
                     <span>பெண் ராகு-கேது நிலை:</span>
-                    <span className="text-[11px] text-purple-400 print:text-purple-700 font-mono">
+                    <span className="text-[11px] text-purple-700 print:text-purple-700 font-mono">
                       புள்ளிகள்: {result.rahuKetuDosha.girl.score}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-400 print:text-slate-600">
+                  <p className="text-[11px] text-stone-700 print:text-slate-600">
                     {result.rahuKetuDosha.girl.balanceStatus}
                   </p>
                   {result.rahuKetuDosha.girl.placements.length > 0 && (
-                    <div className="text-[10px] text-slate-400 mt-1">
+                    <div className="text-[10px] text-stone-700 mt-1">
                       {result.rahuKetuDosha.girl.placements.join(' • ')}
                     </div>
                   )}
                 </div>
 
-                <div className="text-[11px] text-slate-300 print:text-slate-700 italic pt-1">
+                <div className="text-[11px] text-stone-900 print:text-slate-700 italic pt-1">
                   முடிவு: {result.rahuKetuDosha.balanceVerdict}
                 </div>
               </div>
             </div>
 
             {/* Papa Samyam Card */}
-            <div className="bg-slate-950/80 print:bg-slate-50 border border-slate-800 print:border-slate-300 rounded-xl p-4 space-y-3 font-tamil text-xs">
-              <div className="flex items-center justify-between border-b border-slate-800 print:border-slate-300 pb-2">
-                <div className="flex items-center gap-1.5 font-bold text-amber-300 print:text-amber-800">
-                  <Scale className="w-4 h-4 text-amber-400" />
+            <div className="bg-[#FDF7E3]/80 print:bg-slate-50 border border-stone-400 print:border-slate-300 rounded-xl p-4 space-y-3 font-tamil text-xs">
+              <div className="flex items-center justify-between border-b border-stone-400 print:border-slate-300 pb-2">
+                <div className="flex items-center gap-1.5 font-bold text-amber-900 print:text-amber-800">
+                  <Scale className="w-4 h-4 text-amber-700" />
                   <span>பாப சாம்ய சமநிலை (Papa Samyam)</span>
                 </div>
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded font-bold ${
                     result.papaSamyam.isBalanced
-                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                      : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                      ? 'bg-emerald-500/20 text-emerald-900 border border-emerald-500/40'
+                      : 'bg-rose-500/20 text-rose-900 border border-rose-500/40'
                   }`}
                 >
                   {result.papaSamyam.isBalanced ? 'சுப சமநிலை' : 'பாப தோஷம்'}
@@ -1137,11 +1137,11 @@ export const MarriageMatchingTab: React.FC = () => {
               <div className="space-y-2">
                 {/* Visual comparative bar */}
                 <div className="space-y-1">
-                  <div className="flex justify-between text-[11px] text-slate-400">
-                    <span>ஆண் பாபப் புள்ளிகள்: <b className="text-blue-400">{result.papaSamyam.boyPoints}</b></span>
-                    <span>பெண் பாபப் புள்ளிகள்: <b className="text-rose-400">{result.papaSamyam.girlPoints}</b></span>
+                  <div className="flex justify-between text-[11px] text-stone-700">
+                    <span>ஆண் பாபப் புள்ளிகள்: <b className="text-blue-700">{result.papaSamyam.boyPoints}</b></span>
+                    <span>பெண் பாபப் புள்ளிகள்: <b className="text-rose-700">{result.papaSamyam.girlPoints}</b></span>
                   </div>
-                  <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden flex">
+                  <div className="w-full h-2 bg-amber-100 rounded-full overflow-hidden flex">
                     <div
                       className="bg-blue-500 h-full transition-all"
                       style={{
@@ -1165,11 +1165,11 @@ export const MarriageMatchingTab: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="bg-slate-900 print:bg-white border border-slate-800/80 print:border-slate-200 rounded-lg p-2.5 text-[11px] text-slate-300 print:text-slate-700 leading-relaxed">
-                  <div className="font-semibold text-amber-400 print:text-amber-700 mb-0.5">
+                <div className="bg-[#FFFDF7] print:bg-white border border-stone-400/80 print:border-slate-200 rounded-lg p-2.5 text-[11px] text-stone-900 print:text-slate-700 leading-relaxed">
+                  <div className="font-semibold text-amber-700 print:text-amber-700 mb-0.5">
                     {result.papaSamyam.verdictTamil}
                   </div>
-                  <p className="text-slate-400 print:text-slate-600">
+                  <p className="text-stone-700 print:text-slate-600">
                     {result.papaSamyam.verdictDescription}
                   </p>
                 </div>
@@ -1177,17 +1177,17 @@ export const MarriageMatchingTab: React.FC = () => {
             </div>
 
             {/* Dasa Sandhi & Same Dasa Card */}
-            <div className="bg-slate-950/80 print:bg-slate-50 border border-slate-800 print:border-slate-300 rounded-xl p-4 space-y-3 font-tamil text-xs">
-              <div className="flex items-center justify-between border-b border-slate-800 print:border-slate-300 pb-2">
-                <div className="flex items-center gap-1.5 font-bold text-sky-300 print:text-sky-800">
-                  <Clock className="w-4 h-4 text-sky-400" />
+            <div className="bg-[#FDF7E3]/80 print:bg-slate-50 border border-stone-400 print:border-slate-300 rounded-xl p-4 space-y-3 font-tamil text-xs">
+              <div className="flex items-center justify-between border-b border-stone-400 print:border-slate-300 pb-2">
+                <div className="flex items-center gap-1.5 font-bold text-sky-900 print:text-sky-800">
+                  <Clock className="w-4 h-4 text-sky-700" />
                   <span>தசா சந்தி & தசா ஆய்வு</span>
                 </div>
                 <span
                   className={`text-[10px] px-2 py-0.5 rounded font-bold ${
                     !result.dasaSandhi.hasSandhiAlert && !result.sameDasaRunning.isSame
-                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                      : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                      ? 'bg-emerald-500/20 text-emerald-900 border border-emerald-500/40'
+                      : 'bg-amber-500/20 text-amber-900 border border-amber-500/40'
                   }`}
                 >
                   {!result.dasaSandhi.hasSandhiAlert && !result.sameDasaRunning.isSame ? 'சுப தசா நிலை' : 'கவனிக்கத்தக்கது'}
@@ -1195,20 +1195,20 @@ export const MarriageMatchingTab: React.FC = () => {
               </div>
 
               <div className="space-y-2">
-                <div className="bg-slate-900 print:bg-white border border-slate-800/80 print:border-slate-200 rounded-lg p-2.5">
-                  <div className="text-slate-300 print:text-slate-800 font-semibold mb-1">
+                <div className="bg-[#FFFDF7] print:bg-white border border-stone-400/80 print:border-slate-200 rounded-lg p-2.5">
+                  <div className="text-stone-900 print:text-slate-800 font-semibold mb-1">
                     நடப்பு தசா விவரம்:
                   </div>
-                  <p className="text-[11px] text-slate-400 print:text-slate-600">
+                  <p className="text-[11px] text-stone-700 print:text-slate-600">
                     {result.sameDasaRunning.details}
                   </p>
                 </div>
 
-                <div className="bg-slate-900 print:bg-white border border-slate-800/80 print:border-slate-200 rounded-lg p-2.5">
-                  <div className="text-slate-300 print:text-slate-800 font-semibold mb-1">
+                <div className="bg-[#FFFDF7] print:bg-white border border-stone-400/80 print:border-slate-200 rounded-lg p-2.5">
+                  <div className="text-stone-900 print:text-slate-800 font-semibold mb-1">
                     தசா சந்தி மாற்றம் (Timeline Gap):
                   </div>
-                  <p className="text-[11px] text-slate-400 print:text-slate-600">
+                  <p className="text-[11px] text-stone-700 print:text-slate-600">
                     {result.dasaSandhi.details}
                   </p>
                 </div>
@@ -1219,12 +1219,12 @@ export const MarriageMatchingTab: React.FC = () => {
 
           {/* RECOMMENDATIONS & PARIHARAM */}
           {result.recommendationsTamil.length > 0 && (
-            <div className="bg-amber-950/30 print:bg-amber-50 border border-amber-500/30 print:border-amber-200 rounded-xl p-4 font-tamil text-xs space-y-2">
-              <div className="flex items-center gap-2 font-bold text-amber-300 print:text-amber-800">
-                <Sparkles className="w-4 h-4 text-amber-400" />
+            <div className="bg-[#FDF7E3]/30 print:bg-amber-50 border border-amber-500/30 print:border-amber-200 rounded-xl p-4 font-tamil text-xs space-y-2">
+              <div className="flex items-center gap-2 font-bold text-amber-900 print:text-amber-800">
+                <Sparkles className="w-4 h-4 text-amber-700" />
                 <span>ஜோதிட சாஸ்திர பரிந்துரைகள் & பரிகார ஆலோசனைகள்:</span>
               </div>
-              <ul className="space-y-1 text-[11px] text-slate-300 print:text-slate-700 list-disc list-inside">
+              <ul className="space-y-1 text-[11px] text-stone-900 print:text-slate-700 list-disc list-inside">
                 {result.recommendationsTamil.map((rec, i) => (
                   <li key={i}>{rec}</li>
                 ))}
@@ -1233,7 +1233,7 @@ export const MarriageMatchingTab: React.FC = () => {
           )}
 
           {/* PRINT FOOTER */}
-          <div className="border-t border-slate-800 print:border-slate-300 pt-3 flex flex-col sm:flex-row items-center justify-between text-[10px] text-slate-500 print:text-slate-400 font-tamil">
+          <div className="border-t border-stone-400 print:border-slate-300 pt-3 flex flex-col sm:flex-row items-center justify-between text-[10px] text-stone-700 print:text-stone-700 font-tamil">
             <span>திருக்கணித முறைப்படி துல்லியமாக கணிக்கப்பட்ட திருமணப் பொருத்த அறிக்கை</span>
             <span>Horoscopenee Compatibility Master Engine</span>
           </div>

@@ -24,6 +24,7 @@ export default function App() {
   
   const [horoscopeData, setHoroscopeData] = useState<HoroscopeData | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [includePrivate, setIncludePrivate] = useState(false);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   const [showPdfSuccess, setShowPdfSuccess] = useState(false);
   const [generationStepText, setGenerationStepText] = useState('');
@@ -36,6 +37,7 @@ export default function App() {
     setFormData(data);
     setGenerationError('');
     setHoroscopeData(null);
+    setIncludePrivate(false);
     setGenerationStepText('ஜாதகம் கணிக்கப்படுகிறது…');
     try {
       setHoroscopeData(await requestHoroscope(data));
@@ -56,10 +58,10 @@ export default function App() {
     const safeName = (formData.name || 'Jathagam').replace(/\s+/g, '_');
     const fileName = `${safeName}_Thirukanidappadi_Jathagam.pdf`;
 
-    const success = await exportToPdf(horoscopeData, fileName);
+    const success = await exportToPdf(horoscopeData, fileName, includePrivate);
     setIsDownloadingPdf(false);
 
-    if (!success) setGenerationError('PDF அறிக்கையைத் திறக்க pop-ups அனுமதிக்கவும்.');
+    if (!success) setGenerationError('PDF உருவாக்க முடியவில்லை. மீண்டும் முயற்சிக்கவும்.');
     if (success) {
       setShowPdfSuccess(true);
       setTimeout(() => setShowPdfSuccess(false), 3500);
@@ -67,34 +69,34 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen h-auto bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-amber-500 selection:text-slate-950 overflow-x-hidden overflow-y-visible">
+    <div className="min-h-screen h-auto bg-[#FDF7E3] text-stone-900 flex flex-col font-sans selection:bg-amber-500 selection:text-slate-950 overflow-x-hidden overflow-y-visible">
       
       {/* Top Minimal Bar */}
-      <header className="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md px-4 py-2.5 sticky top-0 z-50 no-print">
+      <header className="border-b border-stone-400/80 bg-[#FDF7E3]/80 backdrop-blur-md px-4 py-2.5 sticky top-0 z-50 no-print">
         <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
           
           {/* Logo & Title */}
           <div className="flex items-center gap-2">
-            <span className="text-xl font-bold text-amber-400 font-tamil">௨</span>
+            <span className="text-xl font-bold text-amber-700 font-tamil">௨</span>
             <div className="flex flex-col">
-              <span className="font-bold text-sm sm:text-base text-slate-100 font-tamil">
+              <span className="font-bold text-sm sm:text-base text-stone-900 font-tamil">
                 திருக்கணித ஜோதிட கணிப்பான்
               </span>
-              <span className="text-[10px] text-amber-400/80 font-tamil hidden sm:inline">
+              <span className="text-[10px] text-amber-700/80 font-tamil hidden sm:inline">
                 வேத ஜோதிடம் & திருமணப் பொருத்தம்
               </span>
             </div>
           </div>
 
           {/* Navigation Tab Switcher */}
-          <div className="flex items-center gap-1 bg-slate-900 border border-slate-800 p-1 rounded-xl shadow-inner">
+          <div className="flex items-center gap-1 bg-[#FFFDF7] border border-stone-400 p-1 rounded-xl shadow-inner">
             <button
               type="button"
               onClick={() => setActiveTab('horoscope')}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-tamil flex items-center gap-1.5 transition-all cursor-pointer ${
                 activeTab === 'horoscope'
                   ? 'bg-amber-500 text-slate-950 shadow-md'
-                  : 'text-slate-400 hover:text-slate-200'
+                  : 'text-stone-700 hover:text-stone-900'
               }`}
             >
               <Sparkles className="w-3.5 h-3.5" />
@@ -107,7 +109,7 @@ export default function App() {
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold font-tamil flex items-center gap-1.5 transition-all cursor-pointer ${
                 activeTab === 'compatibility'
                   ? 'bg-gradient-to-r from-rose-500 to-amber-500 text-slate-950 shadow-md font-bold'
-                  : 'text-slate-400 hover:text-slate-200'
+                  : 'text-stone-700 hover:text-stone-900'
               }`}
             >
               <Heart className="w-3.5 h-3.5" />
@@ -123,7 +125,7 @@ export default function App() {
                 onClick={() => {
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium flex items-center gap-1 transition-all cursor-pointer"
+                className="px-3 py-1.5 rounded-lg bg-amber-100 hover:bg-stone-200 text-stone-900 text-xs font-medium flex items-center gap-1 transition-all cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>விபரம் மாற்ற</span>
@@ -145,14 +147,14 @@ export default function App() {
 
       {/* PDF Download Success Toast */}
       {showPdfSuccess && (
-        <div className="fixed top-14 right-4 z-50 bg-emerald-950 border border-emerald-500/60 text-emerald-200 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs animate-in fade-in slide-in-from-top-2 duration-200">
-          <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>அறிக்கை திறக்கப்பட்டது. அச்சிடு / Save as PDF தேர்ந்தெடுக்கவும்.</span>
+        <div className="fixed top-14 right-4 z-50 bg-[#FDF7E3] border border-emerald-500/60 text-emerald-900 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs animate-in fade-in slide-in-from-top-2 duration-200">
+          <Check className="w-4 h-4 text-emerald-700 shrink-0" />
+          <span>PDF பதிவிறக்கம் தொடங்கியது.</span>
         </div>
       )}
 
       {/* Main Content Area */}
-      {activeTab === 'horoscope' && generationError && <p role="alert" className="text-center text-red-300">{generationError}</p>}
+      {activeTab === 'horoscope' && generationError && <p role="alert" className="text-center text-red-900">{generationError}</p>}
       <main className="flex-1 w-full max-w-5xl mx-auto pb-16 overflow-visible">
         
         {activeTab === 'horoscope' ? (
@@ -168,8 +170,8 @@ export default function App() {
               {/* Progress Status Pill during generation */}
               {isGenerating && generationStepText && (
                 <div className="max-w-md mx-auto -mt-3 mb-6 px-4">
-                  <div className="bg-slate-900 border border-amber-500/40 rounded-xl p-3 text-center shadow-lg flex items-center justify-center gap-2.5 text-xs text-amber-300 font-tamil animate-pulse">
-                    <Compass className="w-4 h-4 text-amber-400 animate-spin" />
+                  <div className="bg-[#FFFDF7] border border-amber-500/40 rounded-xl p-3 text-center shadow-lg flex items-center justify-center gap-2.5 text-xs text-amber-900 font-tamil animate-pulse">
+                    <Compass className="w-4 h-4 text-amber-700 animate-spin" />
                     <span>{generationStepText}</span>
                   </div>
                 </div>
@@ -179,6 +181,10 @@ export default function App() {
             {/* STATE 2: Generated Horoscope View (Classic A4 Template) */}
             {horoscopeData && (
               <section className="mt-2 animate-in fade-in duration-300">
+                {horoscopeData.dsPredictions?.intimacy && <label className="mx-auto flex max-w-[860px] items-center gap-2 px-3 text-sm">
+                  <input type="checkbox" checked={includePrivate} onChange={e => setIncludePrivate(e.target.checked)} />
+                  அந்தரங்கப் பகுதியை PDF அறிக்கையில் சேர்க்கவும்
+                </label>}
                 <JathagamLayout
                   data={horoscopeData}
                   containerRef={jathagamContainerRef}
@@ -198,7 +204,7 @@ export default function App() {
       </main>
 
       {/* Clean Minimal Footer */}
-      <footer className="border-t border-slate-900 py-4 text-center text-xs text-slate-500 no-print">
+      <footer className="border-t border-stone-400 py-4 text-center text-xs text-stone-700 no-print">
         திருக்கணித முறைப்படி துல்லியமாக கணிக்கப்பட்ட ஜாதக கட்டங்கள் & திருமணப் பொருத்த அமைப்பு • Classic Vedic Astrology Engine
       </footer>
 

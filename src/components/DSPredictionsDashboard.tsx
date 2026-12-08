@@ -57,7 +57,7 @@ const CATEGORY_TABS: CategoryTabConfig[] = [
   { id: 'agriculture', label: 'விவசாயம் & மண் வளம் (Agriculture)', shortLabel: 'விவசாயம்', icon: TreePine },
   { id: 'travel', label: 'பயணம் & வெளிநாடு (Travel)', shortLabel: 'பயணம்', icon: Plane },
   { id: 'rahu-ketu', label: 'ராகு-கேது கர்ம அச்சு (Rahu-Ketu Axis)', shortLabel: 'ராகு-கேது', icon: Sparkles },
-  { id: 'intimacy', label: 'இல்லற நெருக்கம்', shortLabel: 'அந்தரங்கம்', icon: Flame, badgeColor: 'text-rose-400 bg-rose-950/60 border-rose-800/60' },
+  { id: 'intimacy', label: 'இல்லற நெருக்கம்', shortLabel: 'அந்தரங்கம்', icon: Flame, badgeColor: 'text-rose-700 bg-[#FDF7E3]/60 border-stone-400/60' },
   { id: 'general', label: 'லக்ன ஆய்வு & தசா நிலை (General)', shortLabel: 'பொது லக்னம்', icon: Compass }
 ];
 
@@ -240,19 +240,19 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
   });
 
   return (
-    <div id="ds-predictions-dashboard" className="w-full bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-7 shadow-2xl text-slate-100 font-sans space-y-6">
+    <div id="ds-predictions-dashboard" className="w-full bg-[#FFFDF7] border border-stone-400 rounded-2xl p-4 sm:p-7 shadow-2xl text-stone-900 font-sans space-y-6">
       
       {/* ------------------------------------------------------------- */}
       {/* 1. Header Banner & Dynamic Pivot Mode Switcher                */}
       {/* ------------------------------------------------------------- */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-800 pb-5">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-stone-400 pb-5">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2.5">
-            <span className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 shadow-inner">
+            <span className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 shadow-inner">
               <Compass className="w-5 h-5" />
             </span>
             <div>
-              <h2 className="text-base sm:text-xl font-bold font-tamil text-amber-300 tracking-wide flex items-center gap-2">
+              <h2 className="text-base sm:text-xl font-bold font-tamil text-amber-900 tracking-wide flex items-center gap-2">
                 <span>உங்கள் ஜாதகப் பலன்கள்</span>
               </h2>
             </div>
@@ -262,14 +262,14 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
         {/* Controls: Pivot Lagna Mode Switcher & Current Timing Snapshot */}
         <div className="flex flex-wrap items-center gap-3">
           {/* Sub-Lagna Switcher */}
-          <div className="bg-slate-950 border border-slate-700/80 p-1 rounded-xl flex items-center gap-1 shadow-inner">
+          <div className="bg-[#FDF7E3] border border-stone-400/80 p-1 rounded-xl flex items-center gap-1 shadow-inner">
             <button
               type="button"
               onClick={() => setSubLagnaMode('dasa')}
               className={`px-3 py-1.5 rounded-lg text-xs font-tamil font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                 subLagnaMode === 'dasa'
                   ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
-                  : 'text-slate-400 hover:text-slate-200'
+                  : 'text-stone-700 hover:text-stone-900'
               }`}
               title="தசா நாதன் நின்ற வீட்டை லக்னமாக பாவித்து முழுமையான தசா கால பலன்"
             >
@@ -282,7 +282,7 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
               className={`px-3 py-1.5 rounded-lg text-xs font-tamil font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
                 subLagnaMode === 'bhukti'
                   ? 'bg-amber-500 text-slate-950 font-bold shadow-md'
-                  : 'text-slate-400 hover:text-slate-200'
+                  : 'text-stone-700 hover:text-stone-900'
               }`}
               title="நடப்பு புக்தி நாதனை உப-லக்னமாக வைத்து உடனடி நடப்பு கால பலன்"
             >
@@ -292,21 +292,21 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
           </div>
 
           {/* Life-Stage & Age Awareness Badge */}
-          <div className="flex items-center gap-2 bg-slate-950/90 border border-sky-900/60 px-3.5 py-1.5 rounded-xl text-xs font-tamil shadow-sm">
-            <UserCheck className="w-3.5 h-3.5 text-sky-400" />
-            <span className="text-slate-400 font-medium">வயது:</span>
-            <span className="text-sky-300 font-bold">{userAge} வயது</span>
+          <div className="flex items-center gap-2 bg-[#FDF7E3]/90 border border-stone-400/60 px-3.5 py-1.5 rounded-xl text-xs font-tamil shadow-sm">
+            <UserCheck className="w-3.5 h-3.5 text-sky-700" />
+            <span className="text-stone-700 font-medium">வயது:</span>
+            <span className="text-sky-900 font-bold">{userAge} வயது</span>
             <span className="text-slate-600 font-mono">|</span>
-            <span className="text-sky-400 font-semibold">{userAgeStage}</span>
+            <span className="text-sky-700 font-semibold">{userAgeStage}</span>
           </div>
 
           {/* Current Core Snapshot Badge */}
-          <div className="flex items-center gap-2 bg-slate-950/90 border border-amber-900/60 px-3.5 py-1.5 rounded-xl text-xs font-tamil shadow-sm">
+          <div className="flex items-center gap-2 bg-[#FDF7E3]/90 border border-stone-400/60 px-3.5 py-1.5 rounded-xl text-xs font-tamil shadow-sm">
             <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-slate-400 font-medium">{subLagnaMode === 'dasa' ? 'தசா லக்னம்' : 'புத்தி லக்னம்'}:</span>
-            <span className="text-amber-300 font-bold">{dasaLagna}</span>
+            <span className="text-stone-700 font-medium">{subLagnaMode === 'dasa' ? 'தசா லக்னம்' : 'புத்தி லக்னம்'}:</span>
+            <span className="text-amber-900 font-bold">{dasaLagna}</span>
             <span className="text-slate-600 font-mono">|</span>
-            <span className="text-emerald-400 font-semibold">{currentDasa} திசை - {currentBhukti} புக்தி</span>
+            <span className="text-emerald-700 font-semibold">{currentDasa} திசை - {currentBhukti} புக்தி</span>
           </div>
         </div>
       </div>
@@ -314,16 +314,16 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
       {/* ------------------------------------------------------------- */}
       {/* 2. Interactive Instant Question Lookup (ஜோதிடக் கேள்வி வழிகாட்டி) */}
       {/* ------------------------------------------------------------- */}
-      <div className="bg-slate-950/90 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-3 shadow-lg">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/60 pb-2.5">
+      <div className="bg-[#FDF7E3]/90 border border-stone-400 rounded-xl p-4 sm:p-5 space-y-3 shadow-lg">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-400/60 pb-2.5">
           <div className="flex items-center gap-2">
-            <HelpCircle className="w-4 h-4 text-amber-400 shrink-0" />
-            <span className="text-xs sm:text-sm font-bold text-amber-300 font-tamil">
+            <HelpCircle className="w-4 h-4 text-amber-700 shrink-0" />
+            <span className="text-xs sm:text-sm font-bold text-amber-900 font-tamil">
               விரைவு ஜோதிடக் கேள்விகள் (Instant Question Lookup)
             </span>
           </div>
-          <span className="text-[11px] text-slate-400 font-tamil flex items-center gap-1">
-            <Info className="w-3 h-3 text-slate-500" />
+          <span className="text-[11px] text-stone-700 font-tamil flex items-center gap-1">
+            <Info className="w-3 h-3 text-stone-700" />
             வயது & தசா நிலைக்கு ஏற்ற கேள்விகளைத் தேர்ந்தெடுத்து துல்லிய பலனை உடனடியாக அறியலாம்
           </span>
         </div>
@@ -346,21 +346,21 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
                 }}
                 className={`text-left p-2.5 sm:p-3 rounded-xl border transition-all text-xs font-tamil cursor-pointer flex flex-col justify-between gap-1.5 ${
                   isSelected
-                    ? 'bg-amber-950/50 border-amber-500 text-amber-100 shadow-md ring-1 ring-amber-500/50'
-                    : 'bg-slate-900/70 border-slate-800/90 hover:border-slate-700 text-slate-300 hover:text-slate-100 hover:bg-slate-900'
+                    ? 'bg-[#FDF7E3]/50 border-amber-500 text-amber-900 shadow-md ring-1 ring-amber-500/50'
+                    : 'bg-[#FFFDF7]/70 border-stone-400/90 hover:border-stone-400 text-stone-900 hover:text-stone-900 hover:bg-[#FFFDF7]'
                 }`}
               >
                 <div>
-                  <div className="font-bold text-slate-200 text-xs leading-snug line-clamp-2">
+                  <div className="font-bold text-stone-900 text-xs leading-snug line-clamp-2">
                     {item.q}
                   </div>
-                  <div className="text-[10px] text-slate-400 mt-1 leading-normal line-clamp-2">
+                  <div className="text-[10px] text-stone-700 mt-1 leading-normal line-clamp-2">
                     {item.subtext}
                   </div>
                 </div>
-                <div className="flex items-center justify-between text-[9.5px] font-mono text-amber-400/90 pt-1 border-t border-slate-800/60">
+                <div className="flex items-center justify-between text-[9.5px] font-mono text-amber-700/90 pt-1 border-t border-stone-400/60">
                   <span>{item.ruleCitation}</span>
-                  {isSelected && <Check className="w-3 h-3 text-amber-400" />}
+                  {isSelected && <Check className="w-3 h-3 text-amber-700" />}
                 </div>
               </button>
             );
@@ -392,18 +392,18 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
                     isActive
                       ? 'bg-amber-500 text-slate-950 font-bold border-amber-400 shadow-lg shadow-amber-500/20'
                       : tab.badgeColor
-                      ? `${tab.badgeColor} hover:bg-slate-800 text-slate-200`
-                      : 'bg-slate-950/80 border-slate-800/80 hover:border-slate-700 text-slate-300 hover:text-slate-100 hover:bg-slate-800/50'
+                      ? `${tab.badgeColor} hover:bg-amber-100 text-stone-900`
+                      : 'bg-[#FDF7E3]/80 border-stone-400/80 hover:border-stone-400 text-stone-900 hover:text-stone-900 hover:bg-amber-100/50'
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-slate-950' : 'text-amber-400'}`} />
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-slate-950' : 'text-amber-700'}`} />
                   <span>{tab.shortLabel}</span>
                   {count > 0 && (
                     <span
                       className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
                         isActive
-                          ? 'bg-slate-950 text-amber-400'
-                          : 'bg-slate-800 text-slate-300'
+                          ? 'bg-[#FDF7E3] text-amber-700'
+                          : 'bg-amber-100 text-stone-900'
                       }`}
                     >
                       {count}
@@ -416,19 +416,19 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
 
           {/* Quick Search */}
           <div className="relative shrink-0 lg:w-72">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-stone-700 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchFilter}
               onChange={e => setSearchFilter(e.target.value)}
               placeholder="விதிகள், கிரகம், பலன் தேடுக..."
-              className="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-800 rounded-xl text-xs text-slate-200 placeholder-slate-500 font-tamil focus:outline-none focus:border-amber-500/70 focus:ring-1 focus:ring-amber-500/40"
+              className="w-full pl-9 pr-3 py-2 bg-[#FDF7E3] border border-stone-400 rounded-xl text-xs text-stone-900 placeholder-stone-700 font-tamil focus:outline-none focus:border-amber-500/70 focus:ring-1 focus:ring-amber-500/40"
             />
             {searchFilter && (
               <button
                 type="button"
                 onClick={() => setSearchFilter('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 text-xs px-1"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-700 hover:text-stone-900 text-xs px-1"
               >
                 ✕
               </button>
@@ -442,10 +442,10 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
       {/* ------------------------------------------------------------- */}
       <div className="space-y-4">
         {filteredPredictions.length === 0 ? (
-          <div className="text-center py-12 bg-slate-950/60 border border-slate-800 rounded-2xl text-slate-400 font-tamil space-y-2">
-            <AlertCircle className="w-8 h-8 text-amber-400/60 mx-auto" />
+          <div className="text-center py-12 bg-[#FDF7E3]/60 border border-stone-400 rounded-2xl text-stone-700 font-tamil space-y-2">
+            <AlertCircle className="w-8 h-8 text-amber-700/60 mx-auto" />
             <p className="text-sm font-semibold">தேர்ந்தெடுக்கப்பட்ட பிரிவில் பலன்கள் பொருந்தவில்லை.</p>
-            <p className="text-xs text-slate-500">தேடல் சொல்லை மாற்றவும் அல்லது 'அனைத்தும்' பிரிவை அழுத்தவும்.</p>
+            <p className="text-xs text-stone-700">தேடல் சொல்லை மாற்றவும் அல்லது 'அனைத்தும்' பிரிவை அழுத்தவும்.</p>
           </div>
         ) : (
           filteredPredictions.map(item => {
@@ -456,12 +456,12 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
 
             // Distinctive Border & Background per category or status
             const cardBorderClass = item.category === 'intimacy'
-              ? 'border-rose-900/50 bg-gradient-to-br from-slate-950 via-slate-950 to-rose-950/20'
+              ? 'border-stone-400/50 bg-gradient-to-br from-[#FDF7E3] via-[#FDF7E3] to-[#FDF7E3]/20'
               : isCaution
-              ? 'border-amber-900/60 bg-gradient-to-br from-slate-950 via-slate-950 to-amber-950/20'
+              ? 'border-stone-400/60 bg-gradient-to-br from-[#FDF7E3] via-[#FDF7E3] to-[#FDF7E3]/20'
               : isStrong
-              ? 'border-emerald-900/60 bg-gradient-to-br from-slate-950 via-slate-950 to-emerald-950/20'
-              : 'border-slate-800 bg-slate-950/90';
+              ? 'border-stone-400/60 bg-gradient-to-br from-[#FDF7E3] via-[#FDF7E3] to-[#FDF7E3]/20'
+              : 'border-stone-400 bg-[#FDF7E3]/90';
 
             const CategoryIcon = CATEGORY_TABS.find(t => t.id === item.category)?.icon || Sparkles;
 
@@ -469,28 +469,28 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
               <div
                 key={item.category}
                 id={`pred-${item.category}`}
-                className={`border rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl transition-all hover:border-slate-700 ${
+                className={`border rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl transition-all hover:border-stone-400 ${
                   item.category === 'intimacy' ? 'privacy-hide-print' : ''
                 } ${cardBorderClass}`}
               >
                 
                 {/* 1. Header: Title, Category Badge & Status Badge */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-slate-800/80 pb-3.5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-b border-stone-400/80 pb-3.5">
                   <div className="flex items-center gap-3">
                     <span className={`p-2 rounded-xl border ${
                       item.category === 'intimacy'
-                        ? 'bg-rose-500/10 border-rose-500/30 text-rose-400'
+                        ? 'bg-rose-500/10 border-rose-500/30 text-rose-700'
                         : isCaution
-                        ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
-                        : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
+                        ? 'bg-amber-500/10 border-amber-500/30 text-amber-700'
+                        : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700'
                     }`}>
                       <CategoryIcon className="w-5 h-5" />
                     </span>
                     <div>
-                      <h3 className="font-bold text-sm sm:text-base font-tamil text-amber-200 tracking-wide">
+                      <h3 className="font-bold text-sm sm:text-base font-tamil text-amber-900 tracking-wide">
                         {item.title}
                       </h3>
-                      <span className="text-[11px] font-mono text-slate-400">
+                      <span className="text-[11px] font-mono text-stone-700">
                         Category: {item.category.toUpperCase()}
                       </span>
                     </div>
@@ -500,19 +500,19 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
                     <span
                       className={`text-[11px] px-3 py-1 rounded-full font-tamil font-bold flex items-center gap-1.5 shadow-sm ${
                         item.category === 'intimacy' && isCaution
-                          ? 'bg-rose-950/80 border border-rose-600/70 text-rose-200'
+                          ? 'bg-[#FDF7E3]/80 border border-rose-600/70 text-rose-900'
                           : isCaution
-                          ? 'bg-amber-950/80 border border-amber-600/70 text-amber-200'
+                          ? 'bg-[#FDF7E3]/80 border border-amber-600/70 text-amber-900'
                           : isStrong
-                          ? 'bg-emerald-950/80 border border-emerald-500/70 text-emerald-200'
+                          ? 'bg-[#FDF7E3]/80 border border-emerald-500/70 text-emerald-900'
                           : isFavorable
-                          ? 'bg-blue-950/80 border border-blue-500/70 text-blue-200'
-                          : 'bg-indigo-950/80 border border-indigo-500/70 text-indigo-200'
+                          ? 'bg-[#FDF7E3]/80 border border-blue-500/70 text-blue-900'
+                          : 'bg-[#FDF7E3]/80 border border-indigo-500/70 text-indigo-900'
                       }`}
                     >
-                      {item.category === 'intimacy' && <Flame className="w-3 h-3 text-rose-400" />}
-                      {isCaution && !item.category.includes('intimacy') && <AlertTriangle className="w-3 h-3 text-amber-400" />}
-                      {(isStrong || isFavorable) && <CheckCircle2 className="w-3 h-3 text-emerald-400" />}
+                      {item.category === 'intimacy' && <Flame className="w-3 h-3 text-rose-700" />}
+                      {isCaution && !item.category.includes('intimacy') && <AlertTriangle className="w-3 h-3 text-amber-700" />}
+                      {(isStrong || isFavorable) && <CheckCircle2 className="w-3 h-3 text-emerald-700" />}
                       <span>
                         {isCaution ? 'கவனம் / எச்சரிக்கை' : isStrong ? 'முழு பலம் / சுப யோகம்' : 'சாதகமான அமைப்பு'}
                       </span>
@@ -522,24 +522,24 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
 
                 {/* 2. Explicit Timing Presentation (கால நிர்ணயம் Highlight) */}
                 {item.timing && (
-                  <div className="bg-gradient-to-r from-emerald-950/40 via-amber-950/30 to-slate-900 border border-emerald-800/50 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-inner">
+                  <div className="bg-gradient-to-r from-[#FDF7E3]/40 via-[#FDF7E3]/30 to-[#FFFDF7] border border-stone-400/50 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-inner">
                     <div className="flex items-center gap-3">
-                      <div className="p-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300">
+                      <div className="p-2 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-900">
                         <Clock className="w-4 h-4" />
                       </div>
                       <div>
-                        <div className="text-[11px] font-bold text-emerald-300 uppercase tracking-wider font-tamil flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-emerald-400" />
+                        <div className="text-[11px] font-bold text-emerald-900 uppercase tracking-wider font-tamil flex items-center gap-1.5">
+                          <Calendar className="w-3.5 h-3.5 text-emerald-700" />
                           <span>நிகழ்வு கால நிர்ணயம் (Exact Event Timing Window):</span>
                         </div>
-                        <div className="text-xs sm:text-sm font-bold text-amber-200 font-tamil mt-0.5">
+                        <div className="text-xs sm:text-sm font-bold text-amber-900 font-tamil mt-0.5">
                           {item.timing.window || `${item.timing.dasa} தசையில் ${item.timing.bhukti} புக்தி காலம்`}
                         </div>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2 self-start sm:self-center">
-                      <span className="text-[10.5px] px-2.5 py-1 bg-slate-950/80 border border-amber-900/60 rounded-lg text-slate-300 font-tamil font-mono">
+                      <span className="text-[10.5px] px-2.5 py-1 bg-[#FDF7E3]/80 border border-stone-400/60 rounded-lg text-stone-900 font-tamil font-mono">
                         {item.timing.dasa} தசை ➔ {item.timing.bhukti} புக்தி
                       </span>
                     </div>
@@ -547,30 +547,30 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
                 )}
 
                 {/* 3. Primary Synthesized Prediction Summary (முதன்மைப் பலன்) */}
-                <div className="text-xs sm:text-sm leading-relaxed font-tamil text-slate-100 bg-slate-900/70 border border-slate-800/80 p-4 rounded-xl shadow-sm space-y-1">
-                  <div className="text-[11px] font-bold text-amber-400/90 font-tamil uppercase flex items-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                <div className="text-xs sm:text-sm leading-relaxed font-tamil text-stone-900 bg-[#FFFDF7]/70 border border-stone-400/80 p-4 rounded-xl shadow-sm space-y-1">
+                  <div className="text-[11px] font-bold text-amber-700/90 font-tamil uppercase flex items-center gap-1">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-700" />
                     <span>முதன்மைப் பலன் தீர்ப்பு (Core Astrological Verdict):</span>
                   </div>
-                  <p className="text-slate-200 text-xs sm:text-[13px] leading-relaxed pt-0.5">
+                  <p className="text-stone-900 text-xs sm:text-[13px] leading-relaxed pt-0.5">
                     {item.summary}
                   </p>
                 </div>
 
                 {/* 4. Supporting Signals (ஆதார சாதக நிலைகள்) */}
                 {item.signals && item.signals.length > 0 && (
-                  <div className="space-y-2 bg-slate-950/60 border border-slate-800/60 p-3.5 rounded-xl">
-                    <div className="text-[11.5px] font-bold text-slate-300 font-tamil flex items-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <div className="space-y-2 bg-[#FDF7E3]/60 border border-stone-400/60 p-3.5 rounded-xl">
+                    <div className="text-[11.5px] font-bold text-stone-900 font-tamil flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
                       <span>ஜாதக அமைப்பு & காரணிகள் (Chart Indications):</span>
                     </div>
                     <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 pl-2">
                       {item.signals.map((sig, sIdx) => (
                         <li
                           key={sIdx}
-                          className="flex items-start gap-2 text-xs font-tamil text-slate-300 bg-slate-900/50 border border-slate-800/70 p-2 rounded-lg"
+                          className="flex items-start gap-2 text-xs font-tamil text-stone-900 bg-[#FFFDF7]/50 border border-stone-400/70 p-2 rounded-lg"
                         >
-                          <span className="text-amber-400 font-bold text-sm leading-none">•</span>
+                          <span className="text-amber-700 font-bold text-sm leading-none">•</span>
                           <span className="leading-snug">{sig}</span>
                         </li>
                       ))}
@@ -580,12 +580,12 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
 
                 {/* 5. Obstructions & Cautionary Callouts (தடை மற்றும் விழிப்புணர்வு) */}
                 {item.obstructions && item.obstructions.length > 0 && (
-                  <div className="bg-rose-950/20 border border-rose-900/50 rounded-xl p-3.5 space-y-1.5 text-xs font-tamil text-rose-200 shadow-inner">
-                    <div className="flex items-center gap-2 font-bold text-rose-300">
-                      <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0" />
+                  <div className="bg-[#FDF7E3]/20 border border-stone-400/50 rounded-xl p-3.5 space-y-1.5 text-xs font-tamil text-rose-900 shadow-inner">
+                    <div className="flex items-center gap-2 font-bold text-rose-900">
+                      <ShieldAlert className="w-4 h-4 text-rose-700 shrink-0" />
                       <span>கவனிக்க வேண்டிய தடைகள் & விழிப்புணர்வு (Caution / Remedies):</span>
                     </div>
-                    <ul className="list-disc pl-5 space-y-1 text-slate-300">
+                    <ul className="list-disc pl-5 space-y-1 text-stone-900">
                       {item.obstructions.map((obs, oIdx) => (
                         <li key={oIdx}>{obs}</li>
                       ))}
@@ -594,29 +594,29 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
                 )}
 
                 {/* 7. Step-by-Step Reasoning Toggle (D.S. கணித விளக்கம்) */}
-                <div className="pt-2 border-t border-slate-800/80">
+                <div className="pt-2 border-t border-stone-400/80">
                   <button
                     type="button"
                     onClick={() => toggleReasoning(item.category)}
-                    className="w-full flex items-center justify-between p-2.5 rounded-xl bg-slate-900/60 hover:bg-slate-900 border border-slate-800/60 hover:border-amber-500/40 text-xs text-amber-300 font-tamil font-semibold transition-all cursor-pointer"
+                    className="w-full flex items-center justify-between p-2.5 rounded-xl bg-[#FFFDF7]/60 hover:bg-[#FFFDF7] border border-stone-400/60 hover:border-amber-500/40 text-xs text-amber-900 font-tamil font-semibold transition-all cursor-pointer"
                   >
                     <span className="flex items-center gap-2">
-                      <Compass className="w-3.5 h-3.5 text-amber-400" />
+                      <Compass className="w-3.5 h-3.5 text-amber-700" />
                       <span>ஏன் இந்த பலன்? (D.S. Astro கணித விளக்கம் & விதிமுறை)</span>
                     </span>
-                    <span className="flex items-center gap-1 text-slate-400 text-[11px]">
+                    <span className="flex items-center gap-1 text-stone-700 text-[11px]">
                       <span>{isExpanded ? 'மறைக்க' : 'காண்க'}</span>
-                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-amber-400" /> : <ChevronDown className="w-3.5 h-3.5 text-amber-400" />}
+                      {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-amber-700" /> : <ChevronDown className="w-3.5 h-3.5 text-amber-700" />}
                     </span>
                   </button>
 
                   {isExpanded && (
-                    <div className="mt-2.5 bg-slate-900/90 border border-amber-900/40 p-4 rounded-xl text-xs sm:text-[12.5px] font-tamil leading-relaxed text-slate-300 space-y-2 animate-in fade-in duration-200">
-                      <div className="font-bold text-amber-400 flex items-center gap-1.5 text-xs">
+                    <div className="mt-2.5 bg-[#FFFDF7]/90 border border-stone-400/40 p-4 rounded-xl text-xs sm:text-[12.5px] font-tamil leading-relaxed text-stone-900 space-y-2 animate-in fade-in duration-200">
+                      <div className="font-bold text-amber-700 flex items-center gap-1.5 text-xs">
                         <Info className="w-3.5 h-3.5" />
                         <span>கணித சூத்திர விளக்கம்:</span>
                       </div>
-                      <p className="text-slate-300 leading-relaxed whitespace-pre-line">
+                      <p className="text-stone-900 leading-relaxed whitespace-pre-line">
                         {item.reasoning}
                       </p>
                     </div>

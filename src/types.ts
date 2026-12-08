@@ -234,6 +234,7 @@ export interface HoroscopeData {
   nadiAnalysis?: NadiAnalysis;
   dsSystem?: DSSystemAnalysis;
   panchangam?: PanchangamDetails;
+  nadiBooks?: import('./data/nadiReadings').NadiBookReading[];
   specialPredictions?: string[];
   dsPredictions?: Record<string, DSPredictionItem>;
   subLagnaPredictions?: Record<string, DSPredictionItem>;
