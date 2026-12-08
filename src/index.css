@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'Noto Sans Tamil';
+  src: url('./assets/fonts/Tamil-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Noto Sans Tamil';
+  src: url('./assets/fonts/Tamil-Bold.ttf') format('truetype');
+  font-weight: 600 900;
+  font-display: swap;
+}
 @layer base {
   html, body {
     min-height: 100%;
@@ -28,14 +40,14 @@
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: #fdf7e3;
 }
 ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #ac9671;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: #806b4f;
 }
 
 /* Page break utilities for multi-page PDF & Print */

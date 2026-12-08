@@ -21,7 +21,7 @@ import {
   UpagrahaInfo
 } from '../types';
 import { formatDMSCoordinates } from '../utils/geoUtils';
-import { nadiReadings } from './nadiReadings';
+import { readNadiBooks } from './nadiReadings';
 import { evaluatePremiumChart } from './dsKnowledgeBase';
 
 // ==========================================
@@ -2351,7 +2351,8 @@ export function enrichBackendDataWithPredictions(backendData: any): HoroscopeDat
   const birthday = input.dob.slice(5);
   const monthDay = [today.getMonth() + 1, today.getDate()].map(n => String(n).padStart(2, '0')).join('-');
   const age = today.getFullYear() - Number(input.dob.slice(0, 4)) - Number(monthDay < birthday);
-  const specialInsights = [...(dasaInfo?.dasaLord ? generateDSSystemPredictions(positions, dasaInfo, lagnaRasiIndex) : []), ...nadiReadings(positions, age >= 18 && input.gender === 'பெண்'), ...(backendData.transitReadings ?? [])];
+  const specialInsights = dasaInfo?.dasaLord ? generateDSSystemPredictions(positions, dasaInfo, lagnaRasiIndex) : [];
+  const nadiBooks = readNadiBooks(positions, age >= 18 && input.gender === 'பெண்', backendData.transitReadings);
   const evaluate = (mode: 'dasa' | 'bhukti') => !dasaInfo?.dasaLord ? {} : evaluatePremiumChart(
     positions, dasaInfo, lagnaRasiIndex, backendData.dasaTimelines, input.gender, mode, age, input.dob
   );
@@ -2392,6 +2393,7 @@ export function enrichBackendDataWithPredictions(backendData: any): HoroscopeDat
   return {
     ...backendData,
     specialPredictions: specialInsights,
+    nadiBooks,
     subLagnaPredictions,
     dsPredictions,
     divisionalCharts,

@@ -30,11 +30,43 @@ const examples = [
     text: 'மேஷச் சனிக்கு இரண்டில் சுக்கிரனும் செவ்வாயும் சேர்வதால் வீடு அல்லது வாகனம் தொடர்பான வாய்ப்புகளை இந்த அமைப்பு சுட்டுகிறது.' }
 ];
 
-export function nadiReadings(positions: { name: string; sign: number }[], adultFemaleChart = false): string[] {
-  const signs = new Map(positions.map(p => [p.name, p.sign]));
-  const exact = examples.filter(rule => Object.entries(rule.signs).every(([name, sign]) =>
-    signs.get(name) === sign)).map(rule => rule.text);
-  return [...exact, ...relativeReadings(signs), ...directionalReadings(signs), ...(adultFemaleChart ? partnerCareer(signs) : [])];
+export interface NadiBookReading {
+  book: 'core' | 'bnn';
+  title: string;
+  evidence: string;
+  predictions: string[];
+}
+
+type Placement = {name: string; sign: number};
+export function readNadiBooks(positions: Placement[], adultFemaleChart = false, transitReadings: string[] = []): NadiBookReading[] {
+  const planets = positions.filter(p => p.name !== 'லக்னம்' && Number.isInteger(p.sign) && p.sign >= 0 && p.sign < 12);
+  const signs = new Map(planets.map(p => [p.name, p.sign]));
+  const exact = examples.filter(rule => Object.entries(rule.signs).every(([name, sign]) => signs.get(name) === sign));
+  const directions = ['கிழக்கு', 'தெற்கு', 'மேற்கு', 'வடக்கு'];
+  const directionalGroups = directions.flatMap((direction, index) => {
+    const names = planets.filter(p => p.sign % 4 === index).map(p => p.name);
+    return names.length ? [direction + ' – ' + names.join(', ')] : [];
+  });
+  // BNN introductory method, PDF pp.2–3: adjacent and opposing signs from the topic planet.
+  const saturn = signs.get('சனி');
+  const neighbours = saturn === undefined ? [] : planets.filter(p => p.name !== 'சனி').flatMap(p => {
+    const house = (p.sign - saturn + 12) % 12 + 1;
+    return [1,2,7,12].includes(house) ? [p.name + ' (' + house + ')'] : [];
+  });
+  return [
+    { book: 'core', title: 'திசை நாடி · Core of Nadi Astrology',
+      evidence: directionalGroups.join('  ·  '),
+      predictions: [...exact.filter(r => r.source.startsWith('Core')).map(r => r.text), ...relativeReadings(signs, 'core'),
+        ...directionalReadings(signs), ...(adultFemaleChart ? partnerCareer(signs) : [])] },
+    { book: 'bnn', title: 'பிருகு நந்தி நாடி · Bhrigu Nandi Nadi',
+      evidence: saturn === undefined ? '' : neighbours.length ? 'தொழில் காரகனான சனியிலிருந்து கிரகங்களின் இடங்கள்: ' + neighbours.join(', ') :
+        'தொழில் காரகனான சனியிலிருந்து 1, 2, 7, 12ஆம் இடங்களில் வேறு கிரகம் இல்லை.',
+      predictions: [...exact.filter(r => r.source.startsWith('Bhrigu')).map(r => r.text), ...relativeReadings(signs, 'bnn'), ...transitReadings] }
+  ];
+}
+
+export function nadiReadings(positions: Placement[], adultFemaleChart = false): string[] {
+  return readNadiBooks(positions, adultFemaleChart).flatMap(group => group.predictions);
 }
 
 type RelativePlacement = [planet: string, countedFrom: string, house: number];
@@ -48,6 +80,11 @@ type RelativeRule = {
 
 // The anchor matters: "second from Saturn" is directional even across Pisces.
 const relativeRules: RelativeRule[] = [
+  // Planetary friendships and work interruptions, Core PDF pp.18–24.
+  { source:'core', pdfPage:24, houses:[['சூரியன்','புதன்',1]], reading:'அறிவையும் தனிப்பட்ட நோக்கத்தையும் இணைத்து முடிவெடுப்பதில் கவனம் செலுத்தக்கூடும்.' },
+  { source:'core', pdfPage:24, houses:[['சுக்கிரன்','புதன்',1]], reading:'அறிவைப் பொருளாதாரத் திட்டமிடுதலில் பயன்படுத்தும் ஆர்வம் அமையலாம்.' },
+  { source:'core', pdfPage:21, houses:[['செவ்வாய்','சனி',1]], reading:'வேலையில் அவசரம் அல்லது கருத்து மோதல் காரணமாக இடைவெளி ஏற்படலாம்.' },
+  { source:'core', pdfPage:20, houses:[['கேது','புதன்',1]], reading:'நிலம் தொடர்பான விவகாரங்களில் கருத்து வேறுபாடுகளைச் சமாளிக்க வேண்டியிருக்கலாம்.' },
   { source:'bnn', pdfPage:233, houses:[['குரு','புதன்',2],['சந்திரன்','புதன்',3]], reading:'கல்வியில் முன்னேற்றம் இருந்தாலும் இடையில் படிப்பு தடைபட்டு மீண்டும் தொடர வேண்டியிருக்கலாம்.' },
   { source:'bnn', pdfPage:233, houses:[['சுக்கிரன்','சனி',12],['செவ்வாய்','சனி',12],['சூரியன்','சனி',2]], reading:'ஒப்பந்த அடிப்படையில் தொழில் செய்யும் வாய்ப்பு இருக்கலாம்.' },
   { source:'bnn', pdfPage:304, houses:[['புதன்','சூரியன்',1],['சுக்கிரன்','சூரியன்',1]], signs:{'சூரியன்':8}, reading:'தந்தையின் பணியில் அரசு அல்லது கல்வி நிறுவனத் தொடர்பு அமையலாம்.' },
@@ -74,9 +111,10 @@ const relativeRules: RelativeRule[] = [
   { source:'core', pdfPage:356, houses:[['குரு','புதன்',5]], signs:{'புதன்':2}, reading:'அறிவைப் பகிர்வது, கற்பிப்பது ஆகியவற்றில் திறன் வெளிப்படலாம்.' },
 ];
 
-function relativeReadings(signs: Map<string, number>): string[] {
+function relativeReadings(signs: Map<string, number>, book: RelativeRule['source']): string[] {
   const result: string[] = [];
   for (const rule of relativeRules) {
+    if (rule.source !== book) continue;
     if (!Object.entries(rule.signs ?? {}).every(([name, sign]) => signs.get(name) === sign)) continue;
     const matches = rule.houses.every(([planet, anchor, house]) => {
       const sign = signs.get(planet);

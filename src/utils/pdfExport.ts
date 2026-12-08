@@ -1,71 +1,52 @@
+import type { Content, TableCell, TDocumentDefinitions } from 'pdfmake/interfaces';
 import type { HoroscopeData, MarriageCompatibilityResult, ZodiacBox } from '../types';
 
-// Build a separate, text-based document. The browser shapes Tamil and paginates
-// flowing text, repeated table headings and internal links for Save as PDF.
-export function exportToPdf(data: HoroscopeData | MarriageCompatibilityResult, fileName: string): boolean {
-  const preview = window.open('', '_blank');
-  if (!preview) return false;
-  preview.opener = null;
-  const doc = preview.document;
-  doc.documentElement.lang = 'ta';
-  doc.title = fileName.replace(/\.pdf$/i, '');
-  const style = doc.createElement('style');
-  style.textContent = `
-    @page {size:A4;margin:15mm}
-    * {box-sizing:border-box} body {max-width:182mm;margin:1rem auto;padding:0 4mm;color:#25201b;font:11pt/1.65 "Noto Sans Tamil",Latha,sans-serif}
-    h1 {font-size:20pt} h2 {color:#623d23;font-size:15pt;border-bottom:1px solid #ad957d}
-    h3,caption {font-size:12pt} h1,h2,h3,caption {break-after:avoid} p {margin:.4em 0;orphans:3;widows:3}
-    table {width:100%;border-collapse:collapse;margin:3mm 0 6mm} caption {font-weight:bold;text-align:left}
-    th,td {border:1px solid #bcae9f;padding:1.8mm;text-align:left;overflow-wrap:anywhere} thead {display:table-header-group}
-    tr,.chart {break-inside:avoid} .chart {max-width:135mm}.chart td {width:25%;height:15mm;text-align:center}.chart small {display:block}
-    nav a {display:inline-block;margin-right:1em} button {padding:.6em 1em} @media print {body {margin:0;padding:0;max-width:none} button,.private-choice {display:none}}
-  `;
-  doc.head.append(style);
-  function add(tag: string, value: unknown, parent: HTMLElement = doc.body) {
-    const node = doc.createElement(tag);
-    node.textContent = String(value ?? '');
-    parent.append(node);
-    return node;
+const paper = '#FDF7E3';
+const panel = '#FFFDF7';
+const rule = '#AC9671';
+
+function reportDocument(data: HoroscopeData | MarriageCompatibilityResult, fileName: string, includePrivate: boolean): TDocumentDefinitions {
+  const content: Content[] = [];
+  const links: Content[] = [];
+  const styles = {
+    h1: {fontSize: 19, bold: true, color: '#49321F'},
+    h2: {fontSize: 13, bold: true, color: '#63451F'},
+    h3: {fontSize: 11, bold: true},
+    p: {fontSize: 9}
+  };
+  function add(style: keyof typeof styles, value: unknown) {
+    if (!value) return;
+    if (style === 'h1') {
+      content.push({text:'௨',alignment:'center',bold:true,fontSize:21},
+        {table:{widths:['*'],body:[[{text:String(value),style,alignment:'center',fillColor:'#F7EED5'}]]},layout:'report'},
+        {stack:links, margin:[0,5,0,10],id:'contents'});
+    } else {
+      content.push({text: String(value), style, margin: [0, style === 'p' ? 1 : 6, 0, 3]});
+    }
   }
-  const print = add('button', 'அச்சிடு / Save as PDF');
-  print.onclick = () => preview.print();
-  const nav = add('nav', '');
-  let index = 0;
   function section(title: string) {
-    const heading = add('h2', title);
-    heading.id = 'section-' + ++index;
-    const link = add('a', title, nav);
-    link.setAttribute('href', '#' + heading.id);
+    const id = 'section-' + links.length;
+    links.push({text:title, linkToDestination:id, color:'#775019', decoration:'underline', margin:[0,1,0,1]});
+    content.push({text:title, style:'h2', id, margin:[0,10,0,4]});
   }
   function table(headers: string[], rows: unknown[][]) {
-    const grid = add('table', '');
-    const head = add('tr', '', add('thead', '', grid));
-    headers.forEach(label => add('th', label, head));
-    const body = add('tbody', '', grid);
-    for (const values of rows) {
-      const row = add('tr', '', body);
-      values.forEach(value => add('td', value, row));
-    }
+    const body = [headers.map(text => ({text, bold:true, fillColor:'#EFE6CE'})),
+      ...rows.map(row => row.map(value => ({text:String(value ?? ''), fillColor:panel})))];
+    content.push({table:{headerRows:1, widths:headers.map(() => '*'), body}, layout:'report', fontSize:headers.length > 6 ? 7 : 9, margin:[0,2,0,6]});
   }
   function chart(title: string, boxes: ZodiacBox[]) {
-    const grid = add('table', '');
-    grid.className = 'chart';
-    add('caption', title, grid);
-    for (const ids of [[11,0,1,2],[10,-1,3],[9,4],[8,7,6,5]]) {
-      const row = add('tr', '', grid);
-      for (const id of ids) {
-        const cell = add('td', '', row) as HTMLTableCellElement;
-        if (id === -1) {
-          cell.colSpan = 2; cell.rowSpan = 2; cell.textContent = title;
-        } else {
-          const box = boxes.find(b => b.id === id);
-          if (box) {
-            add('small', box.nameTamil, cell);
-            add('strong', box.planets.join(' · '), cell);
-          }
-        }
-      }
-    }
+    const cell = (sign: number): TableCell => {
+      const box = boxes.find(b => b.id === sign);
+      return {stack:[{text:box?.nameTamil ?? '', fontSize:8}, {text:box?.planets.join(' · ') ?? '',bold:true}],fillColor:panel,alignment:'center'};
+    };
+    const centre: TableCell = {text:title, colSpan:2, rowSpan:2, bold:true, alignment:'center', fillColor:'#EFE6CE', margin:[0,12,0,0]};
+    content.push({unbreakable:true, stack:[
+      {text:title, style:'h3', margin:[0,4,0,2]},
+      {table:{widths:['*','*','*','*'],heights:24,body:[
+        [cell(11),cell(0),cell(1),cell(2)], [cell(10),centre,{},cell(3)],
+        [cell(9),{},{},cell(4)], [cell(8),cell(7),cell(6),cell(5)]
+      ]},layout:'report'}
+    ], margin:[0,2,0,6]});
   }
   if ('poruthams' in data) {
     add('h1', data.boy.name + ' & ' + data.girl.name);
@@ -87,9 +68,17 @@ export function exportToPdf(data: HoroscopeData | MarriageCompatibilityResult, f
     const birth = data.basicDetails;
     add('h1', birth.name + ' · ஜாதகம்');
     section('பிறப்பு விவரங்கள்');
-    add('p', [birth.dob, birth.tob, birth.pob, birth.latLong].join(' · '));
-    add('p', [birth.lagna, birth.rasi, birth.nakshatra, birth.ayanamsa].join(' · '));
-    add('p', [birth.sunrise && 'சூரிய உதயம் ' + birth.sunrise, birth.thithi].filter(Boolean).join(' · '));
+    table(['விவரம்','மதிப்பு'], [
+      [birth.genderLabel,birth.name], ['தகப்பனார்',birth.fatherName], ['தாயார்',birth.motherName],
+      ['பிறந்த தேதி',birth.dob], ['பிறந்த நேரம்',birth.tob], ['பிறந்த இடம்',birth.pob],
+      ['அட்ச / தீர்க்க ரேகை',birth.latLong], ['லக்னம்',birth.lagna], ['ராசி',birth.rasi],
+      ['நட்சத்திரம்',birth.nakshatra], ['அயனாம்சம்',birth.ayanamsa], ['சூரிய உதயம்',birth.sunrise], ['திதி',birth.thithi]
+    ].filter(([,value])=>value));
+    for (const book of data.nadiBooks ?? []) {
+      section(book.title);
+      add('p', book.evidence);
+      for (const prediction of book.predictions.length ? book.predictions : ['இந்த ஜாதகத்தில் பதிவுசெய்த சிறப்புப் பலன் விதிகள் பொருந்தவில்லை.']) add('p', prediction);
+    }
     section('கிரக நிலைகள்');
     table(['கிரகம்','ராசி','பாகை','நட்சத்திரம்','பாதம்'], data.planetaryDegrees.map(p => [p.planet,p.rasi,p.degree,p.star,p.pada]));
     section('வர்க்க சக்கரங்கள்');
@@ -106,19 +95,7 @@ export function exportToPdf(data: HoroscopeData | MarriageCompatibilityResult, f
       if (!predictions || !Object.keys(predictions).length) continue;
       section(heading);
       for (const item of Object.values(predictions)) {
-        if (item.category === 'intimacy') {
-          const choice = add('label', '');
-          choice.className = 'private-choice';
-          const toggle = doc.createElement('input');
-          toggle.type = 'checkbox';
-          choice.append(toggle, ' அந்தரங்கப் பகுதியை இந்த அறிக்கையில் சேர்க்கவும்');
-          const personal = add('section', '');
-          personal.hidden = true;
-          add('h3', item.title, personal);
-          for (const line of [item.summary, ...item.signals, item.reasoning]) add('p', line, personal);
-          toggle.onchange = () => { personal.hidden = !toggle.checked; };
-          continue;
-        }
+        if (item.category === 'intimacy' && !includePrivate) continue;
         add('h3',item.title);
         for (const line of [item.summary,...item.signals,...item.obstructions,item.timing.window,item.reasoning]) {
           if (line) add('p',line);
@@ -146,5 +123,27 @@ export function exportToPdf(data: HoroscopeData | MarriageCompatibilityResult, f
     if (data.jaiminiKarakas) table(['காரகம்','கிரகம்','பாகை'],data.jaiminiKarakas.map(k=>[k.karakaNameTamil,k.planetTamil,k.degreeFormatted]));
     if (data.upagrahas) table(['உபகிரகம்','ராசி','பாகை'],data.upagrahas.map(p=>[p.nameTamil,p.signTamil,p.degreeFormatted]));
   }
-  return true;
+  return {
+    info:{title:fileName.replace(/\.pdf$/i,'')}, pageSize:'A4', pageMargins:[34,32,34,36],
+    defaultStyle:{font:'Tamil',fontSize:9,color:'#30271E',lineHeight:1.18}, styles, content,
+    background:(_, size) => ({canvas:[{type:'rect',x:0,y:0,w:size.width,h:size.height,color:paper},
+      {type:'rect',x:15,y:15,w:size.width-30,h:size.height-30,lineWidth:0.7,lineColor:rule}]}),
+    footer:(page,total) => ({text:'பொருளடக்கம்  ·  '+page+' / '+total,linkToDestination:'contents', fontSize:8, alignment:'center',color:'#655541'})
+  };
+}
+
+export async function exportToPdf(data: HoroscopeData | MarriageCompatibilityResult, fileName: string, includePrivate = false): Promise<boolean> {
+  try {
+    const pdf = (await import('pdfmake/build/pdfmake')).default;
+    pdf.addFonts({Tamil:{
+      normal:new URL('../assets/fonts/Tamil-Regular.ttf',import.meta.url).href,
+      bold:new URL('../assets/fonts/Tamil-Bold.ttf',import.meta.url).href
+    }});
+    pdf.addTableLayouts({report:{hLineWidth:()=>0.5,vLineWidth:()=>0.5,hLineColor:()=>rule,vLineColor:()=>rule}});
+    await pdf.createPdf(reportDocument(data,fileName,includePrivate)).download(fileName);
+    return true;
+  } catch (error) {
+    console.error('PDF generation failed',error);
+    return false;
+  }
 }

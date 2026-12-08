@@ -51,16 +51,16 @@ export const JathagamLayout: React.FC<JathagamLayoutProps> = ({
     <div className="w-full flex flex-col items-center py-4 px-2">
       
       {/* Top Floating / Sticky Action Bar with Download Full PDF Button */}
-      <div className="w-full max-w-[860px] flex flex-wrap items-center justify-between gap-3 mb-4 p-3 bg-slate-900/90 border border-slate-800 rounded-xl shadow-lg backdrop-blur-md no-print">
+      <div className="w-full max-w-[860px] flex flex-wrap items-center justify-between gap-3 mb-4 p-3 bg-[#FFFDF7]/90 border border-stone-400 rounded-xl shadow-lg backdrop-blur-md no-print">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold">
+          <div className="w-8 h-8 rounded-lg bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-700 font-bold">
             ௨
           </div>
           <div>
-            <h2 className="text-xs sm:text-sm font-bold text-slate-100 font-tamil">
+            <h2 className="text-xs sm:text-sm font-bold text-stone-900 font-tamil">
               முழுமையான திருக்கணித ஜாதக அறிக்கை (Full Multi-Page Vedic Report)
             </h2>
-            <p className="text-[11px] text-slate-400 font-sans">
+            <p className="text-[11px] text-stone-700 font-sans">
               A4 அறிக்கை • கட்டங்கள், வர்க்கங்கள், அஷ்டகவர்க்கம், ஷட்பலம் & D.S. ஆஸ்ட்ரோ பலன்கள்
             </p>
           </div>
@@ -191,6 +191,17 @@ export const JathagamLayout: React.FC<JathagamLayoutProps> = ({
             </div>
           </div>
 
+          {data.nadiBooks?.map(book => (
+            <section key={book.book} data-nadi-book={book.book} className="my-2 border border-stone-400/40 bg-[#FFFDF7]">
+              <h2 className="bg-[#EFE6CE] px-3 py-2 text-sm font-bold text-amber-950">{book.title}</h2>
+              <div className="space-y-2 p-3 text-xs leading-relaxed">
+                <p className="text-stone-700">{book.evidence}</p>
+                {book.predictions.length ? book.predictions.map(line => <p key={line}>{line}</p>) :
+                  <p>இந்த ஜாதகத்தில் பதிவுசெய்த சிறப்புப் பலன் விதிகள் பொருந்தவில்லை.</p>}
+              </div>
+            </section>
+          ))}
+
           {/* Section 2: Split Tables (Planetary Degrees & Dasa-Bhukti Timelines) */}
           <div className="my-1.5">
             <PlanetaryTable
@@ -264,7 +275,7 @@ export const JathagamLayout: React.FC<JathagamLayoutProps> = ({
         </div>
 
         {/* Page Break Line for PDF / Print */}
-        <div className="page-break w-full my-2 border-b border-dashed border-slate-700/50 no-print" />
+        <div className="page-break w-full my-2 border-b border-dashed border-stone-400/50 no-print" />
 
         {/* ========================================================================= */}
         {/* PAGE 2: DIVISIONAL CHARTS GRID (D1 to D60 - Shodasavarga Chakras) */}
@@ -283,7 +294,7 @@ export const JathagamLayout: React.FC<JathagamLayoutProps> = ({
         </div>
 
         {/* Page Break Line for PDF / Print */}
-        <div className="page-break w-full my-2 border-b border-dashed border-slate-700/50 no-print" />
+        <div className="page-break w-full my-2 border-b border-dashed border-stone-400/50 no-print" />
 
         {/* ========================================================================= */}
         {/* PAGE 3: ASHTAKAVARGA MATRIX & SHADBALA SIXFOLD PLANETARY STRENGTHS */}
@@ -307,7 +318,7 @@ export const JathagamLayout: React.FC<JathagamLayoutProps> = ({
         </div>
 
         {/* Page Break Line for PDF / Print */}
-        <div className="page-break w-full my-2 border-b border-dashed border-slate-700/50 no-print" />
+        <div className="page-break w-full my-2 border-b border-dashed border-stone-400/50 no-print" />
 
         {/* ========================================================================= */}
         {/* PAGE 4: JAIMINI, UPAGRAHAS & D.S. ASTRO SYSTEM PREDICTIONS */}
@@ -390,9 +401,9 @@ export const JathagamLayout: React.FC<JathagamLayoutProps> = ({
         >
           {/* Advanced Vedic Insights Card (Nadi & D.S. Astro System) */}
           {(nadiAnalysis || dsSystem || (specialPredictions && specialPredictions.length > 0)) && (
-            <div className="bg-[#FFFDF5] border border-amber-900/30 rounded-xs p-4 shadow-xs text-neutral-900 font-tamil">
+            <div className="bg-[#FFFDF5] border border-stone-400/30 rounded-xs p-4 shadow-xs text-neutral-900 font-tamil">
               
-              <div className="flex items-center gap-2 border-b border-amber-900/20 pb-2 mb-3">
+              <div className="flex items-center gap-2 border-b border-stone-400/20 pb-2 mb-3">
                 <Compass className="w-4 h-4 text-amber-900" />
                 <h2 className="text-sm sm:text-base font-bold text-amber-950">
                   D.S. Astro System & நாடி சிறப்பு ஜோதிட விதிகள் (Special Astro Insights)
@@ -401,7 +412,7 @@ export const JathagamLayout: React.FC<JathagamLayoutProps> = ({
 
               {/* D.S. System Special Predictive Rules Output */}
               {specialPredictions && specialPredictions.length > 0 && (
-                <div className="mb-3 bg-amber-50/60 border border-amber-900/20 rounded-xs p-3 space-y-1.5">
+                <div className="mb-3 bg-amber-50/60 border border-stone-400/20 rounded-xs p-3 space-y-1.5">
                   <div className="font-bold text-amber-950 flex items-center gap-1.5 text-xs">
                     <Sparkles className="w-3.5 h-3.5 text-amber-800" />
                     <span>D.S. ஆஸ்ட்ரோ சிஸ்டம் சிறப்பு பலன்கள் & விதிகள் (D.S. System Predictions)</span>
@@ -416,10 +427,10 @@ export const JathagamLayout: React.FC<JathagamLayoutProps> = ({
                           key={pIdx}
                           className={`p-2 rounded-xs border text-xs leading-relaxed flex items-start gap-2 ${
                             isCaution
-                              ? 'bg-amber-100/50 border-amber-800/30 text-amber-950'
+                              ? 'bg-amber-100/50 border-stone-400/30 text-amber-950'
                               : isPositive
-                              ? 'bg-emerald-50 border-emerald-700/30 text-emerald-950'
-                              : 'bg-white border-amber-900/15 text-neutral-900'
+                              ? 'bg-emerald-50 border-stone-400/30 text-emerald-950'
+                              : 'bg-white border-stone-400/15 text-neutral-900'
                           }`}
                         >
                           <span className="text-amber-800 mt-0.5 select-none font-bold">✦</span>
@@ -435,36 +446,36 @@ export const JathagamLayout: React.FC<JathagamLayoutProps> = ({
                 
                 {/* Left: Nadi Directional Conjunctions & Yogas */}
                 {nadiAnalysis && (
-                  <div className="bg-amber-50/40 border border-amber-900/20 rounded-xs p-2.5 space-y-2">
+                  <div className="bg-amber-50/40 border border-stone-400/20 rounded-xs p-2.5 space-y-2">
                     <div className="font-bold text-amber-950 flex items-center gap-1.5">
                       <ShieldCheck className="w-3.5 h-3.5 text-amber-800" />
                       <span>நாடி திசைவாரிக் கூட்டுக் கிரகங்கள் (Nadi Directional Trines)</span>
                     </div>
                     
                     <div className="grid grid-cols-2 gap-1.5 text-[11px]">
-                      <div className="bg-white p-1.5 rounded-xs border border-amber-900/15">
+                      <div className="bg-white p-1.5 rounded-xs border border-stone-400/15">
                         <span className="font-semibold text-neutral-700 block mb-0.5">கிழக்கு (East - 1,5,9):</span>
                         <span className="text-amber-950 font-medium">{nadiAnalysis.east.yoga}</span>
                       </div>
-                      <div className="bg-white p-1.5 rounded-xs border border-amber-900/15">
+                      <div className="bg-white p-1.5 rounded-xs border border-stone-400/15">
                         <span className="font-semibold text-neutral-700 block mb-0.5">தெற்கு (South - 2,6,10):</span>
                         <span className="text-amber-950 font-medium">{nadiAnalysis.south.yoga}</span>
                       </div>
-                      <div className="bg-white p-1.5 rounded-xs border border-amber-900/15">
+                      <div className="bg-white p-1.5 rounded-xs border border-stone-400/15">
                         <span className="font-semibold text-neutral-700 block mb-0.5">மேற்கு (West - 3,7,11):</span>
                         <span className="text-amber-950 font-medium">{nadiAnalysis.west.yoga}</span>
                       </div>
-                      <div className="bg-white p-1.5 rounded-xs border border-amber-900/15">
+                      <div className="bg-white p-1.5 rounded-xs border border-stone-400/15">
                         <span className="font-semibold text-neutral-700 block mb-0.5">வடக்கு (North - 4,8,12):</span>
                         <span className="text-amber-950 font-medium">{nadiAnalysis.north.yoga}</span>
                       </div>
                     </div>
 
-                    <div className="pt-1 border-t border-amber-900/15">
+                    <div className="pt-1 border-t border-stone-400/15">
                       <span className="text-neutral-600 text-[11px] block mb-1">சிறப்பு நாடி யோகங்கள்:</span>
                       <div className="flex flex-wrap gap-1">
                         {nadiAnalysis.keyYogas.map((y, yIdx) => (
-                          <span key={yIdx} className="bg-amber-100/70 border border-amber-900/20 text-amber-950 text-[10.5px] px-1.5 py-0.5 rounded-xs font-medium">
+                          <span key={yIdx} className="bg-amber-100/70 border border-stone-400/20 text-amber-950 text-[10.5px] px-1.5 py-0.5 rounded-xs font-medium">
                             ✦ {y}
                           </span>
                         ))}
@@ -475,14 +486,14 @@ export const JathagamLayout: React.FC<JathagamLayoutProps> = ({
 
                 {/* Right: D.S. System Rahu-Ketu Midpoint & Dasa Lagna */}
                 {dsSystem && (
-                  <div className="bg-amber-50/40 border border-amber-900/20 rounded-xs p-2.5 space-y-2">
+                  <div className="bg-amber-50/40 border border-stone-400/20 rounded-xs p-2.5 space-y-2">
                     <div className="font-bold text-amber-950 flex items-center gap-1.5">
                       <Orbit className="w-3.5 h-3.5 text-amber-800" />
                       <span>D.S. சிஸ்டம் கர்ம அச்சு & தசாநாதன் லக்னம்</span>
                     </div>
 
                     {/* Rahu Ketu Midpoints */}
-                    <div className="bg-white p-2 rounded-xs border border-amber-900/15 text-[11px] space-y-1">
+                    <div className="bg-white p-2 rounded-xs border border-stone-400/15 text-[11px] space-y-1">
                       <div className="flex justify-between text-neutral-800">
                         <span>ராகு-கேது மத்திய பாகை 1:</span>
                         <span className="font-mono text-amber-950 font-bold">{dsSystem.rahuKetuMidpoint1}</span>
@@ -499,7 +510,7 @@ export const JathagamLayout: React.FC<JathagamLayoutProps> = ({
                     </div>
 
                     {/* Thasanathan Lagna & Dusthana */}
-                    <div className="bg-white p-2 rounded-xs border border-amber-900/15 text-[11px] space-y-1">
+                    <div className="bg-white p-2 rounded-xs border border-stone-400/15 text-[11px] space-y-1">
                       <div className="flex justify-between text-neutral-800 font-medium">
                         <span>நடப்பு தசாநாதன் லக்னம்:</span>
                         <span className="text-amber-950 font-bold">{dsSystem.dasaLagnaSign} ({dsSystem.currentDasaLord} திசை)</span>

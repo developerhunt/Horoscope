@@ -206,17 +206,17 @@ export const InputForm: React.FC<InputFormProps> = ({
   return (
     <div className="w-full max-w-2xl mx-auto px-4 py-6 sm:py-8">
       {/* Form Container (Premium Dark Theme) */}
-      <div className="bg-slate-900/95 border border-slate-800/90 rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl transition-all">
+      <div className="bg-[#FFFDF7]/95 border border-stone-400/90 rounded-2xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl transition-all">
         
         {/* Title Header */}
-        <div className="text-center mb-6 border-b border-slate-800 pb-5">
-          <div className="text-2xl sm:text-3xl font-extrabold text-amber-400 mb-1 select-none font-tamil">
+        <div className="text-center mb-6 border-b border-stone-400 pb-5">
+          <div className="text-2xl sm:text-3xl font-extrabold text-amber-700 mb-1 select-none font-tamil">
             ௨
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-100 font-tamil tracking-wide">
+          <h1 className="text-xl sm:text-2xl font-bold text-stone-900 font-tamil tracking-wide">
             ஜாதக விபரங்கள் உள்ளீடு
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-stone-700 mt-1">
             Enter birth details to generate the traditional Thirukanidappadi Horoscope
           </p>
         </div>
@@ -229,10 +229,10 @@ export const InputForm: React.FC<InputFormProps> = ({
             
             {/* 1. User Name */}
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-amber-400" />
+              <label className="block text-xs font-semibold text-stone-900 mb-1.5 flex items-center gap-1.5">
+                <User className="w-3.5 h-3.5 text-amber-700" />
                 <span>பெயர் (Name)</span>
-                <span className="text-amber-400">*</span>
+                <span className="text-amber-700">*</span>
               </label>
               <input
                 type="text"
@@ -240,28 +240,28 @@ export const InputForm: React.FC<InputFormProps> = ({
                 value={formData.name}
                 onChange={(e) => handleChange('name', e.target.value)}
                 placeholder="உங்கள் பெயரை உள்ளிடவும் (Enter full name)"
-                className="w-full bg-slate-950 border border-slate-700/80 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-slate-100 rounded-lg px-3.5 py-2.5 text-sm transition-all outline-none font-medium placeholder:text-slate-600"
+                className="w-full bg-[#FDF7E3] border border-stone-400/80 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-stone-900 rounded-lg px-3.5 py-2.5 text-sm transition-all outline-none font-medium placeholder:text-slate-600"
               />
             </div>
 
             {/* 2. Gender Dropdown */}
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-amber-400" />
+              <label className="block text-xs font-semibold text-stone-900 mb-1.5 flex items-center gap-1.5">
+                <Users className="w-3.5 h-3.5 text-amber-700" />
                 <span>பாலினம் (Gender)</span>
-                <span className="text-amber-400">*</span>
+                <span className="text-amber-700">*</span>
               </label>
               <div className="relative">
                 <select
                   value={formData.gender}
                   onChange={(e) => handleChange('gender', e.target.value as 'ஆண்' | 'பெண்' | 'இதர')}
-                  className="w-full appearance-none bg-slate-950 border border-slate-700/80 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-slate-100 rounded-lg px-3.5 py-2.5 text-sm transition-all outline-none font-medium pr-10 cursor-pointer"
+                  className="w-full appearance-none bg-[#FDF7E3] border border-stone-400/80 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-stone-900 rounded-lg px-3.5 py-2.5 text-sm transition-all outline-none font-medium pr-10 cursor-pointer"
                 >
                   <option value="ஆண்">ஆண் (Male)</option>
                   <option value="பெண்">பெண் (Female)</option>
                   <option value="இதர">இதர (Other)</option>
                 </select>
-                <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-4 h-4 text-stone-700 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
 
@@ -272,8 +272,8 @@ export const InputForm: React.FC<InputFormProps> = ({
             
             {/* Father's Name */}
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-amber-400" />
+              <label className="block text-xs font-semibold text-stone-900 mb-1.5 flex items-center gap-1.5">
+                <User className="w-3.5 h-3.5 text-amber-700" />
                 <span>தகப்பனார் பெயர் (Father's Name)</span>
               </label>
               <input
@@ -281,14 +281,14 @@ export const InputForm: React.FC<InputFormProps> = ({
                 value={formData.fatherName || ''}
                 onChange={(e) => handleChange('fatherName', e.target.value)}
                 placeholder="தந்தையின் பெயரை உள்ளிடவும் (Father's Name)"
-                className="w-full bg-slate-950 border border-slate-700/80 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-slate-100 rounded-lg px-3.5 py-2.5 text-sm transition-all outline-none font-medium placeholder:text-slate-600"
+                className="w-full bg-[#FDF7E3] border border-stone-400/80 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-stone-900 rounded-lg px-3.5 py-2.5 text-sm transition-all outline-none font-medium placeholder:text-slate-600"
               />
             </div>
 
             {/* Mother's Name */}
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
-                <Heart className="w-3.5 h-3.5 text-amber-400" />
+              <label className="block text-xs font-semibold text-stone-900 mb-1.5 flex items-center gap-1.5">
+                <Heart className="w-3.5 h-3.5 text-amber-700" />
                 <span>தாயார் பெயர் (Mother's Name)</span>
               </label>
               <input
@@ -296,7 +296,7 @@ export const InputForm: React.FC<InputFormProps> = ({
                 value={formData.motherName || ''}
                 onChange={(e) => handleChange('motherName', e.target.value)}
                 placeholder="தாயாரின் பெயரை உள்ளிடவும் (Mother's Name)"
-                className="w-full bg-slate-950 border border-slate-700/80 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-slate-100 rounded-lg px-3.5 py-2.5 text-sm transition-all outline-none font-medium placeholder:text-slate-600"
+                className="w-full bg-[#FDF7E3] border border-stone-400/80 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-stone-900 rounded-lg px-3.5 py-2.5 text-sm transition-all outline-none font-medium placeholder:text-slate-600"
               />
             </div>
 
@@ -307,33 +307,33 @@ export const InputForm: React.FC<InputFormProps> = ({
             
             {/* Date of Birth */}
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-amber-400" />
+              <label className="block text-xs font-semibold text-stone-900 mb-1.5 flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-amber-700" />
                 <span>பிறந்த தேதி (Date of Birth)</span>
-                <span className="text-amber-400">*</span>
+                <span className="text-amber-700">*</span>
               </label>
               <input
                 type="date"
                 required
                 value={formData.dob}
                 onChange={(e) => handleChange('dob', e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700/80 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-slate-100 rounded-lg px-3.5 py-2.5 text-sm transition-all outline-none font-medium"
+                className="w-full bg-[#FDF7E3] border border-stone-400/80 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-stone-900 rounded-lg px-3.5 py-2.5 text-sm transition-all outline-none font-medium"
               />
             </div>
 
             {/* Time of Birth */}
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-amber-400" />
+              <label className="block text-xs font-semibold text-stone-900 mb-1.5 flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-amber-700" />
                 <span>பிறந்த நேரம் (Time of Birth)</span>
-                <span className="text-amber-400">*</span>
+                <span className="text-amber-700">*</span>
               </label>
               <input
                 type="time"
                 required
                 value={formData.tob}
                 onChange={(e) => handleChange('tob', e.target.value)}
-                className="w-full bg-slate-950 border border-slate-700/80 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-slate-100 rounded-lg px-3.5 py-2.5 text-sm transition-all outline-none font-medium"
+                className="w-full bg-[#FDF7E3] border border-stone-400/80 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-stone-900 rounded-lg px-3.5 py-2.5 text-sm transition-all outline-none font-medium"
               />
             </div>
 
@@ -341,13 +341,13 @@ export const InputForm: React.FC<InputFormProps> = ({
 
           {/* Row 4: Place of Birth (Real-Time Worldwide Autocomplete Search) */}
           <div className="relative" ref={cityDropdownRef}>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5 flex items-center justify-between">
+            <label className="block text-xs font-semibold text-stone-900 mb-1.5 flex items-center justify-between">
               <span className="flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-amber-400" />
+                <MapPin className="w-3.5 h-3.5 text-amber-700" />
                 <span>பிறந்த ஊர் (Place of Birth)</span>
-                <span className="text-amber-400">*</span>
+                <span className="text-amber-700">*</span>
               </span>
-              <span className="text-[11px] text-amber-400/80 flex items-center gap-1">
+              <span className="text-[11px] text-amber-700/80 flex items-center gap-1">
                 <Globe className="w-3 h-3" />
                 <span>Worldwide Search (Min 3 chars)</span>
               </span>
@@ -360,13 +360,13 @@ export const InputForm: React.FC<InputFormProps> = ({
                 value={formData.pob}
                 onChange={(e) => handleCityInput(e.target.value)}
                 placeholder="பிறந்த ஊர் / நகரம் (Type city name to search...)"
-                className="w-full bg-slate-950 border border-slate-700/80 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-slate-100 rounded-lg px-3.5 py-2.5 text-sm transition-all outline-none font-medium placeholder:text-slate-600 pr-10"
+                className="w-full bg-[#FDF7E3] border border-stone-400/80 focus:border-amber-400 focus:ring-1 focus:ring-amber-400 text-stone-900 rounded-lg px-3.5 py-2.5 text-sm transition-all outline-none font-medium placeholder:text-slate-600 pr-10"
               />
               
               {/* Right Indicator: Loading Spinner OR Clear Button */}
               <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
                 {isSearchingLocation ? (
-                  <Loader2 className="w-4 h-4 text-amber-400 animate-spin" />
+                  <Loader2 className="w-4 h-4 text-amber-700 animate-spin" />
                 ) : formData.pob ? (
                   <button
                     type="button"
@@ -377,20 +377,20 @@ export const InputForm: React.FC<InputFormProps> = ({
                       setSuggestions([]);
                       setIsCityOpen(false);
                     }}
-                    className="text-slate-400 hover:text-slate-200 p-0.5"
+                    className="text-stone-700 hover:text-stone-900 p-0.5"
                     title="Clear location"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
                 ) : (
-                  <MapPin className="w-3.5 h-3.5 text-slate-500 pointer-events-none" />
+                  <MapPin className="w-3.5 h-3.5 text-stone-700 pointer-events-none" />
                 )}
               </div>
             </div>
 
             {/* Selected Coordinates Indicator Pill */}
             {selectedCoordinates && (
-              <div className="mt-1.5 flex items-center gap-2 text-[11px] text-emerald-400 bg-emerald-950/40 border border-emerald-800/40 px-2.5 py-1 rounded-md">
+              <div className="mt-1.5 flex items-center gap-2 text-[11px] text-emerald-700 bg-[#FDF7E3]/40 border border-stone-400/40 px-2.5 py-1 rounded-md">
                 <span className="font-semibold font-tamil">அட்ச / தீர்க்க ரேகை:</span>
                 <span className="font-mono">{formatDMSCoordinates(selectedCoordinates.lat, selectedCoordinates.lon)}</span>
               </div>
@@ -398,11 +398,11 @@ export const InputForm: React.FC<InputFormProps> = ({
 
             {/* Autocomplete Dropdown Menu (Strictly shows ONLY when query >= 3 chars) */}
             {isCityOpen && formData.pob.trim().length >= 3 && (
-              <div className="absolute z-50 left-0 right-0 mt-1.5 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl max-h-64 overflow-y-auto divide-y divide-slate-800/60 animate-in fade-in zoom-in-95 duration-150">
-                <div className="px-3 py-1.5 text-[10px] font-semibold text-slate-400 uppercase tracking-wider bg-slate-950/90 sticky top-0 backdrop-blur-sm flex justify-between items-center z-10">
+              <div className="absolute z-50 left-0 right-0 mt-1.5 bg-[#FFFDF7] border border-stone-400 rounded-xl shadow-2xl max-h-64 overflow-y-auto divide-y divide-stone-400/60 animate-in fade-in zoom-in-95 duration-150">
+                <div className="px-3 py-1.5 text-[10px] font-semibold text-stone-700 uppercase tracking-wider bg-[#FDF7E3]/90 sticky top-0 backdrop-blur-sm flex justify-between items-center z-10">
                   <span>உலகளாவிய இடங்கள் (Global Search Results)</span>
                   {isSearchingLocation && (
-                    <span className="flex items-center gap-1 text-amber-400 text-[10px] normal-case">
+                    <span className="flex items-center gap-1 text-amber-700 text-[10px] normal-case">
                       <Loader2 className="w-2.5 h-2.5 animate-spin" />
                       தேடுகிறது...
                     </span>
@@ -410,7 +410,7 @@ export const InputForm: React.FC<InputFormProps> = ({
                 </div>
 
                 {suggestions.length === 0 && !isSearchingLocation ? (
-                  <div className="p-4 text-center text-xs text-slate-400">
+                  <div className="p-4 text-center text-xs text-stone-700">
                     பொருத்தமான இடங்கள் கிடைக்கவில்லை. தாங்களே தொடர்ந்து தட்டச்சு செய்யலாம்.
                   </div>
                 ) : (
@@ -419,33 +419,33 @@ export const InputForm: React.FC<InputFormProps> = ({
                       key={loc.id}
                       type="button"
                       onClick={() => handleSelectLocation(loc)}
-                      className="w-full text-left px-3.5 py-2.5 hover:bg-slate-800 text-xs flex items-center justify-between text-slate-200 transition-colors group cursor-pointer"
+                      className="w-full text-left px-3.5 py-2.5 hover:bg-amber-100 text-xs flex items-center justify-between text-stone-900 transition-colors group cursor-pointer"
                     >
                       <div className="flex flex-col pr-2 min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <MapPin className="w-3 h-3 text-amber-400 shrink-0" />
-                          <span className="font-semibold text-slate-100 group-hover:text-amber-300 truncate">
+                          <MapPin className="w-3 h-3 text-amber-700 shrink-0" />
+                          <span className="font-semibold text-stone-900 group-hover:text-amber-900 truncate">
                             {loc.mainName}
                           </span>
                           {loc.isGlobal && (
-                            <span className="text-[9px] bg-slate-800 border border-slate-700 text-slate-400 px-1 py-0.2 rounded font-sans">
+                            <span className="text-[9px] bg-amber-100 border border-stone-400 text-stone-700 px-1 py-0.2 rounded font-sans">
                               OSM
                             </span>
                           )}
                         </div>
-                        <span className="text-[11px] text-slate-400 font-normal truncate mt-0.5 pl-4.5">
+                        <span className="text-[11px] text-stone-700 font-normal truncate mt-0.5 pl-4.5">
                           {loc.subtitle || loc.displayName}
                         </span>
                       </div>
                       
                       <div className="flex flex-col items-end shrink-0 pl-2">
                         {loc.lat && loc.lon && (
-                          <span className="text-[10px] text-slate-500 font-mono">
+                          <span className="text-[10px] text-stone-700 font-mono">
                             {formatDMSCoordinates(loc.lat, loc.lon).split('/')[0].trim()}
                           </span>
                         )}
                         {formData.pob === loc.displayName && (
-                          <Check className="w-3.5 h-3.5 text-amber-400 mt-0.5" />
+                          <Check className="w-3.5 h-3.5 text-amber-700 mt-0.5" />
                         )}
                       </div>
                     </button>
@@ -456,11 +456,11 @@ export const InputForm: React.FC<InputFormProps> = ({
           </div>
 
             {/* Row 5: Rahu / Ketu Calculation Setting (Mean vs True Node) */}
-            <div className="pt-2 border-t border-slate-800/80">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-slate-950/60 border border-slate-800 px-3.5 py-2.5 rounded-xl">
+            <div className="pt-2 border-t border-stone-400/80">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-[#FDF7E3]/60 border border-stone-400 px-3.5 py-2.5 rounded-xl">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                  <span className="text-xs font-semibold text-slate-200 font-tamil">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-700 shrink-0" />
+                  <span className="text-xs font-semibold text-stone-900 font-tamil">
                     ராகு / கேது கணித முறை:
                   </span>
                 </div>
@@ -473,9 +473,9 @@ export const InputForm: React.FC<InputFormProps> = ({
                       value="mean"
                       checked={formData.nodeCalculation !== 'true'}
                       onChange={() => setFormData(p => ({ ...p, nodeCalculation: 'mean' }))}
-                      className="w-3.5 h-3.5 accent-amber-500 bg-slate-900 border-slate-700 cursor-pointer"
+                      className="w-3.5 h-3.5 accent-amber-500 bg-[#FFFDF7] border-stone-400 cursor-pointer"
                     />
-                    <span className="text-xs font-tamil text-slate-300 group-hover:text-amber-300 transition-colors">
+                    <span className="text-xs font-tamil text-stone-900 group-hover:text-amber-900 transition-colors">
                       சராசரி (Mean Node)
                     </span>
                   </label>
@@ -487,9 +487,9 @@ export const InputForm: React.FC<InputFormProps> = ({
                       value="true"
                       checked={formData.nodeCalculation === 'true'}
                       onChange={() => setFormData(p => ({ ...p, nodeCalculation: 'true' }))}
-                      className="w-3.5 h-3.5 accent-amber-500 bg-slate-900 border-slate-700 cursor-pointer"
+                      className="w-3.5 h-3.5 accent-amber-500 bg-[#FFFDF7] border-stone-400 cursor-pointer"
                     />
-                    <span className="text-xs font-tamil text-slate-300 group-hover:text-amber-300 transition-colors">
+                    <span className="text-xs font-tamil text-stone-900 group-hover:text-amber-900 transition-colors">
                       உண்மை (True Node)
                     </span>
                   </label>
@@ -506,7 +506,7 @@ export const InputForm: React.FC<InputFormProps> = ({
             >
               {isGenerating ? (
                 <>
-                  <div className="w-4 h-4 border-2 border-slate-950 border-t-transparent rounded-full animate-spin"></div>
+                  <div className="w-4 h-4 border-2 border-stone-400 border-t-transparent rounded-full animate-spin"></div>
                   <span className="font-tamil font-semibold">ஜாதகக் கணக்கீடுகள் செய்யப்படுகின்றன... (Loading...)</span>
                 </>
               ) : (
