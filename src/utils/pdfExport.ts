@@ -89,6 +89,7 @@ export function exportToPdf(data: HoroscopeData | MarriageCompatibilityResult, f
     section('பிறப்பு விவரங்கள்');
     add('p', [birth.dob, birth.tob, birth.pob, birth.latLong].join(' · '));
     add('p', [birth.lagna, birth.rasi, birth.nakshatra, birth.ayanamsa].join(' · '));
+    add('p', [birth.sunrise && 'சூரிய உதயம் ' + birth.sunrise, birth.thithi].filter(Boolean).join(' · '));
     section('கிரக நிலைகள்');
     table(['கிரகம்','ராசி','பாகை','நட்சத்திரம்','பாதம்'], data.planetaryDegrees.map(p => [p.planet,p.rasi,p.degree,p.star,p.pada]));
     section('வர்க்க சக்கரங்கள்');
@@ -97,23 +98,31 @@ export function exportToPdf(data: HoroscopeData | MarriageCompatibilityResult, f
     if (!charts.length) { chart('இராசி', data.rasiChart); chart('நவாம்சம்',data.navamsamChart); }
     section('ஜாதகப் பலன்கள்');
     for (const text of data.specialPredictions ?? []) add('p',text);
-    for (const item of Object.values(data.dsPredictions ?? {})) {
-      if (item.category === 'intimacy') {
-        const choice = add('label', '');
-        choice.className = 'private-choice';
-        const toggle = doc.createElement('input');
-        toggle.type = 'checkbox';
-        choice.append(toggle, ' அந்தரங்கப் பகுதியை இந்த அறிக்கையில் சேர்க்கவும்');
-        const personal = add('section', '');
-        personal.hidden = true;
-        add('h3', item.title, personal);
-        for (const line of [item.summary, ...item.signals, item.reasoning]) add('p', line, personal);
-        toggle.onchange = () => { personal.hidden = !toggle.checked; };
-        continue;
-      }
-      add('h3',item.title);
-      for (const line of [item.summary,...item.signals,...item.obstructions,item.timing.window,item.reasoning]) {
-        if (line) add('p',line);
+    const periods = [
+      ['நடப்பு தசைப் பலன்கள்', data.dsPredictions],
+      ['நடப்பு புத்திப் பலன்கள்', data.subLagnaPredictions]
+    ] as const;
+    for (const [heading, predictions] of periods) {
+      if (!predictions || !Object.keys(predictions).length) continue;
+      section(heading);
+      for (const item of Object.values(predictions)) {
+        if (item.category === 'intimacy') {
+          const choice = add('label', '');
+          choice.className = 'private-choice';
+          const toggle = doc.createElement('input');
+          toggle.type = 'checkbox';
+          choice.append(toggle, ' அந்தரங்கப் பகுதியை இந்த அறிக்கையில் சேர்க்கவும்');
+          const personal = add('section', '');
+          personal.hidden = true;
+          add('h3', item.title, personal);
+          for (const line of [item.summary, ...item.signals, item.reasoning]) add('p', line, personal);
+          toggle.onchange = () => { personal.hidden = !toggle.checked; };
+          continue;
+        }
+        add('h3',item.title);
+        for (const line of [item.summary,...item.signals,...item.obstructions,item.timing.window,item.reasoning]) {
+          if (line) add('p',line);
+        }
       }
     }
     section('தசா புத்தி');

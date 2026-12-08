@@ -155,9 +155,10 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
   const [subLagnaMode, setSubLagnaMode] = useState<'dasa' | 'bhukti'>('dasa');
   const [copiedRuleId, setCopiedRuleId] = useState<string | null>(null);
 
-  const currentDasa = data.currentDasaBhukti?.dasaLord || 'குரு';
-  const currentBhukti = data.currentDasaBhukti?.bhuktiLord || 'சுக்கிரன்';
-  const dasaLagna = data.dsSystem?.dasaLagnaSign || data.basicDetails?.lagna || '';
+  const currentDasa = data.currentDasaBhukti?.dasaLord || '—';
+  const currentBhukti = data.currentDasaBhukti?.bhuktiLord || '—';
+  const activeLord = subLagnaMode === 'dasa' ? currentDasa : currentBhukti;
+  const dasaLagna = data.planetaryDegrees.find(p => p.planet === activeLord)?.rasi || '—';
 
   // Calculate age dynamically
   const calculateAge = (): { age: number; stage: string } => {
@@ -302,7 +303,7 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
           {/* Current Core Snapshot Badge */}
           <div className="flex items-center gap-2 bg-slate-950/90 border border-amber-900/60 px-3.5 py-1.5 rounded-xl text-xs font-tamil shadow-sm">
             <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="text-slate-400 font-medium">இயங்கும் லக்னம்:</span>
+            <span className="text-slate-400 font-medium">{subLagnaMode === 'dasa' ? 'தசா லக்னம்' : 'புத்தி லக்னம்'}:</span>
             <span className="text-amber-300 font-bold">{dasaLagna}</span>
             <span className="text-slate-600 font-mono">|</span>
             <span className="text-emerald-400 font-semibold">{currentDasa} திசை - {currentBhukti} புக்தி</span>

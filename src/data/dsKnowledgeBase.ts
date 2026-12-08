@@ -1,3 +1,4 @@
+import { periodReading } from './dsPeriod';
 import { educationReadings } from './dsEducation';
 /**
  * D.S. ASTRO SYSTEM - KNOWLEDGE MEMORY DATABASE & DETERMINISTIC RULE ENGINE
@@ -61,18 +62,18 @@ export const FEMALE_SIGNS = [1, 3, 5, 7, 9, 11]; // Rishabam, Kadagam, Kanni, Vr
 
 // Soil Types mapped to Rasis (Book Page 15-16, 20-22)
 export const RASI_SOIL_MAP: Record<number, { soil: string; nature: string; landType: string; crop: string }> = {
-  0: { soil: 'முழு பலம் (Fertile)', nature: 'ஊர்வன / 2 கால்கள்', landType: 'நீர்க்கரை / விளைநிலம்', crop: 'கரும்பு' },
-  1: { soil: 'மலடு (Barren)', nature: 'நடை / 4 கால்கள்', landType: 'காடு / வறண்ட பூமி', crop: 'நெல்' },
-  2: { soil: 'பாதி பலம் (Semi-fertile)', nature: 'நடை / 4 கால்கள்', landType: 'விளைநிலம்', crop: 'கொடி' },
-  3: { soil: 'வறண்ட (Arid)', nature: 'நடை / 2 கால்கள்', landType: 'ஊர் / குளம்', crop: 'செடி' },
-  4: { soil: 'வறண்ட (Arid)', nature: 'ஜடம் / 3 கால்கள்', landType: 'குளம் / கிணறு', crop: 'முள்' },
-  5: { soil: 'முழு பலம் (Fertile)', nature: 'தவழும் / 6 கால்கள்', landType: 'வாய்க்கால்', crop: 'கொடி' },
-  6: { soil: 'பாதி பலம் (Semi-fertile)', nature: 'பறக்கும் / 1 கால்', landType: 'நீர்க்கரை', crop: 'செடி' },
-  7: { soil: 'மலடு (Barren)', nature: 'நடை / 4 கால்கள்', landType: 'மலை / புதர்', crop: 'மரம்' },
-  8: { soil: 'மலடு (Barren)', nature: 'நடை / 2 கால்கள்', landType: 'மைதானம்', crop: 'மரம்' },
-  9: { soil: 'முழு பலம் (Fertile)', nature: 'தவழும் / 8 கால்கள்', landType: 'கிணறு', crop: 'நெல்' },
-  10: { soil: 'வறண்ட (Arid)', nature: 'ஜடம் / 1 கால்', landType: 'ஆற்றங்கரை', crop: 'கொடி' },
-  11: { soil: 'பாதி பலம் (Semi-fertile)', nature: 'நடை / 2 கால்கள்', landType: 'ஊர் / நீர்நிலை', crop: 'செடி' }
+  0: { soil: 'மலடு', nature: 'நடை / 4', landType: 'காடு', crop: 'நெல்' },
+  1: { soil: 'பாதி பலம்', nature: 'நடை / 4', landType: 'விளைநிலம்', crop: 'கொடி' },
+  2: { soil: 'வறண்ட', nature: 'நடை / 2', landType: 'ஊர்', crop: 'செடி' },
+  3: { soil: 'முழு பலம்', nature: 'தவழும் / 6', landType: 'வாய்க்கால்', crop: 'கொடி' },
+  4: { soil: 'மலடு', nature: 'நடை / 4', landType: 'மலை', crop: 'மரம்' },
+  5: { soil: 'பாதி பலம்', nature: 'நடை / 2', landType: 'ஊர்', crop: 'செடி' },
+  6: { soil: 'வறண்ட', nature: 'ஜடம் / 1', landType: 'ஆற்றங்கரை', crop: 'கொடி' },
+  7: { soil: 'முழு பலம்', nature: 'தவழும் / 8', landType: 'கிணறு', crop: 'நெல்' },
+  8: { soil: 'மலடு', nature: 'நடை / 2', landType: 'மைதானம்', crop: 'மரம்' },
+  9: { soil: 'பாதி பலம்', nature: 'பறக்கும் / 1', landType: 'நீர்க்கரை', crop: 'செடி' },
+  10: { soil: 'வறண்ட', nature: 'ஜடம் / 3', landType: 'குளம்/கிணறு', crop: 'முள்' },
+  11: { soil: 'முழு பலம்', nature: 'ஊர்வன / 2', landType: 'நீர்க்கரை', crop: 'கரும்பு' }
 };
 
 // 12 Rasis Body Anatomy Map & Gender-Aware Anatomy Resolver (Book Page 12, 114-124)
@@ -138,18 +139,18 @@ export const RASI_ANATOMY_MAP: Record<number, RasiAnatomyInfo> = {
 
 // Directional Rules for Travel & Spouse Place (Book Page 13)
 export const RASI_DIRECTION_MAP: Record<number, { direction: string; streetType: string }> = {
-  0: { direction: 'வடக்கு (North)', streetType: 'முட்டு சந்து (Cul-de-sac / Dead-end)' },
-  1: { direction: 'கிழக்கு (East)', streetType: 'தெரு (Street)' },
-  2: { direction: 'தெற்கு (South)', streetType: 'மெயின் வீதி (Main Road)' },
-  3: { direction: 'மேற்கு (West)', streetType: 'முட்டு சந்து (Cul-de-sac)' },
-  4: { direction: 'மேற்கு (West)', streetType: 'மெயின் வீதி (Main Road)' },
-  5: { direction: 'வடக்கு (North)', streetType: 'தெரு (Street)' },
-  6: { direction: 'கிழக்கு (East)', streetType: 'மெயின் வீதி (Main Road)' },
-  7: { direction: 'தெற்கு (South)', streetType: 'தெரு (Street)' },
-  8: { direction: 'கிழக்கு (East)', streetType: 'முட்டு சந்து (Cul-de-sac)' },
-  9: { direction: 'வடக்கு (North)', streetType: 'மெயின் வீதி (Main Road)' },
-  10: { direction: 'மேற்கு (West)', streetType: 'தெரு (Street)' },
-  11: { direction: 'தெற்கு (South)', streetType: 'முட்டு சந்து (Cul-de-sac)' }
+  0: { direction: 'கிழக்கு', streetType: 'தெரு' },
+  1: { direction: 'தெற்கு', streetType: 'மெயின் வீதி' },
+  2: { direction: 'மேற்கு', streetType: 'முட்டு சந்து' },
+  3: { direction: 'வடக்கு', streetType: 'தெரு' },
+  4: { direction: 'கிழக்கு', streetType: 'மெயின் வீதி' },
+  5: { direction: 'தெற்கு', streetType: 'முட்டு சந்து' },
+  6: { direction: 'மேற்கு', streetType: 'தெரு' },
+  7: { direction: 'வடக்கு', streetType: 'மெயின் வீதி' },
+  8: { direction: 'கிழக்கு', streetType: 'முட்டு சந்து' },
+  9: { direction: 'தெற்கு', streetType: 'தெரு' },
+  10: { direction: 'மேற்கு', streetType: 'மெயின் வீதி' },
+  11: { direction: 'வடக்கு', streetType: 'முட்டு சந்து' }
 };
 
 // Planetary aspects helper
@@ -329,17 +330,31 @@ export function evaluatePremiumChart(
   const rahu = getP('ராகு');
   const ketu = getP('கேது');
 
-  const currentDasaLord = dasaInfo.dasaLord || 'குரு';
-  const currentBhuktiLord = (dasaInfo as CurrentDasaBhuktiInfo).bhuktiLord || dasaInfo.bhuktiLord || currentDasaLord;
+  const currentDasaLord = dasaInfo.dasaLord;
+  const currentBhuktiLord = dasaInfo.bhuktiLord || '';
 
   const activePivotPlanet = mode === 'bhukti' ? currentBhuktiLord : currentDasaLord;
+  if (!activePivotPlanet) return {};
   const pivotObj = getP(activePivotPlanet);
-  const activeLagna = pivotObj ? pivotObj.sign : lagnaIndex;
+  if (!pivotObj) return {};
+  const activeLagna = pivotObj.sign;
   const activeLagnaName = SIGN_NAMES_TAMIL[activeLagna];
   const activeDispositorName = SIGN_LORDS[activeLagna];
   const activeDispositorObj = getP(activeDispositorName);
 
   const results: Record<string, DSPredictionItem> = {};
+  const pivotStar = pivotObj?.starLord ? getP(pivotObj.starLord) : undefined;
+  if (pivotObj && activeDispositorObj && pivotStar) {
+    const period = periodReading(pivotObj, activeDispositorObj, pivotStar);
+    results.general = {
+      category: 'general', title: mode === 'dasa' ? 'நடப்பு தசையின் பலன்' : 'நடப்பு புத்தியின் பலன்',
+      status: 'moderate_indication', summary: period.summary, signals: [period.evidence, period.timing], obstructions: [],
+      timing: { dasa: currentDasaLord, bhukti: currentBhuktiLord, window: mode === 'dasa' ? currentDasaLord + ' தசை' : currentBhuktiLord + ' புத்தி' },
+      matchedRules: [{ ruleId: 'DS-PERIOD-' + period.house, section: 'தசை', sourcePage: [2,6,8,12].includes(period.house) ? 9 : 8, title: 'வீடு மற்றும் சாரம் கொடுத்தவர்களின் தொடர்பு' }],
+      reasoning: period.evidence
+    };
+  }
+
 
   // ----------------------------------------------------------------------------------------
   // 1. AGRICULTURE & SOIL (விவசாயம் & மண் வளம் - Pages 15-16, 20-22)
@@ -351,7 +366,7 @@ export function evaluatePremiumChart(
   results['agriculture'] = {
     category: 'agriculture',
     title: 'விவசாயம், நில வகை & மண் வளம் (Agriculture & Soil Mapping)',
-    status: 'favorable',
+    status: 'moderate_indication',
     summary: `D.S.Astro System தத்துவப்படி, ${activeLagnaName} லக்னத்திற்கு நிலத்தின் மண் வளம் '${soilData.soil}' பண்புடையதாகும். ராசியின் கால் இயல்பு '${soilData.nature}' என்பதால், நிலத்தில் '${soilData.crop}' சாகுபடியும், '${soilData.landType}' அமைப்பும் மிகச் சிறந்த பலனைத் தரும்.`,
     signals: [
       `மண் வளத் தன்மை: ${soilData.soil}`,

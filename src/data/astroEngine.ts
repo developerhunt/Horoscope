@@ -2339,7 +2339,7 @@ export function enrichBackendDataWithPredictions(backendData: any): HoroscopeDat
     });
   }
 
-  const dasaInfo = backendData.currentDasaBhukti || backendData.dasaInfo || { dasaLord: 'குரு' };
+  const dasaInfo = backendData.currentDasaBhukti || backendData.dasaInfo;
 
   const lagna = positions.find(p => p.name === 'லக்னம்');
   if (!lagna) throw new Error('Missing Lagna in chart');
@@ -2351,11 +2351,11 @@ export function enrichBackendDataWithPredictions(backendData: any): HoroscopeDat
   const birthday = input.dob.slice(5);
   const monthDay = [today.getMonth() + 1, today.getDate()].map(n => String(n).padStart(2, '0')).join('-');
   const age = today.getFullYear() - Number(input.dob.slice(0, 4)) - Number(monthDay < birthday);
-  const specialInsights = [...generateDSSystemPredictions(positions, dasaInfo, lagnaRasiIndex), ...nadiReadings(positions, age >= 18 && input.gender === 'பெண்'), ...(backendData.transitReadings ?? [])];
-  const evaluate = (mode: 'dasa' | 'bhukti') => evaluatePremiumChart(
+  const specialInsights = [...(dasaInfo?.dasaLord ? generateDSSystemPredictions(positions, dasaInfo, lagnaRasiIndex) : []), ...nadiReadings(positions, age >= 18 && input.gender === 'பெண்'), ...(backendData.transitReadings ?? [])];
+  const evaluate = (mode: 'dasa' | 'bhukti') => !dasaInfo?.dasaLord ? {} : evaluatePremiumChart(
     positions, dasaInfo, lagnaRasiIndex, backendData.dasaTimelines, input.gender, mode, age, input.dob
   );
-  const legacyCategories = generateDSPredictionsMap(positions, dasaInfo, lagnaRasiIndex);
+  const legacyCategories = dasaInfo?.dasaLord ? generateDSPredictionsMap(positions, dasaInfo, lagnaRasiIndex) : {};
   const dsPredictions = { ...legacyCategories, ...evaluate('dasa') };
   const subLagnaPredictions = evaluate('bhukti');
 
@@ -2386,7 +2386,7 @@ export function enrichBackendDataWithPredictions(backendData: any): HoroscopeDat
     jaiminiKarakas = calculateJaiminiKarakas(planetInputList);
   }
   if (!upagrahas) {
-    upagrahas = calculateUpagrahas(0, 12.0, 6.08, 18.25, lagnaLon, 0);
+    upagrahas = [];
   }
 
   return {

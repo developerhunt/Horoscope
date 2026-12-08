@@ -46,3 +46,41 @@ test('partner-career rules retain chart context and directional house conditions
   assert.doesNotMatch(nadiReadings(positions,false).join(' '),/ஒளிப்படம்/);
   assert.doesNotMatch(nadiReadings([positions[0],planet('ராகு',30)],true).join(' '),/ஒளிப்படம்/);
 });
+
+test('partner-career triplets distinguish reversed trines, missing planets and adjacent signs', () => {
+  const read = (a: number, b: number, adult = true) => nadiReadings([
+    planet('செவ்வாய்', 330), planet('சுக்கிரன்', a), planet('புதன்', b)
+  ], adult).join(' ');
+  assert.match(read(90, 210), /வங்கி அல்லது நிதி/);
+  assert.doesNotMatch(read(210, 90), /வங்கி அல்லது நிதி/);
+  assert.doesNotMatch(read(90, 180), /வங்கி அல்லது நிதி/);
+  assert.doesNotMatch(read(90, 210, false), /வங்கி அல்லது நிதி/);
+});
+
+import { evaluatePremiumChart, RASI_DIRECTION_MAP, RASI_SOIL_MAP, SIGN_LORDS } from '../src/data/dsKnowledgeBase';
+import { periodReading } from '../src/data/dsPeriod';
+
+test('period houses count inclusively from the dispositor across Pisces', () => {
+  for (let offset = 0; offset < 12; offset++) {
+    const reading = periodReading(planet('சனி', 240), planet('குரு', 330), planet('புதன்', ((11 + offset) % 12) * 30));
+    assert.equal(reading.house, offset + 1);
+    assert.ok(!reading.summary.includes('undefined'));
+  }
+});
+test('period switch follows the actual ruler and missing data produces no period result', () => {
+  const positions = Object.entries({'செவ்வாய்':0,'புதன்':2,'சனி':9,'குரு':1,'சுக்கிரன்':3})
+    .map(([name, sign]) => ({...planet(name, sign * 30), starLord:'குரு'}));
+  const run = (mode: 'dasa' | 'bhukti', source = positions) => evaluatePremiumChart(source,
+    {dasaLord:'சனி', bhuktiLord:'புதன்'}, 3, undefined, 'ஆண்', mode).general;
+  assert.match(run('dasa').reasoning, /சனி இருக்கும்/);
+  assert.match(run('bhukti').reasoning, /புதன் இருக்கும்/);
+  assert.equal(run('dasa', positions.filter(p => p.name !== SIGN_LORDS[9])), undefined);
+  assert.equal(run('bhukti', positions.filter(p => p.name !== 'குரு')), undefined);
+});
+test('DS chart tables start at Aries in the second cell and finish at Pisces in the first', () => {
+  assert.equal(RASI_DIRECTION_MAP[0].direction, 'கிழக்கு');
+  assert.equal(RASI_DIRECTION_MAP[11].streetType, 'முட்டு சந்து');
+  assert.equal(RASI_SOIL_MAP[0].crop, 'நெல்');
+  assert.equal(RASI_SOIL_MAP[11].crop, 'கரும்பு');
+  assert.equal(RASI_SOIL_MAP[9].landType, 'நீர்க்கரை');
+});
