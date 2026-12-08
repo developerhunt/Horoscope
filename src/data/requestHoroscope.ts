@@ -1,34 +1,23 @@
 import { HoroscopeInput } from '../types';
-import { enrichBackendDataWithPredictions } from './astroEngine';
-
-const serviceError = 'Jathagam kanikkura server-ai thodarbu kolla mudiyala. Konjam neram kazhichu meendum try pannunga.';
+import { calculateHoroscope, enrichBackendDataWithPredictions } from './astroEngine';
 
 export async function requestHoroscope(input: HoroscopeInput) {
   if (!input.lat || !input.lon) {
     throw new Error('Pattiyal-la irundhu pirandha oorai select pannunga.');
   }
-  let response: Response;
   try {
-    response = await fetch('/api/v1/generate-horoscope', {
+    const response = await fetch('/api/v1/generate-horoscope', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),
-      signal: AbortSignal.timeout(60000)
+      signal: AbortSignal.timeout(3000)
     });
-  } catch {
-    throw new Error(serviceError);
-  }
-  if (!response.headers.get('content-type')?.includes('application/json')) {
-    throw new Error(serviceError);
-  }
-  const body = await response.json();
-  if (response.status === 422) {
-    if (Array.isArray(body.detail)) {
-      const fields = body.detail.map((item: { loc: string[] }) => item.loc.slice(1).join('.'));
-      throw new Error('Indha birth details-ai check pannunga: ' + fields.join(', '));
+    if (response.ok && response.headers.get('content-type')?.includes('application/json')) {
+      const body = await response.json();
+      return enrichBackendDataWithPredictions(body);
     }
-    throw new Error(typeof body.detail === 'string' ? body.detail : 'Birth details-ai check pannunga.');
+  } catch {
+    // GitHub Pages / Offline mode: fallback to client-side astrology engine
   }
-  if (!response.ok) throw new Error(serviceError);
-  return enrichBackendDataWithPredictions(body);
+  return calculateHoroscope(input);
 }
