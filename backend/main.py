@@ -1,5 +1,5 @@
 """
-Ayyan Astro - High-Precision NASA Ephemeris & D.S. Astro System Engine
+- High-Precision NASA Ephemeris & D.S. Astro System Engine
 Powered by Skyfield (DE421 NASA Ephemeris), Lahiri Ayanamsha, and Tamil Thirukanidappadi calculations.
 """
 
@@ -16,6 +16,7 @@ from functools import lru_cache
 from typing import Literal
 from timezonefinder import TimezoneFinder
 from skyfield_data import get_skyfield_data_path
+from skyfield import almanac
 from skyfield.api import load_file
 from skyfield.errors import EphemerisRangeError
 from numpy import cross
@@ -33,7 +34,7 @@ try:
         calculate_divisional_sign,
         generate_all_divisional_charts,
         calculate_jaimini_karakas,
-        calculate_upagrahas,
+        format_upagrahas,
         calculate_ashtakavarga,
         calculate_shadbala
     )
@@ -42,13 +43,13 @@ except ImportError:
         calculate_divisional_sign,
         generate_all_divisional_charts,
         calculate_jaimini_karakas,
-        calculate_upagrahas,
+        format_upagrahas,
         calculate_ashtakavarga,
         calculate_shadbala
     )
 
 app = FastAPI(
-    title="Ayyan Astro Skyfield Engine API",
+    title="Skyfield Engine API",
     description="FastAPI Backend for High-Precision Thirukanidappadi Horoscope & D.S. Astro System Rules using Skyfield DE421",
     version="2.0.0"
 )
@@ -261,6 +262,7 @@ class HoroscopeData(BaseModel):
     rasiChart: List[ZodiacBox]
     navamsamChart: List[ZodiacBox]
     footerInfo: FooterInfo
+    transitReadings: List[str] = Field(default_factory=list)
     specialPredictions: List[str]
     divisionalCharts: Optional[Dict[str, Any]] = None
     ashtakavarga: Optional[Dict[str, Any]] = None
@@ -433,6 +435,80 @@ def get_nakshatra_info(moon_lon: float):
 # High-Precision Astronomical Ephemeris Engine (Skyfield + DE421)
 # ---------------------------------------------------------------------------
 
+def pilgrimage_reading(utc, ketu_lon):
+    """Bhrigu Nandi Nadi, introductory method, PDF p.2: transiting Jupiter over natal Ketu's sign."""
+    kernel, ts = get_skyfield_data()
+    t = ts.from_datetime(utc)
+    try:
+        apparent = kernel["earth"].at(t).observe(kernel["jupiter barycenter"]).apparent()
+        longitude = apparent.frame_latlon(ecliptic_frame)[1].degrees
+    except EphemerisRangeError:
+        return []
+    jd = get_julian_date(utc.year, utc.month, utc.day, utc.hour, utc.minute, utc.second)
+    sign = int(normalize_angle(longitude - get_lahiri_ayanamsa(jd)) // 30)
+    if sign != int(ketu_lon // 30):
+        return []
+    return [f"{utc:%d-%m-%Y} நிலவரப்படி கோச்சார குரு, பிறப்பு கேது இருக்கும் {RASI_NAMES_TAMIL[sign]} ராசியில் உள்ளார். ஆன்மீகப் பயணம் மேற்கொள்ளும் ஆர்வம் எழலாம்."]
+
+
+def sidereal_ascendant(jd, lat, lon):
+    T = (jd - 2451545.0) / 36525.0
+    ayanamsa = get_lahiri_ayanamsa(jd)
+    rad = math.pi / 180.0
+    deg = 180.0 / math.pi
+    d_days = jd - 2451545.0
+    GMST = normalize_angle(280.46061837 + 360.98564736629 * d_days + 0.000387933 * T * T)
+    RAMC = normalize_angle(GMST + lon)
+    eps = (23.4392911 - 0.0130042 * T) * rad
+    phi = lat * rad
+    RAMC_rad = RAMC * rad
+
+    # Standard Spherical Astronomy Formulation for Rising Sign (Ascendant):
+    # tan(lambda) = cos(RAMC) / (-sin(RAMC)*cos(eps) - tan(phi)*sin(eps))
+    yLagna = math.cos(RAMC_rad)
+    xLagna = -math.sin(RAMC_rad) * math.cos(eps) - math.tan(phi) * math.sin(eps)
+    trop_lagna = normalize_angle(math.atan2(yLagna, xLagna) * deg)
+    return normalize_angle(trop_lagna - ayanamsa)
+
+
+def lunar_day(sun_lon, moon_lon):
+    index = int(((moon_lon - sun_lon) % 360) // 12)
+    names = ("பிரதமை", "துவிதியை", "திருதியை", "சதுர்த்தி", "பஞ்சமி",
+             "சஷ்டி", "சப்தமி", "அஷ்டமி", "நவமி", "தசமி", "ஏகாதசி",
+             "துவாதசி", "திரயோதசி", "சதுர்த்தசி", "பௌர்ணமி")
+    name = "அமாவாசை" if index == 29 else names[index % 15]
+    return ("வளர்பிறை" if index < 15 else "தேய்பிறை") + " · " + name
+
+
+def solar_birth_details(utc, lat, lon, zone):
+    kernel, ts = get_skyfield_data()
+    tz = pytz.timezone(zone)
+    birth_date = utc.astimezone(tz).date()
+    sun_up = almanac.sunrise_sunset(kernel, wgs84.latlon(lat, lon))
+    is_day = bool(sun_up(ts.from_datetime(utc)))
+    try:
+        times, states = almanac.find_discrete(ts.from_datetime(utc - timedelta(hours=48)),
+                                              ts.from_datetime(utc + timedelta(hours=48)), sun_up)
+    except EphemerisRangeError:
+        return "கணிக்க இயலவில்லை", is_day, []
+    events = list(zip(times.utc_datetime(), states))
+    sunrise = next((t.astimezone(tz).strftime("%I:%M %p") for t, rising in events
+                    if rising and t.astimezone(tz).date() == birth_date), "இன்று சூரிய உதயம் இல்லை")
+    before = [t for t, _ in events if t <= utc]
+    after = [t for t, _ in events if t > utc]
+    if not before or not after:
+        return sunrise, is_day, []
+    start, end = before[-1], after[0]
+    weekday = (start.astimezone(tz).weekday() + 1) % 7
+    segment = ([7, 6, 5, 4, 3, 2, 1] if is_day else [5, 4, 3, 2, 1, 7, 6])[weekday]
+    eighth = (end - start) / 8
+    def longitude(part):
+        t = start + eighth * part
+        jd = get_julian_date(t.year, t.month, t.day, t.hour, t.minute, t.second + t.microsecond / 1e6)
+        return sidereal_ascendant(jd, lat, lon)
+    return sunrise, is_day, format_upagrahas(longitude(segment - 0.5), longitude(segment - 1))
+
+
 def calculate_ephemeris(dt_utc, lat, lon, node_mode):
     ut_year = dt_utc.year
     ut_month = dt_utc.month
@@ -506,23 +582,7 @@ def calculate_ephemeris(dt_utc, lat, lon, node_mode):
     planetary_data.append({"name": "ராகு", "abbr": "ராகு", "rawLon": sid_rahu, "isRetrograde": True})
     planetary_data.append({"name": "கேது", "abbr": "கேது", "rawLon": sid_ketu, "isRetrograde": True})
 
-    # Lagna (Ascendant) based on Local Sidereal Time
-    rad = math.pi / 180.0
-    deg = 180.0 / math.pi
-    d_days = jd - 2451545.0
-    GMST = normalize_angle(280.46061837 + 360.98564736629 * d_days + 0.000387933 * T * T)
-    RAMC = normalize_angle(GMST + lon)
-    eps = (23.4392911 - 0.0130042 * T) * rad
-    phi = lat * rad
-    RAMC_rad = RAMC * rad
-
-    # Standard Spherical Astronomy Formulation for Rising Sign (Ascendant):
-    # tan(lambda) = cos(RAMC) / (-sin(RAMC)*cos(eps) - tan(phi)*sin(eps))
-    yLagna = math.cos(RAMC_rad)
-    xLagna = -math.sin(RAMC_rad) * math.cos(eps) - math.tan(phi) * math.sin(eps)
-    trop_lagna = normalize_angle(math.atan2(yLagna, xLagna) * deg)
-    sid_lagna = normalize_angle(trop_lagna - ayanamsa)
-
+    sid_lagna = sidereal_ascendant(jd, lat, lon)
     planetary_data.append({"name": "லக்னம்", "abbr": "லக்", "rawLon": sid_lagna, "isRetrograde": False})
 
     return ayanamsa, planetary_data
@@ -556,13 +616,18 @@ def calculate_dasa_timelines(
 
     # First Dasa Bhuktis
     first_bhuktis: List[BhuktiTimeline] = []
-    b_start = current_start
+    b_start = first_end - timedelta(days=first_lord["years"] * 365.25)
     for b in range(9):
         b_lord_idx = (dasa_lord_idx + b) % 9
         b_lord = DASA_LORDS_ORDER[b_lord_idx]
         b_months = (first_lord["years"] * b_lord["years"] * 12.0) / 120.0
         b_days = b_months * 30.4375
         b_end = b_start + timedelta(days=b_days)
+        if b_end <= birth_date:
+            b_start = b_end
+            continue
+        b_start = max(b_start, birth_date)
+        b_months = (b_end - b_start).total_seconds() / (86400 * 30.4375)
         is_b_curr = is_first_current and (b_start <= now < b_end)
 
         by = int(b_months // 12)
@@ -847,7 +912,7 @@ def evaluate_ds_astro_system_rules(
 def root():
     return {
         "status": "online",
-        "service": "Ayyan Astro NASA Skyfield Ephemeris Backend",
+        "service": "NASA Skyfield Ephemeris Backend",
         "skyfield_active": SKYFIELD_AVAILABLE and EPHEMERIS_DATA is not None,
         "ayanamsa": "Chitrapaksha Lahiri Ayanamsha (High-Precision Nirayana)",
         "version": "2.0.0"
@@ -1007,19 +1072,8 @@ def generate_horoscope_endpoint(payload: HoroscopeInput):
         jaimini_karakas = calculate_jaimini_karakas(raw_planets)
 
         # Step 9: Upagrahas (Mandi & Gulika)
-        weekday_sun0 = (birth_dt.weekday() + 1) % 7  # 0=Sunday ... 6=Saturday
-        birth_hour_float = hour + minute / 60.0
-        upagrahas_list = calculate_upagrahas(
-            weekday=weekday_sun0,
-            birth_hour=birth_hour_float,
-            sunrise_hour=6.08,
-            sunset_hour=18.25,
-            lagna_lon=lagna_raw_lon,
-            sun_lon=sun_p["rawLon"]
-        )
+        sunrise, is_day_birth, upagrahas_list = solar_birth_details(utc, lat_val, lon_val, zone)
 
-        # Step 10: Shadbala (Sixfold Planetary Strengths)
-        is_day_birth = (6.08 <= birth_hour_float <= 18.25)
         shadbala_data = calculate_shadbala(
             raw_planets=raw_planets,
             lagna_sign=lagna_sign,
@@ -1027,8 +1081,8 @@ def generate_horoscope_endpoint(payload: HoroscopeInput):
         )
 
         # Basic Details & Footer Info
-        now_dt = datetime.now()
-        age_years = now_dt.year - year
+        now_dt = datetime.now(pytz.timezone(zone))
+        age_years = now_dt.year - year - ((now_dt.month, now_dt.day) < (month, day))
         
         basic_details = BasicDetails(
             genderLabel="ஜாதகர் பெயர்" if payload.gender == "ஆண்" else "ஜாதகி பெயர்",
@@ -1043,8 +1097,8 @@ def generate_horoscope_endpoint(payload: HoroscopeInput):
             latLong=f"{abs(lat_val):.4f}° {'N' if lat_val >= 0 else 'S'} / {abs(lon_val):.4f}° {'E' if lon_val >= 0 else 'W'}",
             ayanamsa=f"{format_degree_dms(ayanamsa)} (Lahiri · DE421 · {payload.nodeCalculation} node)",
             lagna=f"{RASI_NAMES_TAMIL[lagna_sign]} லக்னம்",
-            sunrise="06:05 AM",
-            thithi="சுப திதி"
+            sunrise=sunrise,
+            thithi=lunar_day(sun_p["rawLon"], moon_p["rawLon"])
         )
 
         footer_info = FooterInfo(
@@ -1064,6 +1118,7 @@ def generate_horoscope_endpoint(payload: HoroscopeInput):
             navamsamChart=navamsam_chart,
             footerInfo=footer_info,
             specialPredictions=special_predictions,
+            transitReadings=pilgrimage_reading(datetime.now(pytz.utc), next(p["rawLon"] for p in raw_planets if p["name"] == "கேது")),
             divisionalCharts=divisional_charts,
             ashtakavarga=ashtakavarga_data,
             shadbala=shadbala_data,

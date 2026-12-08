@@ -293,7 +293,7 @@ export interface DasaSandhiOccurrence {
   dasaStarting: string;
   transitionDate: string;
   formattedDate: string;
-  age: number;
+  age?: number;
 }
 
 export interface DasaSandhiAlert {

@@ -1,3 +1,4 @@
+import { timelineDate } from '../utils/timelineDate';
 import {
   HoroscopeData,
   PoruthamItem,
@@ -900,6 +901,26 @@ export function evaluate10Poruthams(
 // 3. KUJA DOSHA (செவ்வாய் தோஷம்) ENGINE
 // ==========================================
 
+function chartPositions(chart: HoroscopeData): Record<string, PlanetPosition> {
+  const positions: Record<string, PlanetPosition> = {};
+  const names = ['லக்னம்','சூரியன்','சந்திரன்','செவ்வாய்','புதன்','குரு','சுக்கிரன்','சனி','ராகு','கேது'];
+  for (const row of chart.planetaryDegrees) {
+    const name = names.find(candidate => row.planet.includes(candidate));
+    if (!name) continue;
+    const lon = row.rawLongitude;
+    if (typeof lon === 'number' && Number.isFinite(lon)) {
+      const rawLon = ((lon % 360) + 360) % 360;
+      positions[name] = { name, rawLon, sign: Math.floor(rawLon / 30), degree: rawLon % 30 };
+      continue;
+    }
+    const sign = row.rasiIndex ?? RASI_NAMES_TAMIL.indexOf(row.rasi ?? '');
+    if (!Number.isInteger(sign) || sign < 0 || sign > 11) continue;
+    const degree = parseFloat(row.degree);
+    positions[name] = {name, sign, degree, rawLon: sign * 30 + degree};
+  }
+  return positions;
+}
+
 export function evaluateKujaDosha(chart?: HoroscopeData): KujaDoshaAnalysis {
   if (!chart || !chart.planetaryDegrees) {
     return {
@@ -911,35 +932,7 @@ export function evaluateKujaDosha(chart?: HoroscopeData): KujaDoshaAnalysis {
     };
   }
 
-  const pMap: Record<string, PlanetPosition> = {};
-  for (const p of chart.planetaryDegrees) {
-    const pName = p.planet;
-    // Map to simple planet name
-    let clean = pName;
-    if (clean.includes('லக்னம்')) clean = 'லக்னம்';
-    else if (clean.includes('சூரியன்')) clean = 'சூரியன்';
-    else if (clean.includes('சந்திரன்')) clean = 'சந்திரன்';
-    else if (clean.includes('செவ்வாய்')) clean = 'செவ்வாய்';
-    else if (clean.includes('புதன்')) clean = 'புதன்';
-    else if (clean.includes('குரு')) clean = 'குரு';
-    else if (clean.includes('சுக்கிரன்')) clean = 'சுக்கிரன்';
-    else if (clean.includes('சனி')) clean = 'சனி';
-    else if (clean.includes('ராகு')) clean = 'ராகு';
-    else if (clean.includes('கேது')) clean = 'கேது';
-
-    const signIdx = p.rasiIndex !== undefined
-      ? p.rasiIndex
-      : (p.rasi ? RASI_NAMES_TAMIL.indexOf(p.rasi) : 0);
-    const degNum = parseFloat(p.degree) || 0;
-
-    pMap[clean] = {
-      name: clean,
-      sign: signIdx >= 0 ? signIdx : 0,
-      degree: degNum,
-      rawLon: p.rawLongitude ?? ((signIdx >= 0 ? signIdx : 0) * 30 + degNum)
-    };
-  }
-
+  const pMap = chartPositions(chart);
   const lagna = pMap['லக்னம்'];
   const moon = pMap['சந்திரன்'];
   const venus = pMap['சுக்கிரன்'];
@@ -1045,27 +1038,7 @@ export function evaluateRahuKetuDosha(chart?: HoroscopeData): RahuKetuDoshaDetai
     };
   }
 
-  const pMap: Record<string, PlanetPosition> = {};
-  for (const p of chart.planetaryDegrees) {
-    let clean = p.planet;
-    if (clean.includes('லக்னம்')) clean = 'லக்னம்';
-    else if (clean.includes('சந்திரன்')) clean = 'சந்திரன்';
-    else if (clean.includes('ராகு')) clean = 'ராகு';
-    else if (clean.includes('கேது')) clean = 'கேது';
-
-    const signIdx = p.rasiIndex !== undefined
-      ? p.rasiIndex
-      : (p.rasi ? RASI_NAMES_TAMIL.indexOf(p.rasi) : 0);
-    const degNum = parseFloat(p.degree) || 0;
-
-    pMap[clean] = {
-      name: clean,
-      sign: signIdx >= 0 ? signIdx : 0,
-      degree: degNum,
-      rawLon: p.rawLongitude ?? ((signIdx >= 0 ? signIdx : 0) * 30 + degNum)
-    };
-  }
-
+  const pMap = chartPositions(chart);
   const lagna = pMap['லக்னம்'];
   const moon = pMap['சந்திரன்'];
   const rahu = pMap['ராகு'];
@@ -1166,32 +1139,7 @@ export function calculatePapaSamyam(chart?: HoroscopeData): PapaSamyamDetail {
     };
   }
 
-  const pMap: Record<string, PlanetPosition> = {};
-  for (const p of chart.planetaryDegrees) {
-    const pName = p.planet;
-    let clean = pName;
-    if (clean.includes('லக்னம்')) clean = 'லக்னம்';
-    else if (clean.includes('சூரியன்')) clean = 'சூரியன்';
-    else if (clean.includes('சந்திரன்')) clean = 'சந்திரன்';
-    else if (clean.includes('செவ்வாய்')) clean = 'செவ்வாய்';
-    else if (clean.includes('சனி')) clean = 'சனி';
-    else if (clean.includes('ராகு')) clean = 'ராகு';
-    else if (clean.includes('கேது')) clean = 'கேது';
-    else if (clean.includes('சுக்கிரன்')) clean = 'சுக்கிரன்';
-
-    const signIdx = p.rasiIndex !== undefined
-      ? p.rasiIndex
-      : (p.rasi ? RASI_NAMES_TAMIL.indexOf(p.rasi) : 0);
-    const degNum = parseFloat(p.degree) || 0;
-
-    pMap[clean] = {
-      name: clean,
-      sign: signIdx >= 0 ? signIdx : 0,
-      degree: degNum,
-      rawLon: p.rawLongitude ?? ((signIdx >= 0 ? signIdx : 0) * 30 + degNum)
-    };
-  }
-
+  const pMap = chartPositions(chart);
   const lagna = pMap['லக்னம்'];
   const moon = pMap['சந்திரன்'];
   const venus = pMap['சுக்கிரன்'];
@@ -1299,17 +1247,18 @@ export function scanDasaSandhi(boyChart?: HoroscopeData, girlChart?: HoroscopeDa
   const boyTransitions: { dasaEnding: string; dasaStarting: string; date: Date; dateStr: string }[] = [];
   const girlTransitions: { dasaEnding: string; dasaStarting: string; date: Date; dateStr: string }[] = [];
 
-  const extractTransitions = (timelines: any[], targetArr: typeof boyTransitions) => {
+  const extractTransitions = (timelines: HoroscopeData['dasaTimelines'], targetArr: typeof boyTransitions) => {
     for (let i = 0; i < timelines.length - 1; i++) {
       const curr = timelines[i];
       const next = timelines[i + 1];
       if (curr.endDate && next.startDate) {
-        const transDate = new Date(curr.endDate);
+        const transDate = timelineDate(next.startDate);
+        if (!Number.isFinite(transDate.getTime())) continue;
         targetArr.push({
           dasaEnding: curr.dasaLord,
           dasaStarting: next.dasaLord,
           date: transDate,
-          dateStr: curr.endDate
+          dateStr: next.startDate
         });
       }
     }
@@ -1326,23 +1275,25 @@ export function scanDasaSandhi(boyChart?: HoroscopeData, girlChart?: HoroscopeDa
       const diffMonths = Math.round(diffMs / (1000 * 60 * 60 * 24 * 30.4375));
 
       // Dasa Sandhi threshold: within 12 months of each other
-      if (diffMonths <= 12) {
+      const earlier = bt.date < gt.date ? bt.date : gt.date;
+      const later = bt.date < gt.date ? gt.date : bt.date;
+      const anniversary = new Date(earlier);
+      anniversary.setFullYear(earlier.getFullYear() + 1);
+      if (later <= anniversary) {
         alerts.push({
           boyTransition: {
             person: 'boy',
             dasaEnding: bt.dasaEnding,
             dasaStarting: bt.dasaStarting,
             transitionDate: bt.dateStr,
-            formattedDate: new Date(bt.dateStr).toLocaleDateString('ta-IN', { year: 'numeric', month: 'short' }),
-            age: 0
+            formattedDate: bt.date.toLocaleDateString('ta-IN', { year: 'numeric', month: 'short' })
           },
           girlTransition: {
             person: 'girl',
             dasaEnding: gt.dasaEnding,
             dasaStarting: gt.dasaStarting,
             transitionDate: gt.dateStr,
-            formattedDate: new Date(gt.dateStr).toLocaleDateString('ta-IN', { year: 'numeric', month: 'short' }),
-            age: 0
+            formattedDate: gt.date.toLocaleDateString('ta-IN', { year: 'numeric', month: 'short' })
           },
           gapMonths: diffMonths,
           description: `ஆணுக்கு ${bt.dasaEnding} முடிந்து ${bt.dasaStarting} தசை தொடங்கும் காலமும், பெண்ணுக்கு ${gt.dasaEnding} முடிந்து ${gt.dasaStarting} தசை தொடங்கும் காலமும் ${diffMonths} மாத இடைவெளியில் அருகருகே அமைகின்றன.`
@@ -1379,28 +1330,27 @@ export interface PersonMatchInput {
 
 // Helper to extract Current Active Dasa
 function getActiveDasa(chart?: HoroscopeData): string | undefined {
-  if (!chart || !chart.dasaTimelines || chart.dasaTimelines.length === 0) return undefined;
+  if (chart?.currentDasaBhukti?.dasaLord) return chart.currentDasaBhukti.dasaLord;
+  if (!chart?.dasaTimelines?.length) return undefined;
   const now = new Date();
   for (const t of chart.dasaTimelines) {
     if (t.startDate && t.endDate) {
-      const s = new Date(t.startDate);
-      const e = new Date(t.endDate);
+      const s = timelineDate(t.startDate);
+      const e = timelineDate(t.endDate);
       if (now >= s && now <= e) {
         return t.dasaLord;
       }
     }
   }
-  return chart.dasaTimelines[0]?.dasaLord;
+  return undefined;
 }
 
 // Helper to extract Lagna and Lagna Lord
 function getLagnaInfo(chart?: HoroscopeData): { lagnaName?: string; lagnaLord?: string } {
   if (!chart || !chart.planetaryDegrees) return {};
-  const lagnaP = chart.planetaryDegrees.find(p => p.planet.includes('லக்னம்'));
-  if (!lagnaP) return {};
-  const signIdx = lagnaP.rasiIndex !== undefined
-    ? lagnaP.rasiIndex
-    : (lagnaP.rasi ? RASI_NAMES_TAMIL.indexOf(lagnaP.rasi) : 0);
+  const lagna = chartPositions(chart)['லக்னம்'];
+  if (!lagna) return {};
+  const signIdx = lagna.sign;
   if (signIdx >= 0 && signIdx < 12) {
     return {
       lagnaName: RASI_NAMES_TAMIL[signIdx],
@@ -1442,11 +1392,18 @@ export function calculateMarriageCompatibility(
   boyInput: PersonMatchInput,
   girlInput: PersonMatchInput
 ): MarriageCompatibilityResult {
-  const boyStar = NAKSHATRA_DATABASE[boyInput.nakshatraIndex] || NAKSHATRA_DATABASE[0];
-  const girlStar = NAKSHATRA_DATABASE[girlInput.nakshatraIndex] || NAKSHATRA_DATABASE[0];
+  for (const person of [boyInput, girlInput]) {
+    if (!Number.isInteger(person.nakshatraIndex) || !NAKSHATRA_DATABASE[person.nakshatraIndex] ||
+        !Number.isInteger(person.pada) || person.pada < 1 || person.pada > 4 ||
+        (person.rasiIndex !== undefined && (!Number.isInteger(person.rasiIndex) || person.rasiIndex < 0 || person.rasiIndex > 11))) {
+      throw new Error('இருவரின் நட்சத்திரம், பாதம் மற்றும் ராசி விவரங்களைச் சரிபார்க்கவும்.');
+    }
+  }
+  const boyStar = NAKSHATRA_DATABASE[boyInput.nakshatraIndex];
+  const girlStar = NAKSHATRA_DATABASE[girlInput.nakshatraIndex];
 
-  const boyPada = Math.min(4, Math.max(1, boyInput.pada || 1));
-  const girlPada = Math.min(4, Math.max(1, girlInput.pada || 1));
+  const boyPada = boyInput.pada;
+  const girlPada = girlInput.pada;
 
   // Determine Rasi Index from Pada if not provided
   const boyRasi = boyInput.rasiIndex !== undefined && boyInput.rasiIndex >= 0

@@ -20,7 +20,7 @@ export const SouthIndianChart: React.FC<SouthIndianChartProps> = ({
       nameTamil: '',
       englishName: '',
       planets: [],
-      ashtakavargaBindu: 28
+      ashtakavargaBindu: undefined
     };
   };
 
@@ -52,28 +52,18 @@ export const SouthIndianChart: React.FC<SouthIndianChartProps> = ({
   ) => {
     return (
       <div
-        className={`relative flex flex-col items-center justify-between p-1 bg-[#FFFDF5] text-neutral-900 ${gridPositionClass} w-full h-full overflow-hidden text-center leading-tight select-none`}
+        className={`relative flex flex-col items-center justify-between p-1 bg-[#FFFDF5] text-neutral-900 ${gridPositionClass} w-full min-w-0 text-center leading-tight select-none`}
       >
         {/* Ashtakavarga Bindus (பரல்கள்) OUTSIDE the outer border via CSS absolute positioning */}
         {showAshtakavarga && box.ashtakavargaBindu !== undefined && binduPlacement && (
-          <div
-            className={`absolute z-20 text-[9px] sm:text-[10px] font-bold text-amber-950 select-none pointer-events-none ${
-              binduPlacement === 'top'
-                ? '-top-3.5 left-1/2 -translate-x-1/2 bg-[#FDF7E3] px-1 rounded-xs border border-amber-900/20 shadow-2xs'
-                : binduPlacement === 'bottom'
-                ? '-bottom-3.5 left-1/2 -translate-x-1/2 bg-[#FDF7E3] px-1 rounded-xs border border-amber-900/20 shadow-2xs'
-                : binduPlacement === 'left'
-                ? '-left-3.5 top-1/2 -translate-y-1/2 bg-[#FDF7E3] px-0.5 rounded-xs border border-amber-900/20 shadow-2xs'
-                : '-right-3.5 top-1/2 -translate-y-1/2 bg-[#FDF7E3] px-0.5 rounded-xs border border-amber-900/20 shadow-2xs'
-            }`}
-          >
+          <div className="self-end text-[9px] font-bold text-amber-950">
             {box.ashtakavargaBindu}
           </div>
         )}
 
         {/* Sign Name Header */}
         <div className="w-full flex items-center justify-between text-[8px] sm:text-[9px] md:text-[10px] font-semibold text-neutral-700 border-b border-neutral-300/80 pb-0.5 leading-none">
-          <span className="truncate">{box.nameTamil}</span>
+          <span className="break-words">{box.nameTamil}</span>
           {box.isLagna && (
             <span className="text-[7.5px] sm:text-[8.5px] font-bold text-red-700 bg-red-100 px-0.5 rounded leading-none shrink-0">
               லக்
@@ -82,7 +72,7 @@ export const SouthIndianChart: React.FC<SouthIndianChartProps> = ({
         </div>
 
         {/* Planet abbreviations positioned inside cell - flex layout preventing text overlap */}
-        <div className="flex flex-wrap gap-x-1 gap-y-0.5 items-center justify-center py-0.5 my-auto content-center w-full overflow-hidden break-words text-center leading-tight">
+        <div className="flex flex-wrap gap-x-1 gap-y-0.5 items-center justify-center py-0.5 my-auto content-center w-full break-words text-center leading-tight">
           {box.planets.length === 0 ? (
             <span className="text-[8px] sm:text-[9px] text-neutral-300 select-none">-</span>
           ) : (
@@ -113,8 +103,8 @@ export const SouthIndianChart: React.FC<SouthIndianChartProps> = ({
   return (
     <div id={id} className="relative p-2 sm:p-3 flex flex-col items-center w-full">
       {/* 4x4 Grid Container (12 Outer Boxes + 1 Center Merged 2x2 Box) with aspect-square and strictly equal fractions */}
-      <div className="w-full max-w-[340px] sm:max-w-[360px] aspect-square border-2 border-neutral-900 bg-neutral-900 p-0.5 shadow-md">
-        <div className="w-full h-full grid grid-cols-[repeat(4,minmax(0,1fr))] grid-rows-[repeat(4,minmax(0,1fr))] aspect-square bg-neutral-900 gap-[1px]">
+      <div className="w-full max-w-[340px] sm:max-w-[360px] border-2 border-neutral-900 bg-neutral-900 p-0.5 shadow-md">
+        <div className="w-full grid grid-cols-[repeat(4,minmax(0,1fr))] auto-rows-[minmax(4.2rem,auto)] bg-neutral-900 gap-[1px]">
           
           {/* ROW 1: Pisces, Aries, Taurus, Gemini */}
           {renderCell(pisces, 'col-start-1 row-start-1', 'top')}
@@ -126,8 +116,8 @@ export const SouthIndianChart: React.FC<SouthIndianChartProps> = ({
           {renderCell(aquarius, 'col-start-1 row-start-2', 'left')}
 
           {/* CENTER MERGED BOX: Spans 2 Columns and 2 Rows */}
-          <div className="col-start-2 col-span-2 row-start-2 row-span-2 bg-[#FAF1D6] flex flex-col items-center justify-center p-1.5 sm:p-2 text-center border border-neutral-400 select-none shadow-inner overflow-hidden">
-            <div className="text-sm sm:text-lg md:text-xl font-extrabold text-neutral-950 font-tamil tracking-wider leading-tight">
+          <div className="col-start-2 col-span-2 row-start-2 row-span-2 bg-[#FAF1D6] flex flex-col items-center justify-center min-w-0 p-1.5 sm:p-2 text-center border border-neutral-400 select-none shadow-inner overflow-hidden">
+            <div className="text-sm sm:text-lg md:text-xl font-extrabold text-neutral-950 font-tamil break-words leading-snug">
               {title}
             </div>
             <div className="text-[8px] sm:text-[9px] text-amber-950/70 font-sans uppercase tracking-widest mt-0.5 truncate max-w-full">

@@ -343,45 +343,7 @@ def calculate_jaimini_karakas(raw_planets: List[Dict[str, Any]]) -> List[Dict[st
 # 3. UPAGRAHAS (MANDI & GULIKA)
 # ===========================================================================
 
-def calculate_upagrahas(
-    weekday: int,
-    birth_hour: float,
-    sunrise_hour: float = 6.08,
-    sunset_hour: float = 18.25,
-    lagna_lon: float = 0.0,
-    sun_lon: float = 0.0
-) -> List[Dict[str, Any]]:
-    """
-    Standard Tamil & Vedic Mandi/Gulika Calculation based on 8-part division of day/night.
-    """
-    is_day = sunrise_hour <= birth_hour <= sunset_hour
-    day_span = sunset_hour - sunrise_hour if is_day else (24.0 - sunset_hour + sunrise_hour)
-    part_duration = day_span / 8.0
-
-    # Saturn's segment indices (1 to 8):
-    # Day: Sun=7, Mon=6, Tue=5, Wed=4, Thu=3, Fri=2, Sat=1
-    # Night: Sun=5, Mon=4, Tue=3, Wed=2, Thu=1, Fri=7, Sat=6
-    day_saturn_parts = [7, 6, 5, 4, 3, 2, 1]
-    night_saturn_parts = [5, 4, 3, 2, 1, 7, 6]
-
-    saturn_part = day_saturn_parts[weekday % 7] if is_day else night_saturn_parts[weekday % 7]
-
-    # Gulika rises at start of Saturn's part; Mandi at mid-point
-    gulika_hours_from_base = (saturn_part - 1) * part_duration
-    mandi_hours_from_base = (saturn_part - 0.5) * part_duration
-
-    base_hour = sunrise_hour if is_day else sunset_hour
-    gulika_clock = (base_hour + gulika_hours_from_base) % 24.0
-    mandi_clock = (base_hour + mandi_hours_from_base) % 24.0
-
-    # Approximate rising ascendant for that clock time:
-    # Hourly ascendant advance is approx 15 degrees
-    lagna_diff_hours_gulika = (gulika_clock - birth_hour)
-    gulika_lon = normalize_angle(lagna_lon + lagna_diff_hours_gulika * 15.0)
-
-    lagna_diff_hours_mandi = (mandi_clock - birth_hour)
-    mandi_lon = normalize_angle(lagna_lon + lagna_diff_hours_mandi * 15.0)
-
+def format_upagrahas(mandi_lon: float, gulika_lon: float) -> List[Dict[str, Any]]:
     mandi_nak = get_nakshatra_from_lon(mandi_lon)
     gulika_nak = get_nakshatra_from_lon(gulika_lon)
 
