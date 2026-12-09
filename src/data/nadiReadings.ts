@@ -38,7 +38,7 @@ export interface NadiBookReading {
 }
 
 type Placement = {name: string; sign: number};
-export function readNadiBooks(positions: Placement[], adultFemaleChart = false, transitReadings: string[] = []): NadiBookReading[] {
+export function readNadiBooks(positions: Placement[], adultChart: 'ஆண்' | 'பெண்' | undefined = undefined, transitReadings: string[] = []): NadiBookReading[] {
   const planets = positions.filter(p => p.name !== 'லக்னம்' && Number.isInteger(p.sign) && p.sign >= 0 && p.sign < 12);
   const signs = new Map(planets.map(p => [p.name, p.sign]));
   const exact = examples.filter(rule => Object.entries(rule.signs).every(([name, sign]) => signs.get(name) === sign));
@@ -57,7 +57,7 @@ export function readNadiBooks(positions: Placement[], adultFemaleChart = false, 
     { book: 'core', title: 'திசை நாடி · Core of Nadi Astrology',
       evidence: directionalGroups.join('  ·  '),
       predictions: [...exact.filter(r => r.source.startsWith('Core')).map(r => r.text), ...relativeReadings(signs, 'core'),
-        ...directionalReadings(signs), ...(adultFemaleChart ? partnerCareer(signs) : [])] },
+        ...directionalReadings(signs), ...partnerReadings(signs, adultChart), ...(adultChart === 'பெண்' ? partnerCareer(signs) : [])] },
     { book: 'bnn', title: 'பிருகு நந்தி நாடி · Bhrigu Nandi Nadi',
       evidence: saturn === undefined ? '' : neighbours.length ? 'தொழில் காரகனான சனியிலிருந்து கிரகங்களின் இடங்கள்: ' + neighbours.join(', ') :
         'தொழில் காரகனான சனியிலிருந்து 1, 2, 7, 12ஆம் இடங்களில் வேறு கிரகம் இல்லை.',
@@ -66,7 +66,43 @@ export function readNadiBooks(positions: Placement[], adultFemaleChart = false, 
 }
 
 export function nadiReadings(positions: Placement[], adultFemaleChart = false): string[] {
-  return readNadiBooks(positions, adultFemaleChart).flatMap(group => group.predictions);
+  return readNadiBooks(positions, adultFemaleChart ? 'பெண்' : undefined).flatMap(group => group.predictions);
+}
+
+// Core PDF pp.160–161 gives 1/5/7/9 from Venus in a man's chart.
+// PDF pp.171–172 gives conjunctions with Mars in a woman's chart.
+function partnerReadings(signs: Map<string, number>, adultChart?: 'ஆண்' | 'பெண்'): string[] {
+  if (!adultChart) return [];
+  const venusAnchor = adultChart === 'ஆண்';
+  const anchor = venusAnchor ? 'சுக்கிரன்' : 'செவ்வாய்';
+  const origin = signs.get(anchor);
+  if (origin === undefined) return [];
+  const pairs: Record<string, string> = venusAnchor ? {
+    'சூரியன்':'துணை சேமிப்புக்கும் சுயமரியாதைக்கும் முக்கியத்துவம் கொடுக்கலாம்.',
+    'சந்திரன்':'துணைக்குப் பயணத்தில் ஆர்வம் இருக்கலாம்.',
+    'செவ்வாய்':'துணை தனது கருத்தை நேரடியாக வெளிப்படுத்தக்கூடும்.',
+    'புதன்':'துணை பேச்சுத்திறனால் சிக்கலான சூழ்நிலைகளைச் சமாளிக்கக்கூடும்.',
+    'குரு':'துணை பிறருக்கு வழிகாட்டுவதில் ஈடுபடலாம்.',
+    'சனி':'துணைக்கு வேலை செய்து வருமானம் ஈட்டுவதில் ஈடுபாடு இருக்கலாம்.',
+    'ராகு':'துணைக்கு வசதிகளையும் சேமிப்பையும் வளர்த்துக்கொள்வதில் விருப்பம் இருக்கலாம்.',
+    'கேது':'துணை ஆன்மிகச் சிந்தனை அல்லது அறப்பணியில் ஈடுபடலாம்.'
+  } : {
+    'சூரியன்':'துணைக்கு அரசு சார்ந்த தொடர்புகள் உதவக்கூடும்.',
+    'சந்திரன்':'துணையின் வாழ்க்கையில் பயணங்களுக்கு இடம் இருக்கலாம்.',
+    'புதன்':'துணைக்கு வணிக முயற்சிகளில் ஆர்வம் இருக்கலாம்.',
+    'குரு':'துணை கல்விக்கும் துணிவான முடிவுகளுக்கும் முக்கியத்துவம் தரலாம்.',
+    'சுக்கிரன்':'திருமணத்திற்குப் பின் துணையின் வசதிகள் மேம்படக்கூடும்.',
+    'சனி':'துணையின் ஆரம்பகாலத் தொழிலில் மாற்றமும் பின்னர் முன்னேற்றமும் வரலாம்.',
+    'ராகு':'துணை சிறிய விஷயங்களையும் ஆழமாக எண்ணிப்பார்க்கக்கூடும்.',
+    'கேது':'துணைக்கு எளிமையான வாழ்க்கை அல்லது ஆன்மிகத்தில் ஈடுபாடு இருக்கலாம்.'
+  };
+  return Object.entries(pairs).flatMap(([planet, reading]) => {
+    const sign = signs.get(planet);
+    if (sign === undefined) return [];
+    const house = (sign - origin + 12) % 12 + 1;
+    return (venusAnchor ? [1,5,7,9].includes(house) : house === 1)
+      ? [`${anchor} கிரகத்திலிருந்து ${house}ஆம் இடத்தில் ${planet}. ${reading}`] : [];
+  });
 }
 
 type RelativePlacement = [planet: string, countedFrom: string, house: number];
@@ -80,6 +116,20 @@ type RelativeRule = {
 
 // The anchor matters: "second from Saturn" is directional even across Pisces.
 const relativeRules: RelativeRule[] = [
+  {source:'bnn', pdfPage:35, houses:[['சூரியன்','சுக்கிரன்',2],['புதன்','சுக்கிரன்',2]], signs:{'சுக்கிரன்':10}, reading:'அரசு சார்ந்த பொறுப்புகளில் முன்னேற வாய்ப்பு அமையலாம்.'},
+  {source:'bnn', pdfPage:56, houses:[['குரு','சூரியன்',7],['சனி','சூரியன்',7]], reading:'தந்தையின் தொழில் மருந்துப் பொருட்கள் சார்ந்த நிறுவனத்துடன் தொடர்புடையதாக அமையலாம்.'},
+  {source:'bnn', pdfPage:116, houses:[['சந்திரன்','சனி',1]], reading:'சொந்த ஊரிலிருந்து தொலைவில் வேலை செய்யும் வாய்ப்பு அமையலாம்.'},
+  {source:'bnn', pdfPage:116, houses:[['செவ்வாய்','புதன்',1],['சுக்கிரன்','புதன்',1],['கேது','புதன்',1]], signs:{'புதன்':3}, reading:'அறிவைப் பயன்படுத்துவதிலும் பலருடன் நட்பு ஏற்படுத்துவதிலும் திறமை வெளிப்படலாம்.'},
+  {source:'bnn', pdfPage:206, houses:[['குரு','சனி',2]], reading:'தொழிலில் கூடுதல் பொறுப்பு ஏற்கும் வாய்ப்பு வரலாம்.'},
+  {source:'bnn', pdfPage:316, houses:[['சூரியன்','சனி',1],['புதன்','சனி',2]], signs:{'சூரியன்':0}, reading:'அரசு அங்கீகாரம் பெற்ற வணிக நிறுவனத்தில் பணி அமையலாம்.'},
+  {source:'bnn', pdfPage:368, houses:[['புதன்','சூரியன்',2],['சுக்கிரன்','சூரியன்',2]], reading:'தந்தைக்கு வணிகத்தின் மூலம் வருமான வாய்ப்பு அமையலாம்.'},
+  {source:'bnn', pdfPage:372, houses:[['புதன்','சனி',1],['சந்திரன்','சனி',7]], signs:{'சனி':2}, reading:'கல்வி நிறுவனங்களுக்குப் பொருட்கள் அல்லது சேவைகள் வழங்கும் பணியில் ஈடுபடலாம்.'},
+  {source:'bnn', pdfPage:372, houses:[['சனி','குரு',1],['சந்திரன்','குரு',1]], signs:{'குரு':0}, reading:'ஆன்மிகக் கருத்துகளைப் பிறருக்குக் கற்பிப்பதில் ஆர்வம் அமையலாம்.'},
+  { source:'bnn', pdfPage:33, houses:[['சந்திரன்','குரு',6],['சுக்கிரன்','குரு',11]], reading:'வாகன வசதி மற்றும் பொருளாதார வாய்ப்புகள் அமையலாம்.' },
+  { source:'bnn', pdfPage:73, houses:[['புதன்','சூரியன்',1],['குரு','சூரியன்',1],['கேது','சூரியன்',1]], signs:{'சூரியன்':5}, reading:'உயர்கல்வி நிறுவனத்தில் பணி அமையலாம்.' },
+  { source:'bnn', pdfPage:115, houses:[['சுக்கிரன்','செவ்வாய்',12]], reading:'திருமணப் பேச்சுகள் முடிவுக்கு வர கூடுதல் காலம் தேவைப்படலாம்.' },
+  { source:'bnn', pdfPage:187, houses:[['சனி','குரு',1],['புதன்','குரு',3],['சூரியன்','புதன்',1],['சுக்கிரன்','குரு',4]], signs:{'குரு':1}, reading:'அரசு சார்ந்த நிதிப் பணியில் ஈடுபாடு வரலாம்.' },
+  { source:'bnn', pdfPage:239, houses:[['சுக்கிரன்','சூரியன்',1],['கேது','சூரியன்',1]], reading:'தந்தையின் தொழிலில் அரசு சார்ந்த தொடர்பு இருக்கலாம்.' },
   // Planetary friendships and work interruptions, Core PDF pp.18–24.
   { source:'core', pdfPage:24, houses:[['சூரியன்','புதன்',1]], reading:'அறிவையும் தனிப்பட்ட நோக்கத்தையும் இணைத்து முடிவெடுப்பதில் கவனம் செலுத்தக்கூடும்.' },
   { source:'core', pdfPage:24, houses:[['சுக்கிரன்','புதன்',1]], reading:'அறிவைப் பொருளாதாரத் திட்டமிடுதலில் பயன்படுத்தும் ஆர்வம் அமையலாம்.' },

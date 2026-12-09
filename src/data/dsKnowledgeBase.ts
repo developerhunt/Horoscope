@@ -310,7 +310,8 @@ export function evaluatePremiumChart(
   gender: string = 'ஆண்',
   mode: 'dasa' | 'bhukti' = 'dasa',
   age: number = 30,
-  userDob?: string
+  userDob?: string,
+  mandiSign?: number
 ): Record<string, DSPredictionItem> {
   const getP = (name: string): DSPlanetPosition | undefined =>
     positions.find(p => p.name === name || p.name.includes(name));
@@ -568,7 +569,8 @@ export function evaluatePremiumChart(
     const isSaturnAspectingMars = (saturn && mars) ? checkPlanetaryAspect(saturn.sign, mars.sign, 'சனி') : false;
     const isMarsConjunctKetu = (mars && ketu) ? mars.sign === ketu.sign : false;
     const isMarsInDusthana = mars ? isDusthana(activeLagna, mars.sign) : false;
-    const isMarriageDelayed = (isSaturnAspectingMars || isMarsConjunctKetu || isMarsInDusthana) && !isMarriageDenial;
+    const mandiWithMars = mars !== undefined && mars.sign === mandiSign;
+    const isMarriageDelayed = (mandiWithMars || isSaturnAspectingMars || isMarsConjunctKetu || isMarsInDusthana) && !isMarriageDenial;
 
     // Rule C: SEPARATION / DIVORCE (குடும்ப பிரிவினை / மனஸ்தாபம் - Pages 27-31)
     // Check if 2nd Lord is conjunct 6th/8th Lord AND Ketu
@@ -643,8 +645,11 @@ export function evaluatePremiumChart(
     } else if (isMarriageDelayed && !isHistoricalMarriage) {
       marTitle = 'திருமண தாமத யோகம் & வரன் காலம் (Delayed Marriage & Timing)';
       marStatus = 'caution';
-      marSummary = `செவ்வாய் மீது சனி பார்வை அல்லது கேது/மறைவு தொடர்பு உள்ளதால் திருமணம் தாமதத்திற்குப் பிறகே (30 முதல் 35+ வயதிற்கு மேல்) நன்முறையில் நடக்கும். உங்களுக்கு திருமணம் நடைபெறும் உத்தேச காலம்: ${marTiming.window}.`;
-      marSignals.push('செவ்வாய்-சனி பார்வை அல்லது கேது தொடர்பு: திருமணம் தாமத அமைப்பு');
+      const contacts = [
+        mandiWithMars && 'மாந்தியுடன் சேர்க்கை', isSaturnAspectingMars && 'சனியின் பார்வை',
+        isMarsConjunctKetu && 'கேதுவுடன் சேர்க்கை', isMarsInDusthana && 'மறைவு வீட்டில் இருப்பது'
+      ].filter(Boolean).join(', ');
+      marSummary = `செவ்வாயின் நிலை (${contacts}) திருமணப் பேச்சில் தாமதத்தைக் குறிக்கலாம். காலக் குறிப்பு: ${marTiming.window}.`;
       marSignals.push(`7-ஆம் களத்திர ஸ்தானாதிபதி: ${lord7Name} (${SIGN_NAMES_TAMIL[lord7Sign]})`);
       if (isLoveMarriage) marSignals.push('காதல் திருமண யோகம்: புதன் + 5, 7 அதிபதிகள் தொடர்பு');
       if (isInterCaste) marSignals.push('மாற்று மதம்/வகுப்பு தொடர்பு: 2/7-ல் ராகு/கேது சேர்க்கை');
@@ -684,6 +689,10 @@ export function evaluatePremiumChart(
       );
     }
 
+    if (mandiWithMars) {
+      marSignals.push(`செவ்வாயும் மாந்தியும் ${SIGN_NAMES_TAMIL[mandiSign!]} ராசியில் இணைந்துள்ளனர்.`);
+      matchedRules.push({ruleId:'DS-MAR-MANDI', title:'செவ்வாய்–மாந்தி தொடர்பு',sourcePage:22,section:'திருமணம்'});
+    }
     results['marriage'] = {
       category: 'marriage',
       title: marTitle,

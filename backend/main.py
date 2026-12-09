@@ -487,8 +487,9 @@ def solar_birth_details(utc, lat, lon, zone):
     sun_up = almanac.sunrise_sunset(kernel, wgs84.latlon(lat, lon))
     is_day = bool(sun_up(ts.from_datetime(utc)))
     try:
-        times, states = almanac.find_discrete(ts.from_datetime(utc - timedelta(hours=48)),
-                                              ts.from_datetime(utc + timedelta(hours=48)), sun_up)
+        day_start = utc.replace(hour=0, minute=0, second=0, microsecond=0)
+        times, states = almanac.find_discrete(ts.from_datetime(day_start - timedelta(days=2)),
+                                              ts.from_datetime(day_start + timedelta(days=3)), sun_up)
     except EphemerisRangeError:
         return "கணிக்க இயலவில்லை", is_day, []
     events = list(zip(times.utc_datetime(), states))
@@ -1027,12 +1028,17 @@ def generate_horoscope_endpoint(payload: HoroscopeInput):
         sarvashtakavarga_bindus = ashtakavarga_data["sarvashtakavarga"]
 
         # Step 6: Rasi Chart & Navamsam Chart (4x4 Grid Boxes)
+        sunrise, is_day_birth, upagrahas_list = solar_birth_details(utc, lat_val, lon_val, zone)
+        chart_points = raw_planets + [
+            {"name": point["nameTamil"], "abbr": point["nameTamil"], "rawLon": point["rawLongitude"], "isRetrograde": False}
+            for point in upagrahas_list if point["nameEnglish"] == "Mandi"
+        ]
         rasi_chart: List[ZodiacBox] = []
         for s in range(12):
             planets_in_s = []
             if lagna_sign == s:
                 planets_in_s.append("லக்")
-            for p in raw_planets:
+            for p in chart_points:
                 if p["name"] != "லக்னம்" and (int(p["rawLon"] // 30) % 12) == s:
                     retro_tag = "(வ)" if p["isRetrograde"] else ""
                     planets_in_s.append(f"{p['abbr']}{retro_tag}")
@@ -1052,7 +1058,7 @@ def generate_horoscope_endpoint(payload: HoroscopeInput):
             nav_planets_in_s = []
             if lagna_nav_sign == s:
                 nav_planets_in_s.append("லக்")
-            for p in raw_planets:
+            for p in chart_points:
                 if p["name"] != "லக்னம்" and get_navamsam_sign(p["rawLon"]) == s:
                     retro_tag = "(வ)" if p["isRetrograde"] else ""
                     nav_planets_in_s.append(f"{p['abbr']}{retro_tag}")
@@ -1066,13 +1072,10 @@ def generate_horoscope_endpoint(payload: HoroscopeInput):
             ))
 
         # Step 7: All Divisional Charts (D1 to D60)
-        divisional_charts = generate_all_divisional_charts(raw_planets, lagna_raw_lon)
+        divisional_charts = generate_all_divisional_charts(chart_points, lagna_raw_lon)
 
         # Step 8: Jaimini Karakas (7-Karaka System)
         jaimini_karakas = calculate_jaimini_karakas(raw_planets)
-
-        # Step 9: Upagrahas (Mandi & Gulika)
-        sunrise, is_day_birth, upagrahas_list = solar_birth_details(utc, lat_val, lon_val, zone)
 
         shadbala_data = calculate_shadbala(
             raw_planets=raw_planets,

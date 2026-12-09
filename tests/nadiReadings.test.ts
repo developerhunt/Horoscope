@@ -31,7 +31,7 @@ test('the two displayed book sections follow their own natal conditions and tran
   const chart = [
     {name:'புதன்', sign:1}, {name:'சூரியன்', sign:1}, {name:'குரு', sign:7}
   ];
-  const [core,bhrigu] = readNadiBooks(chart, false, ['கோச்சாரப் பலன்']);
+  const [core,bhrigu] = readNadiBooks(chart, undefined, ['கோச்சாரப் பலன்']);
   assert.ok(core.predictions.some(s => s.includes('தனிப்பட்ட நோக்கத்தையும்')));
   assert.ok(bhrigu.predictions.some(s => s.includes('முறையான கல்வி')));
   assert.ok(bhrigu.predictions.includes('கோச்சாரப் பலன்'));
@@ -39,4 +39,14 @@ test('the two displayed book sections follow their own natal conditions and tran
   const [moved] = readNadiBooks([chart[0], {...chart[1], sign:2}, chart[2]]);
   assert.ok(!moved.predictions.some(s => s.includes('தனிப்பட்ட நோக்கத்தையும்')));
   assert.deepEqual(readNadiBooks([]).map(b => b.predictions), [[],[]]);
+});
+
+test('partner readings preserve the source-specific anchor, aspect and chart context', () => {
+  const read = (offset: number, adult?: 'ஆண்' | 'பெண்') => readNadiBooks([
+    {name:'சுக்கிரன்',sign:11}, {name:'புதன்',sign:(11+offset)%12}
+  ], adult)[0].predictions.join(' ');
+  assert.match(read(6,'ஆண்'),/பேச்சுத்திறனால்/);
+  assert.doesNotMatch(read(1,'ஆண்'),/பேச்சுத்திறனால்/);
+  assert.doesNotMatch(read(6),/பேச்சுத்திறனால்/);
+  assert.doesNotMatch(read(6,'பெண்'),/பேச்சுத்திறனால்/);
 });

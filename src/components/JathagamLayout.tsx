@@ -61,7 +61,7 @@ export const JathagamLayout: React.FC<JathagamLayoutProps> = ({
               முழுமையான திருக்கணித ஜாதக அறிக்கை (Full Multi-Page Vedic Report)
             </h2>
             <p className="text-[11px] text-stone-700 font-sans">
-              A4 அறிக்கை • கட்டங்கள், வர்க்கங்கள், அஷ்டகவர்க்கம், ஷட்பலம் & D.S. ஆஸ்ட்ரோ பலன்கள்
+              A4 அறிக்கை • கட்டங்கள், வர்க்கங்கள், அஷ்டகவர்க்கம், ஷட்பலம், நாடி & D.S. ஆஸ்ட்ரோ பலன்கள்
             </p>
           </div>
         </div>
@@ -107,6 +107,16 @@ export const JathagamLayout: React.FC<JathagamLayoutProps> = ({
               </div>
             </div>
           </div>
+
+          <section aria-label="நாடி பலன்கள் சுருக்கம்" className="my-3 grid gap-2 sm:grid-cols-2">
+            {data.nadiBooks?.map(book => <div key={book.book} className="border border-amber-900/35 bg-[#FFFDF7] p-3">
+              <h2 className="text-sm font-bold text-amber-950">
+                <a href={'#palan-' + book.book} className="underline">{book.title}</a>
+              </h2>
+              <p className="mt-2 text-xs leading-relaxed">{book.predictions[0] ?? 'இந்த ஜாதகத்தில் பதிவுசெய்த சிறப்புப் பலன் விதிகள் பொருந்தவில்லை.'}</p>
+            </div>)}
+            <a href="#ds-predictions-dashboard" className="text-xs font-bold text-amber-900 underline">D.S. Astro பலன்கள்</a>
+          </section>
 
           {/* Section 1: Basic Details (2-Column Balanced HTML Table) */}
           <div className="my-1.5 border border-neutral-900 bg-[#FFFDF7] shadow-xs">
@@ -190,17 +200,6 @@ export const JathagamLayout: React.FC<JathagamLayoutProps> = ({
               </div>
             </div>
           </div>
-
-          {data.nadiBooks?.map(book => (
-            <section key={book.book} data-nadi-book={book.book} className="my-2 border border-stone-400/40 bg-[#FFFDF7]">
-              <h2 className="bg-[#EFE6CE] px-3 py-2 text-sm font-bold text-amber-950">{book.title}</h2>
-              <div className="space-y-2 p-3 text-xs leading-relaxed">
-                <p className="text-stone-700">{book.evidence}</p>
-                {book.predictions.length ? book.predictions.map(line => <p key={line}>{line}</p>) :
-                  <p>இந்த ஜாதகத்தில் பதிவுசெய்த சிறப்புப் பலன் விதிகள் பொருந்தவில்லை.</p>}
-              </div>
-            </section>
-          ))}
 
           {/* Section 2: Split Tables (Planetary Degrees & Dasa-Bhukti Timelines) */}
           <div className="my-1.5">
@@ -360,6 +359,9 @@ export const JathagamLayout: React.FC<JathagamLayoutProps> = ({
                 <span>D.S. ஆஸ்ட்ரோ சிஸ்டம் முதன்மைப் பலன்கள் (Key Predictions Summary)</span>
               </div>
 
+              <div className="flex flex-wrap gap-3 text-xs font-bold text-amber-900">
+                {data.nadiBooks?.map(book => <a key={book.book} href={'#palan-' + book.book} className="underline">{book.title}</a>)}
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10px]">
                 {printableDSPredictions.slice(0, 6).map((pred, pIdx) => (
                   <div
@@ -399,6 +401,23 @@ export const JathagamLayout: React.FC<JathagamLayoutProps> = ({
           id="ds-astro-system-predictions-container"
           className="w-full space-y-6 mt-4 no-print"
         >
+          <section aria-label="நாடி நூல் பலன்கள்" className="space-y-4">
+            <h2 className="text-lg font-bold text-amber-950">உங்கள் நாடி ஜாதகப் பலன்கள்</h2>
+            {data.nadiBooks?.map(book => (
+              <article key={book.book} id={'palan-' + book.book} data-nadi-book={book.book}
+                className="scroll-mt-28 border border-amber-900/40 bg-[#FFFDF7]">
+                <h3 className="bg-[#EFE6CE] px-4 py-3 font-bold text-amber-950">{book.title}</h3>
+                <div className="space-y-3 p-4 text-sm leading-relaxed text-stone-900">
+                  {book.predictions.length ? <ul className="list-disc space-y-2 ps-5">
+                    {book.predictions.map(line => <li key={line}>{line}</li>)}
+                  </ul> : <p>இந்த ஜாதகத்தில் பதிவுசெய்த சிறப்புப் பலன் விதிகள் பொருந்தவில்லை.</p>}
+                  {book.evidence && <details><summary className="cursor-pointer text-amber-900">கிரக அமைப்பைப் பார்க்க</summary>
+                    <p className="mt-2">{book.evidence}</p></details>}
+                </div>
+              </article>
+            ))}
+          </section>
+
           {/* Advanced Vedic Insights Card (Nadi & D.S. Astro System) */}
           {(nadiAnalysis || dsSystem || (specialPredictions && specialPredictions.length > 0)) && (
             <div className="bg-[#FFFDF5] border border-stone-400/30 rounded-xs p-4 shadow-xs text-neutral-900 font-tamil">

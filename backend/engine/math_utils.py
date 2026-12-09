@@ -354,7 +354,7 @@ def format_upagrahas(mandi_lon: float, gulika_lon: float) -> List[Dict[str, Any]
         {
             "nameTamil": "மாந்தி",
             "nameEnglish": "Mandi",
-            "rawLongitude": round(mandi_lon, 4),
+            "rawLongitude": mandi_lon,
             "degreeFormatted": format_degree_dms(mandi_lon % 30.0),
             "signIndex": mandi_sign,
             "signTamil": RASI_NAMES_TAMIL[mandi_sign],

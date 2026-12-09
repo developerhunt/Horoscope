@@ -13,6 +13,18 @@ class BirthChartTests(unittest.TestCase):
     def chart(self, data):
         return main.generate_horoscope_endpoint(main.HoroscopeInput(**data))
 
+    def test_mandi_in_chart_boxes_only(self):
+        for case in CASES:
+            chart = self.chart(case["input"]).model_dump()
+            point = next(p for p in chart["upagrahas"] if p["nameEnglish"] == "Mandi")
+            lon = point["rawLongitude"]
+            for div, boxes in [(1, chart["rasiChart"]), (9, chart["navamsamChart"])] + [
+                (d["division"], d["boxes"]) for d in chart["divisionalCharts"].values()
+            ]:
+                self.assertEqual([b["id"] for b in boxes if "மாந்தி" in b["planets"]],
+                                 [main.calculate_divisional_sign(lon, div)])
+            self.assertFalse(any(p["planet"] == "மாந்தி" for p in chart["planetaryDegrees"]))
+
     def test_reference_charts(self):
         for case in CASES:
             with self.subTest(case=case["input"]):

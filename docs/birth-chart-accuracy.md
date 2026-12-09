@@ -15,3 +15,8 @@ Reference positions use PySwissEph 2.10.3.2, Moshier, Lahiri sidereal mode, geoc
 Install backend/requirements.txt and run python -m unittest discover -s backend/tests from the repository root. The fixtures include both node modes. Tests cover coordinates, UTC, sign, nakshatra, pada, D9, Moon-based birth dasa balance, DST gaps and overlaps, invalid dates, and unavailable ephemeris. The tested precision applies to the listed cases. Historical timezone-border changes and other epochs need further fixtures.
 
 Deploy the FastAPI service behind /api/v1/generate-horoscope for chart generation. The DE421 kernel ships with the Python dependencies. Quick star-based porutham works locally. Ambiguous or nonexistent local times return a validation error.
+
+
+### Mandi on the chart
+
+The report uses the local sunrise/sunset interval surrounding birth and the weekday at its start. Gulika uses the ascendant at the beginning of Saturn's eighth and Mandi uses the midpoint. This is also the convention in the `gulika_longitude` and `maandi_longitude` functions of [PyJHora 5.0.6](https://pypi.org/project/PyJHora/5.0.6/). Traditions can use different conventions. The same sidereal longitude supplies the Rasi chart, divisional charts and PDF. When the interval cannot be established, the report omits the point. Graha strength and dasha calculations retain their original set of planets.

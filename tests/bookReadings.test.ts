@@ -104,3 +104,12 @@ test('Venus pair readings require the actual conjunction and an adult chart', ()
   assert.equal(read(95, 25), undefined);
   assert.equal(read(65, 17), undefined);
 });
+
+test('the DS Mars–Mandi signal needs the computed point in the same natal sign', () => {
+  const positions = [planet('செவ்வாய்', 75),planet('சனி',305),planet('சுக்கிரன்',98)];
+  const matches = (sign?: number) => evaluatePremiumChart(positions, {dasaLord:'சனி'},
+    3, undefined, 'ஆண்', 'dasa', 28, undefined, sign).marriage.matchedRules.some(r => r.ruleId === 'DS-MAR-MANDI');
+  assert.ok(matches(2));
+  assert.ok(!matches(3));
+  assert.ok(!matches());
+});
