@@ -1,0 +1,929 @@
+book	pdf_page	extracted_words	chart_numbers_visible_in_text	known_runtime_reference
+ds	1	24		
+ds	2	195		
+ds	3	206		
+ds	4	215		
+ds	5	220		
+ds	6	29		
+ds	7	154		
+ds	8	190		
+ds	9	225		
+ds	10	164		
+ds	11	197		
+ds	12	186		
+ds	13	190		
+ds	14	212		
+ds	15	245		
+ds	16	135		
+ds	17	82		
+ds	18	123		
+ds	19	72		
+ds	20	112		
+ds	21	102		
+ds	22	108		
+ds	23	231		
+ds	24	229		educationReadings
+ds	25	180		educationReadings
+ds	26	191		educationReadings
+ds	27	228		
+ds	28	261		
+ds	29	216		
+ds	30	178		
+ds	31	204		
+ds	32	243		
+ds	33	217		
+ds	34	111		exchangeReadings
+ds	35	185		exchangeReadings
+ds	36	178		DS-MAR-LOVE
+ds	37	212		
+ds	38	233		
+ds	39	182		
+ds	40	208		
+ds	41	243		
+ds	42	176		
+ds	43	150		
+ds	44	200		
+ds	45	224		
+ds	46	186		
+ds	47	220		
+ds	48	187		
+ds	49	244		
+ds	50	220		
+ds	51	187		
+ds	52	175		
+ds	53	176		DS-FIN
+ds	54	197		DS-FIN
+ds	55	174		
+ds	56	180		
+ds	57	215		
+ds	58	217		
+ds	59	211		
+ds	60	216		
+ds	61	262		
+ds	62	205		
+ds	63	209		
+ds	64	219		
+ds	65	188		
+ds	66	231		
+ds	67	222		
+ds	68	202		
+ds	69	179		
+ds	70	75		
+ds	71	208		
+ds	72	236		
+ds	73	233		
+ds	74	193		
+ds	75	210		
+ds	76	164		
+ds	77	137		
+ds	78	74		
+ds	79	195		
+ds	80	223		
+ds	81	233		
+ds	82	245		
+ds	83	249		
+ds	84	226		
+ds	85	249		
+ds	86	181		
+ds	87	167		
+ds	88	181		
+ds	89	231		
+ds	90	211		
+ds	91	246		
+ds	92	182		
+ds	93	232		
+ds	94	247		DS-PUN-LAND,DS-PUN-WEALTH
+ds	95	216		DS-PUN-LAND,DS-PUN-WEALTH
+ds	96	179		
+ds	97	229		
+ds	98	219		
+ds	99	183		
+ds	100	167		
+ds	101	138		
+ds	102	193		
+ds	103	192		
+ds	104	273		
+ds	105	190		
+ds	106	201		
+ds	107	235		
+ds	108	198		
+ds	109	215		
+ds	110	205		
+ds	111	212		
+ds	112	205		
+ds	113	242		
+ds	114	241		
+ds	115	224		
+ds	116	227		
+ds	117	224		
+ds	118	176		
+ds	119	160		
+ds	120	183		
+ds	121	213		
+ds	122	201		
+ds	123	230		
+ds	124	198		
+ds	125	235		
+ds	126	200		
+ds	127	170		
+ds	128	175		
+ds	129	207		
+ds	130	151		
+ds	131	62		
+core	1	131		
+core	2	270		
+core	3	306		
+core	4	305		
+core	5	307		
+core	6	169		
+core	7	172		
+core	8	93		directionalReadings
+core	9	188		directionalReadings
+core	10	131		directionalReadings
+core	11	262		
+core	12	412		
+core	13	445		
+core	14	408		
+core	15	346		
+core	16	390		
+core	17	396		
+core	18	419		
+core	19	470		
+core	20	458		relativeReadings
+core	21	373		relativeReadings
+core	22	297		
+core	23	266		
+core	24	335		relativeReadings
+core	25	342		
+core	26	389		
+core	27	138		
+core	28	247		
+core	29	205		
+core	30	59		
+core	31	163		
+core	32	189		
+core	33	242		
+core	34	254		
+core	35	181		
+core	36	165		
+core	37	128		
+core	38	233		
+core	39	206		
+core	40	259		
+core	41	274		
+core	42	214		
+core	43	247		
+core	44	216		
+core	45	231		
+core	46	231		
+core	47	259		
+core	48	98		
+core	49	271		
+core	50	168		
+core	51	306		
+core	52	145		
+core	53	238		
+core	54	81		
+core	55	192		
+core	56	264		
+core	57	63		
+core	58	107		
+core	59	349		
+core	60	228		
+core	61	302		
+core	62	69		
+core	63	175		
+core	64	98		
+core	65	191		
+core	66	93		
+core	67	192		
+core	68	171		
+core	69	241		
+core	70	181		
+core	71	78		
+core	72	234		
+core	73	101		
+core	74	104		
+core	75	221		
+core	76	228		
+core	77	94		
+core	78	394		
+core	79	195		
+core	80	52		
+core	81	215		
+core	82	69		
+core	83	223		
+core	84	184		
+core	85	89		
+core	86	216		
+core	87	83		
+core	88	167		
+core	89	171		
+core	90	95		
+core	91	227		
+core	92	90		
+core	93	60		
+core	94	226		
+core	95	170		
+core	96	73		
+core	97	234		
+core	98	82		
+core	99	229		
+core	100	199		
+core	101	0		
+core	102	163		
+core	103	66		
+core	104	283		
+core	105	79		
+core	106	117		
+core	107	54		
+core	108	103		
+core	109	133		
+core	110	60		
+core	111	276		
+core	112	73		
+core	113	228		
+core	114	255		
+core	115	271		
+core	116	220		
+core	117	189		
+core	118	124		
+core	119	250		
+core	120	243		
+core	121	243		
+core	122	157		
+core	123	96		
+core	124	219		
+core	125	132		
+core	126	92		
+core	127	424		
+core	128	212		
+core	129	302		
+core	130	183		
+core	131	209		
+core	132	191		
+core	133	96		
+core	134	253		
+core	135	224		
+core	136	184		
+core	137	111		
+core	138	385		
+core	139	250		
+core	140	362		
+core	141	430		
+core	142	357		
+core	143	233		
+core	144	134		
+core	145	239		
+core	146	221		
+core	147	82		
+core	148	109		
+core	149	291		
+core	150	81		
+core	151	109		
+core	152	56		
+core	153	340		
+core	154	398		
+core	155	398		
+core	156	272		
+core	157	331		
+core	158	314		
+core	159	384		
+core	160	308		corePartnerSeries,partnerReadings
+core	161	236		corePartnerSeries,partnerReadings
+core	162	358		corePartnerSeries
+core	163	400		
+core	164	308		
+core	165	293		
+core	166	313		
+core	167	296		
+core	168	313		
+core	169	270		
+core	170	177		
+core	171	346		partnerReadings
+core	172	248		partnerReadings,corePartnerSeries
+core	173	313		corePartnerSeries
+core	174	381		corePartnerSeries
+core	175	289		corePartnerSeries
+core	176	224		corePartnerSeries
+core	177	255		corePartnerSeries
+core	178	288		corePartnerSeries
+core	179	255		corePartnerSeries
+core	180	285		corePartnerSeries
+core	181	348		
+core	182	331		
+core	183	382		
+core	184	297		
+core	185	86		
+core	186	220		
+core	187	397		
+core	188	204		
+core	189	395		
+core	190	203		
+core	191	226		
+core	192	171		
+core	193	193		
+core	194	234		
+core	195	368		
+core	196	233		
+core	197	228		
+core	198	199		
+core	199	236		
+core	200	188		
+core	201	279		
+core	202	241		
+core	203	185		
+core	204	409		
+core	205	256		
+core	206	298		
+core	207	218		
+core	208	260		
+core	209	245		
+core	210	143		
+core	211	214		partnerCareer
+core	212	255		partnerCareer
+core	213	310		partnerCareer
+core	214	349		partnerCareer
+core	215	216		partnerCareer
+core	216	232		partnerCareer
+core	217	273		partnerCareer
+core	218	236		partnerCareer
+core	219	216		partnerCareer
+core	220	284		partnerCareer
+core	221	175		
+core	222	208		
+core	223	335		
+core	224	233		
+core	225	248		
+core	226	94		
+core	227	255		corePartnerSeries
+core	228	239		corePartnerSeries
+core	229	278		corePartnerSeries
+core	230	312		corePartnerSeries
+core	231	304		corePartnerSeries
+core	232	295		corePartnerSeries
+core	233	266		corePartnerSeries
+core	234	200		corePartnerSeries
+core	235	146		
+core	236	137		
+core	237	376		
+core	238	227		
+core	239	341		
+core	240	256		
+core	241	281		
+core	242	316		
+core	243	259		
+core	244	328		
+core	245	467		
+core	246	475		
+core	247	290		relativeReadings
+core	248	268		
+core	249	375		
+core	250	375		
+core	251	377		
+core	252	206		
+core	253	383		
+core	254	248		
+core	255	384		
+core	256	429		
+core	257	428		
+core	258	259		
+core	259	415		
+core	260	411		
+core	261	167		
+core	262	273		
+core	263	199		
+core	264	191		
+core	265	271		
+core	266	429		
+core	267	258		
+core	268	472		
+core	269	248		
+core	270	292		
+core	271	243		
+core	272	237		
+core	273	249		
+core	274	337		
+core	275	271		
+core	276	253		
+core	277	264		
+core	278	399		
+core	279	229		
+core	280	238		
+core	281	358		
+core	282	263		relativeReadings
+core	283	234		
+core	284	211		
+core	285	367		
+core	286	222		
+core	287	364		
+core	288	238		
+core	289	242		
+core	290	207		
+core	291	311		
+core	292	312		
+core	293	229		
+core	294	193		
+core	295	253		
+core	296	193		
+core	297	185		
+core	298	435		
+core	299	263		
+core	300	341		
+core	301	288		
+core	302	388		
+core	303	223		
+core	304	103		
+core	305	365		
+core	306	242		
+core	307	257		
+core	308	247		
+core	309	308		
+core	310	168		
+core	311	172		
+core	312	214		
+core	313	214		
+core	314	348		
+core	315	239		
+core	316	205		
+core	317	220		
+core	318	228		
+core	319	191		
+core	320	215		
+core	321	218		
+core	322	230		
+core	323	350		
+core	324	236		relativeReadings
+core	325	223		relativeReadings
+core	326	248		
+core	327	379		
+core	328	257		
+core	329	231		
+core	330	201		
+core	331	146		
+core	332	155		
+core	333	191		
+core	334	165		
+core	335	147		
+core	336	248		
+core	337	265		
+core	338	195		
+core	339	390		
+core	340	331		
+core	341	214		
+core	342	351		
+core	343	380		
+core	344	335		
+core	345	230		
+core	346	402		
+core	347	340		
+core	348	322		
+core	349	224		
+core	350	238		
+core	351	213		
+core	352	224		
+core	353	357		
+core	354	318		
+core	355	296		
+core	356	269		relativeReadings
+core	357	139		
+core	358	15		
+core	359	304		
+core	360	430		
+core	361	352		
+core	362	264		
+core	363	267		
+core	364	218		
+core	365	308		
+core	366	280		
+core	367	296		
+core	368	244		
+core	369	251		
+core	370	257		
+core	371	260		
+core	372	270		
+core	373	293		
+core	374	315		
+core	375	400		
+core	376	318		
+core	377	274		
+core	378	319		
+core	379	515		
+core	380	254		
+core	381	272		
+core	382	460		
+core	383	288		
+core	384	250		
+core	385	246		
+core	386	483		
+core	387	243		
+core	388	223		
+core	389	240		
+core	390	262		
+core	391	299		
+core	392	285		
+core	393	361		
+core	394	310		
+core	395	226		
+core	396	293		
+core	397	217		relativeReadings
+core	398	183		
+core	399	300		relativeReadings
+core	400	213		
+core	401	241		
+core	402	174		
+core	403	226		
+core	404	266		
+core	405	275		
+core	406	273		
+core	407	239		
+core	408	234		
+bnn	1	71		
+bnn	2	343		readNadiBooks
+bnn	3	293		readNadiBooks
+bnn	4	216	1	
+bnn	5	63		
+bnn	6	405		relativeReadings
+bnn	7	392		
+bnn	8	388		relativeReadings
+bnn	9	383		
+bnn	10	273	2	
+bnn	11	338		
+bnn	12	216	3,4	
+bnn	13	230	5,6	
+bnn	14	387	7	
+bnn	15	314	8	
+bnn	16	202	9	
+bnn	17	264	11	
+bnn	18	242	12	
+bnn	19	270	14,15	
+bnn	20	219		
+bnn	21	292	16	relativeReadings
+bnn	22	139	18	
+bnn	23	278	19,20	
+bnn	24	357	21	
+bnn	25	262	22,23	
+bnn	26	69	24	
+bnn	27	298	25,26	
+bnn	28	314	27	
+bnn	29	253	28,29,30	
+bnn	30	328	31,32	
+bnn	31	66		
+bnn	32	291	33,34	
+bnn	33	311	35,36	relativeReadings
+bnn	34	310	37,38	
+bnn	35	73	39	relativeReadings
+bnn	36	304	40	
+bnn	37	351	41	relativeReadings
+bnn	38	327	42	
+bnn	39	379	43	
+bnn	40	310	44	
+bnn	41	361	45	
+bnn	42	271	46,47	
+bnn	43	385	48	
+bnn	44	332	49,50	relativeReadings
+bnn	45	289	51,52	
+bnn	46	328	53	
+bnn	47	302	54,55	
+bnn	48	323	56,57	
+bnn	49	219	58,59	
+bnn	50	368	60	
+bnn	51	289	61	
+bnn	52	307	63	
+bnn	53	260	64,65	
+bnn	54	236	66,67	
+bnn	55	293	68	
+bnn	56	312	69	relativeReadings
+bnn	57	304	70	
+bnn	58	345	71	
+bnn	59	246	72,73	
+bnn	60	326	74	
+bnn	61	278	75,76	
+bnn	62	292	77,78	
+bnn	63	344	79	relativeReadings
+bnn	64	309	80,81	relativeReadings
+bnn	65	263	82,83	
+bnn	66	330	84	
+bnn	67	229	85,86	
+bnn	68	125	87	
+bnn	69	295	88,89	
+bnn	70	251	90,91	
+bnn	71	247	92,93	
+bnn	72	262	94,95	
+bnn	73	253	96,97	relativeReadings
+bnn	74	186	98	
+bnn	75	398		
+bnn	76	280	99,100	
+bnn	77	242	101,102	
+bnn	78	269	103,104	
+bnn	79	265	105	
+bnn	80	322	107,108	
+bnn	81	290	109	relativeReadings
+bnn	82	334	110,111	
+bnn	83	358	112	
+bnn	84	312	113,114	
+bnn	85	318	115,116	
+bnn	86	341	117	
+bnn	87	290	118,119	
+bnn	88	300	120	
+bnn	89	391	121	
+bnn	90	266	122,123	
+bnn	91	138	124	relativeReadings
+bnn	92	293	125	
+bnn	93	284	126,127	
+bnn	94	233	128	
+bnn	95	221	129,130	
+bnn	96	303	131	
+bnn	97	359	132	
+bnn	98	251	133,134	
+bnn	99	116		
+bnn	100	380		
+bnn	101	336	136	
+bnn	102	290	137,138	
+bnn	103	299	139	
+bnn	104	397		
+bnn	105	344	140	
+bnn	106	285	141	
+bnn	107	259	142	
+bnn	108	283	143	
+bnn	109	253	144,145	
+bnn	110	304	146	
+bnn	111	349	147	
+bnn	112	327	148	
+bnn	113	270	149,150	
+bnn	114	327	151	
+bnn	115	292	152	relativeReadings
+bnn	116	345	153	relativeReadings
+bnn	117	222	154,155	
+bnn	118	258	156,157	
+bnn	119	287	158,159	
+bnn	120	271	160,161	
+bnn	121	393	162	
+bnn	122	303	163	
+bnn	123	449		
+bnn	124	242	164,165	
+bnn	125	291	166,167	
+bnn	126	357	168	
+bnn	127	310	169,170	
+bnn	128	332	171	
+bnn	129	251	172,173	
+bnn	130	383	174	
+bnn	131	237	175,176	
+bnn	132	325	177	
+bnn	133	227	178,179,180	
+bnn	134	299	181,182	
+bnn	135	338	183	
+bnn	136	350	184	
+bnn	137	324	185,186	
+bnn	138	256	187	relativeReadings
+bnn	139	295	188,189	
+bnn	140	305	190	
+bnn	141	122	191	relativeReadings
+bnn	142	296	192	
+bnn	143	252	193,194	
+bnn	144	337	195	relativeReadings
+bnn	145	320	196	
+bnn	146	289		
+bnn	147	386		
+bnn	148	330	197	
+bnn	149	332	198,199	
+bnn	150	289	200	
+bnn	151	304	201	
+bnn	152	303	202	
+bnn	153	409		relativeReadings
+bnn	154	340	203	
+bnn	155	362	204	
+bnn	156	308	205,206	
+bnn	157	278	207	
+bnn	158	83		
+bnn	159	320	208	
+bnn	160	349	209	relativeReadings
+bnn	161	234	210,211	
+bnn	162	342	212	
+bnn	163	264		
+bnn	164	303	213	
+bnn	165	279	214,215	
+bnn	166	278	216	
+bnn	167	297	217	
+bnn	168	348	218	
+bnn	169	288	219,220	
+bnn	170	308	221	
+bnn	171	388	222	
+bnn	172	327	223	
+bnn	173	316	224	relativeReadings
+bnn	174	293	226	
+bnn	175	292	227,228	
+bnn	176	274	229	
+bnn	177	300	230	
+bnn	178	265	231	relativeReadings
+bnn	179	324	232	
+bnn	180	274	233,234	relativeReadings
+bnn	181	226	235,236	
+bnn	182	283		
+bnn	183	265	237	
+bnn	184	233	238,239	relativeReadings
+bnn	185	330		
+bnn	186	239	240,241	
+bnn	187	127	242	relativeReadings
+bnn	188	330	243	
+bnn	189	399		relativeReadings
+bnn	190	263	244	
+bnn	191	296	245	
+bnn	192	340	246	
+bnn	193	279	247	relativeReadings
+bnn	194	254	248	
+bnn	195	313	249	
+bnn	196	291	250	
+bnn	197	297	251	
+bnn	198	288	252	
+bnn	199	305	253	
+bnn	200	390		
+bnn	201	283	254	
+bnn	202	252	255	
+bnn	203	172		relativeReadings
+bnn	204	370		
+bnn	205	266	256	
+bnn	206	242	257,258	relativeReadings
+bnn	207	255	259,260	
+bnn	208	75		
+bnn	209	272	261	
+bnn	210	228	262,263	
+bnn	211	279	264	
+bnn	212	110		
+bnn	213	280	265	
+bnn	214	291	266	
+bnn	215	410		
+bnn	216	216	267,268	
+bnn	217	277	269	relativeReadings
+bnn	218	294	270	
+bnn	219	327	271	
+bnn	220	153		
+bnn	221	260	272	
+bnn	222	270	273	
+bnn	223	258	274,275	
+bnn	224	257	276	
+bnn	225	280	277	
+bnn	226	331		
+bnn	227	177		
+bnn	228	62		
+bnn	229	262	278	
+bnn	230	230	279	
+bnn	231	159	280,281	
+bnn	232	290	282	
+bnn	233	242	283,284	relativeReadings
+bnn	234	50		
+bnn	235	233	285	
+bnn	236	282	286	
+bnn	237	283	287	
+bnn	238	246	288	
+bnn	239	245	289	relativeReadings
+bnn	240	255	290,291	
+bnn	241	218	292,293	
+bnn	242	274	294	
+bnn	243	266	295,296	
+bnn	244	229	297	
+bnn	245	259	298,299	
+bnn	246	173	300	
+bnn	247	188	301,302	
+bnn	248	174	303,304,305	
+bnn	249	228	306	
+bnn	250	226	307,308,309	
+bnn	251	248	310	
+bnn	252	198	311,312,313	
+bnn	253	152	314,315,316	
+bnn	254	64		
+bnn	255	219	317,318,319	
+bnn	256	198	320	
+bnn	257	157	321	
+bnn	258	123	322,323	
+bnn	259	277	324,325	relativeReadings
+bnn	260	20		
+bnn	261	310	326,327	
+bnn	262	249	328	
+bnn	263	249	329,330	
+bnn	264	81	331	
+bnn	265	206	332,333	
+bnn	266	295	334	
+bnn	267	269	335	
+bnn	268	262	336,337	
+bnn	269	327	338,339	
+bnn	270	294	340,341	
+bnn	271	163	342,343	
+bnn	272	271	344	
+bnn	273	253	345,346	relativeReadings
+bnn	274	189	347	
+bnn	275	210	348,349	
+bnn	276	235	350	
+bnn	277	267	351,352	
+bnn	278	358	353	
+bnn	279	341	354	
+bnn	280	276	355,356	
+bnn	281	247	357,358	
+bnn	282	321	359,360	
+bnn	283	273	361,362	
+bnn	284	253	363,364	
+bnn	285	216	365	
+bnn	286	257	366,367	
+bnn	287	292	368	
+bnn	288	280	369,370	
+bnn	289	290	371,372	
+bnn	290	250	373,374	
+bnn	291	322	375	
+bnn	292	332	376	
+bnn	293	282	377,378	relativeReadings
+bnn	294	337	379,380	
+bnn	295	243	381,382	
+bnn	296	289	383,384	
+bnn	297	255	385,386	
+bnn	298	207	387	
+bnn	299	273	389,390	
+bnn	300	290	391	
+bnn	301	206	392,393	
+bnn	302	281	394	
+bnn	303	271	395,396	
+bnn	304	123	397	relativeReadings
+bnn	305	270	398,399	
+bnn	306	265	400,401	
+bnn	307	233	402,403	
+bnn	308	220	404,405	
+bnn	309	301	406	
+bnn	310	370		
+bnn	311	340		
+bnn	312	354	407	
+bnn	313	276	408	
+bnn	314	312	409	
+bnn	315	264	410	
+bnn	316	263	41,412	relativeReadings
+bnn	317	279	413	
+bnn	318	291	414,415	
+bnn	319	185	416	
+bnn	320	333	417	relativeReadings
+bnn	321	265	418	
+bnn	322	309	419	
+bnn	323	181		
+bnn	324	228	420	
+bnn	325	263	421,422	
+bnn	326	268	423,424	
+bnn	327	290	425	
+bnn	328	287	426	
+bnn	329	319	427	
+bnn	330	202	428,429	
+bnn	331	272	430,431	
+bnn	332	332	432	
+bnn	333	235	433,434	
+bnn	334	129		
+bnn	335	290	435	
+bnn	336	331	436	relativeReadings
+bnn	337	317	437	
+bnn	338	247	438,439	
+bnn	339	339	440	
+bnn	340	290	441	
+bnn	341	293	442,443	
+bnn	342	256	444	
+bnn	343	328	445	
+bnn	344	273	446	
+bnn	345	252	447,448	
+bnn	346	312		
+bnn	347	280	449,450	
+bnn	348	290	451	
+bnn	349	283	452	
+bnn	350	261	453	
+bnn	351	73	454	
+bnn	352	221	455,456	
+bnn	353	194	457,458	
+bnn	354	151	459	
+bnn	355	273	460	
+bnn	356	240	461	
+bnn	357	242	462,463	
+bnn	358	264	464	
+bnn	359	204	465,466	
+bnn	360	280	467,468	
+bnn	361	255	469	relativeReadings
+bnn	362	236	470,471,472	
+bnn	363	259	473,474	
+bnn	364	300	475,476	
+bnn	365	223	477,478	
+bnn	366	160	479	
+bnn	367	244	480	
+bnn	368	243	481,482	relativeReadings
+bnn	369	251	483,484	relativeReadings
+bnn	370	207	485,486	
+bnn	371	190	487,488	
+bnn	372	202	489,490	relativeReadings
+bnn	373	202	491,492	
+bnn	374	252	493,494	
+bnn	375	61	495	
+bnn	376	178	496,497	
+bnn	377	234	498,499	
+bnn	378	291		
+bnn	379	257	500	
+bnn	380	325		
+bnn	381	191		
+bnn	382	296		
+bnn	383	274	501	
+bnn	384	417		
+bnn	385	302		
+bnn	386	263	502	
+bnn	387	279	503	
+bnn	388	394		
+bnn	389	214		

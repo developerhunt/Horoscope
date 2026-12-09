@@ -2037,6 +2037,7 @@ export function calculateHoroscope(input: HoroscopeInput): HoroscopeData {
       name: p.name,
       sign,
       degree: degInSign,
+      starLord: nakInfo.starLord,
       rawLon,
       isRetrograde: p.isRetrograde
     });

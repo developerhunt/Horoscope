@@ -113,3 +113,59 @@ test('the DS Mars–Mandi signal needs the computed point in the same natal sign
   assert.ok(!matches(3));
   assert.ok(!matches());
 });
+
+import { readNadiBooks } from '../src/data/nadiReadings';
+import { exchangeReadings } from '../src/data/dsKnowledgeBase';
+
+test('Core spouse triads preserve degrees, sign order, wraparound and adult context', () => {
+  const read = (a: number,b: number,c: number, adult?: 'ஆண்') => readNadiBooks([
+    planet('சுக்கிரன்',a), planet('சனி',b), planet('புதன்',c)
+  ],adult)[0].predictions.some(s=>s.includes('வங்கி, நிதி அல்லது வணிகப் பணி'));
+  for (const [a,b,c] of [[335,2,31],[335,95,215],[201,205,208]]) assert.ok(read(a,b,c,'ஆண்'));
+  assert.ok(!read(201,208,205,'ஆண்'));
+  assert.ok(!read(201,208,208,'ஆண்'));
+  assert.ok(!read(201,205,208));
+});
+
+test('Bhrigu music example requires both Capricorn Venus and the house from Mercury', () => {
+  const read = (v: number,m: number) => readNadiBooks([planet('சுக்கிரன்',v),planet('புதன்',m)])[1].predictions.join(' ');
+  assert.match(read(280,245),/இசையில்/);
+  assert.doesNotMatch(read(280,212),/இசையில்/);
+  assert.doesNotMatch(read(310,275),/இசையில்/);
+});
+
+test('DS exchanges require reciprocity, distinguish star and sign, and skip self-rulership', () => {
+  const mars = {...planet('செவ்வாய்',32),starLord:'சுக்கிரன்'};
+  const venus = {...planet('சுக்கிரன்',2),starLord:'செவ்வாய்'};
+  assert.equal(exchangeReadings([mars,venus]).length,1);
+  assert.match(exchangeReadings([mars,venus])[0],/ராசி \+ நட்சத்திர/);
+  assert.match(exchangeReadings([mars,{...venus,sign:1}])[0],/\(நட்சத்திர/);
+  assert.deepEqual(exchangeReadings([mars,{...venus,sign:1,starLord:'குரு'}]),[]);
+});
+
+
+test('DS finance follows the actual two rulers, not the invariant interval between house cusps', () => {
+  const ids = (v: number,s: number) => evaluatePremiumChart([
+    planet('சூரியன்',4), planet('சுக்கிரன்',v), planet('சனி',s)
+  ],{dasaLord:'சூரியன்'},0).finance.matchedRules.map(r => r.ruleId);
+  assert.ok(ids(181,182).includes('DS-FIN-002'));
+  assert.ok(!ids(181,231).includes('DS-FIN-002'));
+});
+
+test('late Core example only fires for the specified chart context and all three second-house planets', () => {
+  const chart = [planet('செவ்வாய்',336),planet('குரு',1),planet('புதன்',3),planet('கேது',5)];
+  const has = (rows: typeof chart, adult?: 'ஆண்' | 'பெண்') =>
+    readNadiBooks(rows,adult)[0].predictions.some(s => s.includes('வணிகத்தில் முன்னேற்றமும் ஆன்மிகத்தில்'));
+  assert.ok(has(chart,'பெண்'));
+  assert.ok(!has(chart,'ஆண்'));
+  assert.ok(!has(chart.slice(0,-1),'பெண்'));
+});
+
+test('DS Moon–Saturn material themes require the connection and respect the solar exception', () => {
+  const result = (lon: number,starLord?: string) => evaluatePremiumChart([
+    planet('சூரியன்',4),planet('சந்திரன்',38),{...planet('சனி',lon),starLord}
+  ],{dasaLord:'சூரியன்'},0).finance.matchedRules.some(r=>r.ruleId==='DS-PUN-WEALTH');
+  assert.ok(result(36));
+  assert.ok(!result(36,'சூரியன்'));
+  assert.ok(!result(61));
+});
