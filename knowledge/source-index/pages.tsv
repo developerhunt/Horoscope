@@ -857,7 +857,7 @@ bnn	316	263	41,412	relativeReadings
 bnn	317	279	413	
 bnn	318	291	414,415	
 bnn	319	185	416	
-bnn	320	333	417	relativeReadings
+bnn	320	333	417	relativeReadings,examples/chart-417
 bnn	321	265	418	
 bnn	322	309	419	
 bnn	323	181		
@@ -898,7 +898,7 @@ bnn	357	242	462,463
 bnn	358	264	464	
 bnn	359	204	465,466	
 bnn	360	280	467,468	
-bnn	361	255	469	relativeReadings
+bnn	361	255	469	relativeReadings,examples/chart-469
 bnn	362	236	470,471,472	
 bnn	363	259	473,474	
 bnn	364	300	475,476	
@@ -912,9 +912,9 @@ bnn	371	190	487,488
 bnn	372	202	489,490	relativeReadings
 bnn	373	202	491,492	
 bnn	374	252	493,494	
-bnn	375	61	495	
-bnn	376	178	496,497	
-bnn	377	234	498,499	
+bnn	375	61	495	examples/chart-495
+bnn	376	178	496,497	examples/chart-497
+bnn	377	234	498,499	examples/chart-498,examples/chart-499
 bnn	378	291		
 bnn	379	257	500	
 bnn	380	325		
