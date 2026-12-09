@@ -82,7 +82,7 @@ export const SouthIndianChart: React.FC<SouthIndianChartProps> = ({
               return (
                 <span
                   key={pIdx}
-                  className={`text-[8.5px] sm:text-[9.5px] md:text-[10.5px] font-bold leading-tight px-0.5 whitespace-nowrap ${
+                  className={`text-[10px] sm:text-[11px] font-bold leading-tight px-0.5 whitespace-nowrap ${
                     isLagnaTag
                       ? 'text-red-700 underline font-extrabold'
                       : isRetro
@@ -101,10 +101,10 @@ export const SouthIndianChart: React.FC<SouthIndianChartProps> = ({
   };
 
   return (
-    <div id={id} className="relative p-2 sm:p-3 flex flex-col items-center w-full">
+    <div id={id} className="relative p-1 sm:p-2 flex flex-col items-center w-full">
       {/* 4x4 Grid Container (12 Outer Boxes + 1 Center Merged 2x2 Box) with aspect-square and strictly equal fractions */}
-      <div className="w-full max-w-[340px] sm:max-w-[360px] border-2 border-neutral-900 bg-neutral-900 p-0.5 shadow-md">
-        <div className="w-full grid grid-cols-[repeat(4,minmax(0,1fr))] auto-rows-[minmax(4.2rem,auto)] bg-neutral-900 gap-[1px]">
+      <div className="w-full max-w-[430px] border-2 border-neutral-900 bg-neutral-900 p-0.5 shadow-md">
+        <div className="w-full grid grid-cols-[repeat(4,minmax(0,1fr))] auto-rows-[minmax(4.6rem,1fr)] sm:auto-rows-[minmax(5rem,1fr)] bg-neutral-900 gap-[1px]">
           
           {/* ROW 1: Pisces, Aries, Taurus, Gemini */}
           {renderCell(pisces, 'col-start-1 row-start-1', 'top')}

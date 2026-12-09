@@ -240,7 +240,7 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
   });
 
   return (
-    <div id="ds-predictions-dashboard" className="w-full bg-[#FFFDF7] border border-stone-400 rounded-2xl p-4 sm:p-7 shadow-2xl text-stone-900 font-sans space-y-6">
+    <div id="ds-predictions-dashboard" className="scroll-mt-28 w-full bg-[#FFFDF7] border border-stone-400 rounded-2xl p-4 sm:p-7 shadow-2xl text-stone-900 font-sans space-y-6">
       
       {/* ------------------------------------------------------------- */}
       {/* 1. Header Banner & Dynamic Pivot Mode Switcher                */}
@@ -253,11 +253,15 @@ export const DSPredictionsDashboard: React.FC<DSPredictionsDashboardProps> = ({ 
             </span>
             <div>
               <h2 className="text-base sm:text-xl font-bold font-tamil text-amber-900 tracking-wide flex items-center gap-2">
-                <span>உங்கள் ஜாதகப் பலன்கள்</span>
+                <span>D.S. Astro · தசா புத்திப் பலன்கள்</span>
               </h2>
             </div>
           </div>
         </div>
+
+        <nav aria-label="நாடி பலன்கள்" className="flex flex-wrap gap-3 text-xs font-semibold text-amber-900">
+          {data.nadiBooks?.map(book => <a href={'#palan-' + book.book} key={book.book} className="underline">{book.title}</a>)}
+        </nav>
 
         {/* Controls: Pivot Lagna Mode Switcher & Current Timing Snapshot */}
         <div className="flex flex-wrap items-center gap-3">

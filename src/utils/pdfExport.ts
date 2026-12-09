@@ -42,7 +42,7 @@ function reportDocument(data: HoroscopeData | MarriageCompatibilityResult, fileN
     const centre: TableCell = {text:title, colSpan:2, rowSpan:2, bold:true, alignment:'center', fillColor:'#EFE6CE', margin:[0,12,0,0]};
     content.push({unbreakable:true, stack:[
       {text:title, style:'h3', margin:[0,4,0,2]},
-      {table:{widths:['*','*','*','*'],heights:24,body:[
+      {table:{widths:['*','*','*','*'],heights:32,body:[
         [cell(11),cell(0),cell(1),cell(2)], [cell(10),centre,{},cell(3)],
         [cell(9),{},{},cell(4)], [cell(8),cell(7),cell(6),cell(5)]
       ]},layout:'report'}
