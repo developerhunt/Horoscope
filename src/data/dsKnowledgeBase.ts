@@ -303,6 +303,16 @@ function formatDateTamilMonthYear(dateStr: string): string {
  * Evaluates the encoded rules for the selected period lord.
  */
 // Physical PDF pp.34–35 (printed pp.28–29).
+const exaltationSigns: Record<string, number> = {'சூரியன்':0,'சந்திரன்':1,'செவ்வாய்':9,'புதன்':5,'குரு':3,'சுக்கிரன்':11,'சனி':6};
+const strongSign = (p: DSPlanetPosition) => SIGN_LORDS[p.sign] === p.name || exaltationSigns[p.name] === p.sign;
+
+function dsContact(a?: DSPlanetPosition,b?: DSPlanetPosition): boolean {
+  return !!a && !!b && a.name !== b.name && (isTrine(a.sign,b.sign) ||
+    checkPlanetaryAspect(a.sign,b.sign,a.name) || checkPlanetaryAspect(b.sign,a.sign,b.name) ||
+    (SIGN_LORDS[a.sign] === b.name && SIGN_LORDS[b.sign] === a.name) ||
+    (a.starLord === b.name && b.starLord === a.name));
+}
+
 export function exchangeReadings(positions: DSPlanetPosition[]): string[] {
   const themes: Record<string, string> = {
     'செவ்வாய்':'திருமணம் மற்றும் சொத்து', 'குரு':'பணம் மற்றும் குழந்தைகள்',
@@ -411,45 +421,42 @@ export function evaluatePremiumChart(
   // ----------------------------------------------------------------------------------------
   const dirData = RASI_DIRECTION_MAP[activeLagna];
   const house12Sign = (activeLagna + 11) % 12;
-  const house8Sign = (activeLagna + 7) % 12;
   const house6Sign = (activeLagna + 5) % 12;
   const house4Sign = (activeLagna + 3) % 12;
-  const house3Sign = (activeLagna + 2) % 12;
-
-  const isDispositorHidden = activeDispositorObj && [house3Sign, house6Sign, house8Sign, house12Sign].includes(activeDispositorObj.sign);
-  const isRahuContact = rahu && (activeDispositorObj?.sign === rahu.sign || isTrine(activeLagna, rahu.sign));
-  const isKetuContact = ketu && (activeDispositorObj?.sign === ketu.sign || isTrine(activeLagna, ketu.sign));
-
-  let foreignDistanceText = 'பிறந்த ஊரிலேயே தொழில் மற்றும் பணிகள் சிறப்புறும்';
-  if (activeDispositorObj?.sign === house12Sign) {
-    foreignDistanceText = 'வெகு தொலைவில் உள்ள வெளிநாடுகளில் நீண்டகால உத்தியோகம் மற்றும் நிரந்தர குடியுரிமை (PR) யோகம்';
-  } else if (activeDispositorObj?.sign === house8Sign) {
-    foreignDistanceText = 'அருகில் உள்ள வெளிநாடுகளில் (Gulf / SE Asia) உத்தியோக பயணம் மற்றும் குறுகிய கால பணி';
-  } else if (activeDispositorObj?.sign === house6Sign) {
-    foreignDistanceText = 'வெளி மாநிலத்தில் உத்தியோகம் மற்றும் பணி வாய்ப்பு';
-  } else if (activeDispositorObj?.sign === house3Sign) {
-    foreignDistanceText = 'வெளியூர் மாற்றங்கள் மற்றும் அடிக்கடி தொழில் பயணங்கள்';
-  }
+  const destinations: Record<number,string> = {3:'வெளியூர்',6:'வெளி மாநிலம்',8:'அருகிலுள்ள வெளிநாடு',12:'தொலைவிலுள்ள வெளிநாடு'};
+  const natalLord = getP(SIGN_LORDS[lagnaIndex]);
+  const houseFrom = (origin: number, planet?: DSPlanetPosition) => planet ? (planet.sign-origin+12)%12+1 : 0;
+  const natalHouse = houseFrom(lagnaIndex,natalLord);
+  const periodHouse = houseFrom(activeLagna,activeDispositorObj);
+  const saturnContact = dsContact(natalLord,saturn);
+  const natalTravel = !!destinations[natalHouse] && saturnContact;
+  const travelMatch = natalTravel && activeDispositorObj && strongSign(activeDispositorObj) && destinations[periodHouse];
+  const residence = natalLord && (natalLord.name === 'புதன்' ? !!destinations[natalHouse] :
+    [8,12].includes(natalHouse) && strongSign(natalLord));
+  const foreignDistanceText = travelMatch ? travelMatch+' சார்ந்த பணி அமையலாம்.' :
+    'இந்தக் காலத்திற்கு வெளியூர்ப் பணியைச் சுட்டும் முழு அமைப்பு பொருந்தவில்லை.';
 
   const travelTiming = correlateTiming(dasaTimelines, ['ராகு', SIGN_LORDS[house12Sign], 'சனி', 'புதன்'], currentDasaLord, currentBhuktiLord);
 
   results['travel'] = {
     category: 'travel',
     title: 'பிரயாணம், வெளிநாடு & வரன் அமையும் திசை (Travel & Direction)',
-    status: isDispositorHidden ? 'strong_indication' : 'favorable',
+    status: travelMatch ? 'strong_indication' : 'moderate_indication',
     summary: `D.S.Astro System விதிப்படி ${activeLagnaName} லக்னாதிபதி ${activeDispositorName} நிலைப்படி: "${foreignDistanceText}". வரன் அல்லது பிரதான வாய்ப்புகள் '${dirData.direction}' திசையிலும், '${dirData.streetType}' வீதி அமைப்பிலும் கைகூடும்.`,
     signals: [
       `பயண நிலை: ${foreignDistanceText}`,
       `வரன் / வாய்ப்பு திசை: ${dirData.direction}`,
       `வீதி அடையாளம்: ${dirData.streetType}`,
-      isRahuContact ? 'ராகு தொடர்பு இருப்பதால் மேற்கத்திய / கல்ப் நாடுகள் அனுகூலம்' : isKetuContact ? 'கேது தொடர்பு இருப்பதால் ஆன்மீக தேசங்கள் / தீவுகள் அனுகூலம்' : 'சுப கிரக பார்வைகள் மூலம் அமைதியான பயணம்'
+      ...(natalTravel ? [`பிறப்பு லக்னாதிபதி ${natalHouse}ஆம் இடத்தில் சனி தொடர்பு பெறுகிறார்.`] : []),
+      ...(travelMatch ? [`கால அதிபதியின் ராசி அதிபதி ${activeDispositorName}, ${periodHouse}ஆம் இடத்தில் ஆட்சி அல்லது உச்ச பலம் பெறுகிறார்.`] : []),
+      ...(residence ? ['பிறப்பு லக்னாதிபதியின் நிலை வெளிநாட்டில் வசிப்பதற்கான சாத்தியத்தைச் சுட்டுகிறது.'] : [])
     ],
     obstructions: [],
     timing: travelTiming,
     matchedRules: [
       { ruleId: 'DS-TRV-001', title: 'வரன் அமையும் இடம், திசை மற்றும் வீதி அமைப்பு', sourcePage: 13, section: 'வரன் திசை' },
-      { ruleId: 'DS-TRV-002', title: 'வெளிநாட்டில் வேலை & தூர நிர்ணயம் (3, 6, 8, 12)', sourcePage: 50, section: 'வெளிநாட்டு வேலை' },
-      { ruleId: 'DS-TRV-003', title: 'வெளிநாட்டில் நிரந்தர குடியுரிமை (PR) சூத்திரம்', sourcePage: 51, section: 'குடியுரிமை' }
+      ...(travelMatch ? [{ ruleId: 'DS-TRV-002', title: 'வெளிநாட்டில் வேலை & தூர நிர்ணயம் (3, 6, 8, 12)', sourcePage: 50, section: 'வெளிநாட்டு வேலை' }] : []),
+      ...(residence ? [{ ruleId: 'DS-TRV-003', title: 'வெளிநாட்டில் நிரந்தர குடியுரிமை (PR) சூத்திரம்', sourcePage: 51, section: 'குடியுரிமை' }] : [])
     ],
     reasoning: `நூலின் 13 மற்றும் 50-51 பக்கங்களின்படி, லக்னாதிபதி 3 (வெளியூர்), 6 (வெளி மாநிலம்), 8 (அருகில் உள்ள நாடு), 12 (வெகு தொலைவு நாடு) மறைவு அமைப்புகளின் அடிப்படையில் துல்லியமாக கணிக்கப்பட்டது.`
   };
@@ -865,23 +872,22 @@ export function evaluatePremiumChart(
     const lord2Sign = (activeLagna + 1) % 12;
     const lord11Sign = (activeLagna + 10) % 12;
     const secondLord = getP(SIGN_LORDS[lord2Sign]), eleventhLord = getP(SIGN_LORDS[lord11Sign]);
-    const exaltation: Record<string, number> = {'சூரியன்':0,'சந்திரன்':1,'செவ்வாய்':9,'புதன்':5,'குரு':3,'சுக்கிரன்':11,'சனி':6};
-    const strong = (p: DSPlanetPosition) => SIGN_LORDS[p.sign] === p.name || exaltation[p.name] === p.sign;
-    const weak = (p: DSPlanetPosition) => (exaltation[p.name] + 6) % 12 === p.sign;
+    const weak = (p: DSPlanetPosition) => (exaltationSigns[p.name] + 6) % 12 === p.sign;
     const independent = secondLord && eleventhLord && secondLord.name !== eleventhLord.name;
-    const isKoteeswara = independent && strong(secondLord) && strong(eleventhLord) &&
+    const isKoteeswara = independent && strongSign(secondLord) && strongSign(eleventhLord) &&
       (isTrine(secondLord.sign, eleventhLord.sign) || checkPlanetaryAspect(secondLord.sign, eleventhLord.sign, secondLord.name) ||
       checkPlanetaryAspect(eleventhLord.sign, secondLord.sign, eleventhLord.name));
     const financialStress = independent && weak(secondLord) && weak(eleventhLord) &&
       (isDusthana(secondLord.sign, eleventhLord.sign) || isDusthana(eleventhLord.sign, secondLord.sign));
-    const isKetuIn6 = ketu && ketu.sign === house6Sign;
+    const periodDebt = activeDispositorObj && lord6Obj && activeDispositorObj.name !== lord6Obj.name &&
+      activeDispositorObj.sign === lord6Obj.sign && dsContact(activeDispositorObj,ketu);
 
     const finTiming = correlateTiming(dasaTimelines, [SIGN_LORDS[lord2Sign], SIGN_LORDS[lord11Sign], 'குரு'], currentDasaLord, currentBhuktiLord);
 
     results['finance'] = {
       category: 'finance',
       title: 'தன ஸ்தானம், கோடீஸ்வர யோகம் & கடன் தீர்வு (Wealth & Finance)',
-      status: financialStress || isKetuIn6 ? 'caution' : isKoteeswara ? 'strong_indication' : 'moderate_indication',
+      status: financialStress || periodDebt ? 'caution' : isKoteeswara ? 'strong_indication' : 'moderate_indication',
       summary: isKoteeswara
         ? `இரண்டு மற்றும் பதினொன்றாம் அதிபதிகள் ஆட்சி அல்லது உச்ச பலத்துடன் தொடர்பு பெறுவதால் பொருளாதார வளத்தை வளர்க்கும் வாய்ப்பு அமையலாம்.`
         : financialStress ? 'இரு அதிபதிகளும் நீச பலத்துடன் மறைவு தொடர்பில் இருப்பதால் பண நெருக்கடி ஏற்படலாம்.'
@@ -889,14 +895,14 @@ export function evaluatePremiumChart(
       signals: [
         `தன ஸ்தானாதிபதி (2-ஆம் இடம்): ${SIGN_NAMES_TAMIL[lord2Sign]}`,
         `லாப ஸ்தானாதிபதி (11-ஆம் இடம்): ${SIGN_NAMES_TAMIL[lord11Sign]}`,
-        ...(isKetuIn6 ? ['6-ல் கேது அமர்ந்துள்ளதால் கடன் விவகாரங்களில் கவனம் தேவைப்படலாம்.'] : [])
+        ...(periodDebt ? ['கால அதிபதியின் ராசி அதிபதியுடன் ஆறாம் அதிபதி சேர்ந்து கேதுவின் தொடர்பும் பெறுவதால் ஏற்கெனவே உள்ள கடன் இக்காலத்தில் நீடிக்கலாம்.'] : [])
       ],
-      obstructions: isKetuIn6 ? ['அநாவசிய கடன் வாங்குவதைத் தவிர்க்கவும்'] : [],
+      obstructions: periodDebt ? ['அநாவசிய கடன் வாங்குவதைத் தவிர்க்கவும்'] : [],
       timing: finTiming,
       matchedRules: [
         ...(financialStress ? [{ ruleId: 'DS-FIN-001', title: 'பணக்கஷ்டம், பொருளாதார நெருக்கடி காரணங்கள்', sourcePage: 47, section: 'பொருளாதாரம்' }] : []),
         ...(isKoteeswara ? [{ ruleId: 'DS-FIN-002', title: 'யார் கோடீஸ்வரன்? (2, 11 அதிபதிகள் சேர்க்கை)', sourcePage: 48, section: 'கோடீஸ்வரன்' }] : []),
-        ...(isKetuIn6 ? [{ ruleId: 'DS-FIN-003', title: 'கடன் எப்போது தீரும்? (6-ஆம் அதிபதி & கேது)', sourcePage: 51, section: 'கடன் தீர்வு' }] : [])
+        ...(periodDebt ? [{ ruleId: 'DS-FIN-003', title: 'கடன் எப்போது தீரும்? (6-ஆம் அதிபதி & கேது)', sourcePage: 52, section: 'கடன் தீர்வு' }] : [])
       ],
       reasoning: `நூலின் 47-51 பக்கங்களின்படி 2 மற்றும் 11-ஆம் அதிபதிகள் 6, 8, 12-ல் மறையாமல் இருப்பதும், தசா லக்னத்திற்கு 6-ஆம் இடத்து கேதுவின் நிலையும் பொருளாதார பலத்தை நிர்ணயிக்கின்றன.`
     };
@@ -907,30 +913,45 @@ export function evaluatePremiumChart(
   // ----------------------------------------------------------------------------------------
   if (age >= 15) {
     const lord4Sign = (activeLagna + 3) % 12;
-    const isVenusRahuVehicle = venus && rahu && (venus.sign === rahu.sign || isTrine(venus.sign, rahu.sign));
+    const isVenusRahuVehicle = venus && rahu && venus.sign === rahu.sign && strongSign(venus);
+    const usedVehicle = dsContact(venus,saturn) && dsContact(venus,ketu);
     const isMoonStrongHouse = moon && [1, 3].includes(moon.sign); // Taurus (exalted), Cancer (own)
 
+    const eleventh = getP(SIGN_LORDS[(lagnaIndex+10)%12]);
+    const natalHouseLink = [2,4].find(h => {
+      const sign = (lagnaIndex+h-1)%12;
+      const ruler = getP(SIGN_LORDS[sign]);
+      return eleventh && (eleventh.sign === sign || (ruler && eleventh.name !== ruler.name &&
+        (eleventh.sign === ruler.sign || eleventh.starLord === ruler.name)));
+    });
     const propTiming = correlateTiming(dasaTimelines, ['சந்திரன்', 'சுக்கிரன்', 'செவ்வாய்', SIGN_LORDS[lord4Sign]], currentDasaLord, currentBhuktiLord);
 
     results['property'] = {
       category: 'property',
       title: 'சொந்த வீடு கட்டும் யோகம் & சொகுசு வாகனம் (Property & Vehicle)',
-      status: 'strong_indication',
-      summary: `தாய் கிரகமான சந்திரன் மற்றும் சுக்கிரனின் பலத்தால் சொந்த வீடு கட்டும் மன அமைதி யோகமும், வாகனம் வாங்கும் நல்வாய்ப்பும் கைகூடும். யோக காலம்: ${propTiming.window}.`,
+      status: isMoonStrongHouse || isVenusRahuVehicle ? 'strong_indication' : 'moderate_indication',
+      summary: isMoonStrongHouse ? 'சந்திரன் ஆட்சி அல்லது உச்ச நிலையில் இருப்பதால் சொந்த வீடு அமைப்பதில் ஆதரவு கிடைக்கலாம்.' :
+        isVenusRahuVehicle ? 'சுக்கிரன் பலத்துடன் ராகுவுடன் சேர்வதால் வசதியான புதிய வாகனம் வாங்கும் வாய்ப்பு அமையலாம்.' :
+        usedVehicle ? 'சுக்கிரனுக்கு சனி மற்றும் கேதுவின் தொடர்பு இருப்பதால் பழைய வாகனம் வாங்கும் சூழல் அமையலாம்.' :
+        'இந்த ஜாதகத்தில் வீடு அல்லது வாகனம் வாங்குவது பற்றிய சிறப்பு விதிகள் பொருந்தவில்லை.',
       signals: [
-        `சுக/வீட்டு ஸ்தானம் (4-ஆம் இடம்): ${SIGN_NAMES_TAMIL[lord4Sign]}`,
-        isMoonStrongHouse ? 'சந்திரன் உச்சம்/ஆட்சியில் உள்ளதால் அமைதியான சொந்த இல்லம் அமையும்' : 'சொந்த வீடு கட்டும் முயற்சி படிப்படியாக முழுமையடையும்',
-        isVenusRahuVehicle ? 'சுக்கிரன் + ராகு தொடர்பால் புத்தம் புதிய நவீன சொகுசு வாகனம் யோகம் உண்டு' : 'குடும்பத் தேவைக்கான பயன்பாட்டு வாகனம் அமையும்'
+        `நான்காம் வீடு ${SIGN_NAMES_TAMIL[lord4Sign]} · அதிபதி ${SIGN_LORDS[lord4Sign]}`,
+        ...(isVenusRahuVehicle ? ['சுக்கிரன் ஆட்சி அல்லது உச்ச நிலையில் ராகுவுடன் ஒரே ராசியில் உள்ளார்.'] : []),
+        ...(usedVehicle ? ['சுக்கிரனுக்கு சனி மற்றும் கேதுவின் தொடர்பு உள்ளதால் வீடு, வாகனப் பராமரிப்புச் செலவுகள் வரலாம்.'] : [])
       ],
       obstructions: [],
       timing: propTiming,
       matchedRules: [
-        { ruleId: 'DS-PRP-001', title: 'சொந்த வீடு கட்டும் யோகம் எப்போது? (சந்திரன் காரகம்)', sourcePage: 54, section: 'சொந்த வீடு' },
-        { ruleId: 'DS-VEH-001', title: 'வாகனம் வாங்கும் யோகம் (சுக்கிரன் + ராகு சேர்க்கை)', sourcePage: 55, section: 'வாகனம்' },
-        { ruleId: 'DS-VEH-002', title: 'பழைய வாகனம் & பழுது ஏற்படும் கிரக நிலைகள்', sourcePage: 56, section: 'வாகன பழுது' }
+        ...(isMoonStrongHouse ? [{ ruleId: 'DS-PRP-001', title: 'சொந்த வீடு கட்டும் யோகம் எப்போது? (சந்திரன் காரகம்)', sourcePage: 54, section: 'சொந்த வீடு' }] : []),
+        ...(isVenusRahuVehicle ? [{ ruleId: 'DS-VEH-001', title: 'வாகனம் வாங்கும் யோகம் (சுக்கிரன் + ராகு சேர்க்கை)', sourcePage: 55, section: 'வாகனம்' }] : []),
+        ...(usedVehicle ? [{ ruleId: 'DS-VEH-002', title: 'பழைய வாகனம் & பழுது ஏற்படும் கிரக நிலைகள்', sourcePage: 56, section: 'வாகன பழுது' }] : [])
       ],
       reasoning: `நூலின் 54-56 பக்கங்களின்படி சந்திரன் தாயின் கருவறை போன்ற நிம்மதியான வீட்டையும், சுக்கிரன் வீட்டின் பிரம்மாண்டத்தையும், சுக்கிரன்+ராகு புதிய சொகுசு வாகனத்தையும் குறிக்கின்றன.`
     };
+    if (natalHouseLink && eleventh) {
+      results.property.signals.push('பிறப்பு லக்னத்தின் பதினொன்றாம் அதிபதி '+eleventh.name+'க்கு '+natalHouseLink+'ஆம் வீட்டுத் தொடர்பு இருப்பதால் திருமணத்திற்குப் பின் மருமகன் குடும்பத்துடன் வசிக்கும் வாய்ப்பு அமையலாம்.');
+      results.property.matchedRules.push({ruleId:'DS-PRP-INLAW',title:'மருமகனுடன் ஒரே வீட்டில் வசித்தல்',sourcePage:56,section:'குடும்பம்'});
+    }
   }
 
   // ----------------------------------------------------------------------------------------
@@ -1029,5 +1050,36 @@ export function evaluatePremiumChart(
     }
   }
 
+  // DS physical pp.77–80. Strength points are indicators in this method.
+  // The author cautions against equating them to modern family headcounts.
+  if (mars && Number.isFinite(mars.degree)) {
+    const marsHost = SIGN_LORDS[mars.sign];
+    let points = 2;
+    if (mars.sign === 3) points = 0;
+    else if (mars.sign === 9) points = 6;
+    else if (mars.sign === 0 && mars.degree < 12) points = 5;
+    else if (marsHost === mars.name) points = 4;
+    else if (['சூரியன்','சந்திரன்','குரு'].includes(marsHost)) points = 3;
+    else if (marsHost === 'புதன்') points = 1;
+    const younger = getP(SIGN_LORDS[(lagnaIndex+2)%12]);
+    const elder = getP(SIGN_LORDS[(lagnaIndex+10)%12]);
+    const familySignals: string[] = [];
+    if (younger && strongSign(younger)) familySignals.push('மூன்றாம் அதிபதி '+younger.name+' பலம் பெறுவதால் இளைய உடன்பிறப்புகள் குறித்த சுட்டு வலுப்பெறுகிறது.');
+    if (elder && strongSign(elder)) familySignals.push('பதினொன்றாம் அதிபதி '+elder.name+' பலம் பெறுவதால் மூத்த உடன்பிறப்புகள் குறித்த சுட்டு வலுப்பெறுகிறது.');
+    const relevant = new Set([younger?.sign,elder?.sign]);
+    const adjustments = positions.filter(p => p.name !== younger?.name && p.name !== elder?.name && relevant.has(p.sign) &&
+      (p.name === 'ராகு' || p.name === 'கேது' || (exaltationSigns[p.name]+6)%12 === p.sign));
+    if (familySignals.length && adjustments.length) {
+      familySignals.push(adjustments.map(p=>p.name).join(', ')+' சேர்க்கையால் உடன்பிறப்புக் குறியீட்டின் வலிமை குறையலாம்.');
+    }
+    const dignity = ['நீசம்','பகை','சமம்','நட்பு','ஆட்சி','மூலத்திரிகோணம்','உச்சம்'][points];
+    results.siblings = {
+      category:'siblings',title:'உடன்பிறப்புகள்',status:'moderate_indication',
+      summary: 'உடன்பிறப்புகளின் காரகனான செவ்வாய் '+SIGN_NAMES_TAMIL[mars.sign]+' ராசியில் '+dignity+' நிலையில் உள்ளார்.',
+      signals:familySignals, obstructions:[], timing:{dasa:currentDasaLord,bhukti:currentBhuktiLord,window:'பிறப்பு ஜாதக அமைப்பு'},
+      matchedRules:[{ruleId:'DS-SIB-001',title:'செவ்வாயின் ஸ்தான பலம்',sourcePage:72,section:'உடன்பிறப்புகள்'}],
+      reasoning:'செவ்வாயின் பலம் '+points+'/6 புள்ளிகள். இது கிரகத்தின் பலத்தைக் குறிக்கிறது. குடும்ப உறுப்பினர்களின் எண்ணிக்கை குடும்பச் சூழலையும் சார்ந்தது.'
+    };
+  }
   return results;
 }
