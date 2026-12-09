@@ -1,3 +1,4 @@
+import { corePartnerSeries } from './corePartnerSeries';
 // Sign indices start with Aries at zero. Preserve all premises of each worked example.
 const examples = [
   { source: 'Bhrigu Nandi Nadi, chart 417, PDF p.320', signs: { 'சனி': 0, 'சந்திரன்': 0, 'சுக்கிரன்': 0 },
@@ -56,8 +57,8 @@ export function readNadiBooks(positions: Placement[], adultChart: 'ஆண்' | 
   return [
     { book: 'core', title: 'திசை நாடி · Core of Nadi Astrology',
       evidence: directionalGroups.join('  ·  '),
-      predictions: [...exact.filter(r => r.source.startsWith('Core')).map(r => r.text), ...relativeReadings(signs, 'core'),
-        ...directionalReadings(signs), ...partnerReadings(signs, adultChart), ...(adultChart === 'பெண்' ? partnerCareer(signs) : [])] },
+      predictions: [...exact.filter(r => r.source.startsWith('Core')).map(r => r.text), ...relativeReadings(signs, 'core', adultChart),
+        ...directionalReadings(signs), ...partnerReadings(signs, adultChart), ...corePartnerSeries(planets, adultChart), ...(adultChart === 'பெண்' ? partnerCareer(signs) : [])] },
     { book: 'bnn', title: 'பிருகு நந்தி நாடி · Bhrigu Nandi Nadi',
       evidence: saturn === undefined ? '' : neighbours.length ? 'தொழில் காரகனான சனியிலிருந்து கிரகங்களின் இடங்கள்: ' + neighbours.join(', ') :
         'தொழில் காரகனான சனியிலிருந்து 1, 2, 7, 12ஆம் இடங்களில் வேறு கிரகம் இல்லை.',
@@ -109,6 +110,7 @@ type RelativePlacement = [planet: string, countedFrom: string, house: number];
 type RelativeRule = {
   pdfPage: number;
   source: 'core' | 'bnn';
+  adultChart?: 'ஆண்' | 'பெண்';
   houses: RelativePlacement[];
   signs?: Record<string, number>;
   reading: string;
@@ -116,6 +118,14 @@ type RelativeRule = {
 
 // The anchor matters: "second from Saturn" is directional even across Pisces.
 const relativeRules: RelativeRule[] = [
+  { source:'core', pdfPage:247, houses:[['செவ்வாய்','சூரியன்',1]], signs:{'சூரியன்':10}, reading:'சமூகப் பணிகளில் தைரியமாகக் கருத்துத் தெரிவிக்கும் இயல்பு அமையலாம்.' },
+  { source:'core', pdfPage:247, houses:[['சந்திரன்','சூரியன்',1]], signs:{'சூரியன்':11,'குரு':3}, reading:'தந்தையின் இடமாற்றத்துக்குப் பின் செல்வாக்குள்ளவர்களின் ஆதரவு கிடைக்கலாம்.' },
+  { source:'core', pdfPage:324, houses:[['கேது','சூரியன்',1],['செவ்வாய்','சூரியன்',5],['சந்திரன்','சூரியன்',9]], reading:'தந்தைக்கு விவசாயத்தில் முன்னேற்றம் அமையலாம்.' },
+  { source:'core', pdfPage:325, houses:[['சந்திரன்','சனி',11]], reading:'வேலை நிமித்தமாகப் பயணம் செய்யும் வாய்ப்பு இருக்கலாம்.' },
+  { source:'core', pdfPage:397, adultChart:'பெண்', houses:[['புதன்','சுக்கிரன்',1],['குரு','சுக்கிரன்',1]], reading:'கல்வியில் பல விஷயங்களைக் கற்றுப் பிறருக்கு வழிகாட்டும் திறன் அமையலாம்.' },
+  { source:'core', pdfPage:399, adultChart:'பெண்', houses:[['குரு','செவ்வாய்',2],['புதன்','செவ்வாய்',2],['கேது','செவ்வாய்',2]], reading:'துணைக்கு வணிகத்தில் முன்னேற்றமும் ஆன்மிகத்தில் ஆர்வமும் அமையலாம்.' },
+  { source:'bnn', pdfPage:6, houses:[['சுக்கிரன்','சூரியன்',1]], signs:{'சூரியன்':5}, reading:'தந்தைக்கு விவசாயம் சார்ந்த தொழில் வழியே சேமிப்பு அமையலாம்.' },
+  { source:'bnn', pdfPage:8, houses:[['சுக்கிரன்','சூரியன்',1],['புதன்','சூரியன்',2],['சனி','சூரியன்',2],['செவ்வாய்','சனி',7]], signs:{'சூரியன்':5}, reading:'தந்தை வழி நிலச் சொத்து இருந்தாலும் அதன் மூலம் கிடைக்கும் வருமானம் குறைவாக இருக்கலாம்.' },
   {source:'bnn', pdfPage:35, houses:[['சூரியன்','சுக்கிரன்',2],['புதன்','சுக்கிரன்',2]], signs:{'சுக்கிரன்':10}, reading:'அரசு சார்ந்த பொறுப்புகளில் முன்னேற வாய்ப்பு அமையலாம்.'},
   {source:'bnn', pdfPage:56, houses:[['குரு','சூரியன்',7],['சனி','சூரியன்',7]], reading:'தந்தையின் தொழில் மருந்துப் பொருட்கள் சார்ந்த நிறுவனத்துடன் தொடர்புடையதாக அமையலாம்.'},
   {source:'bnn', pdfPage:116, houses:[['சந்திரன்','சனி',1]], reading:'சொந்த ஊரிலிருந்து தொலைவில் வேலை செய்யும் வாய்ப்பு அமையலாம்.'},
@@ -125,6 +135,21 @@ const relativeRules: RelativeRule[] = [
   {source:'bnn', pdfPage:368, houses:[['புதன்','சூரியன்',2],['சுக்கிரன்','சூரியன்',2]], reading:'தந்தைக்கு வணிகத்தின் மூலம் வருமான வாய்ப்பு அமையலாம்.'},
   {source:'bnn', pdfPage:372, houses:[['புதன்','சனி',1],['சந்திரன்','சனி',7]], signs:{'சனி':2}, reading:'கல்வி நிறுவனங்களுக்குப் பொருட்கள் அல்லது சேவைகள் வழங்கும் பணியில் ஈடுபடலாம்.'},
   {source:'bnn', pdfPage:372, houses:[['சனி','குரு',1],['சந்திரன்','குரு',1]], signs:{'குரு':0}, reading:'ஆன்மிகக் கருத்துகளைப் பிறருக்குக் கற்பிப்பதில் ஆர்வம் அமையலாம்.'},
+  { source:'bnn', pdfPage:21, houses:[["கேது","சந்திரன்",2]], signs:{"சந்திரன்":11}, reading:"வெளிநாட்டுப் பயணம் செல்லும் வாய்ப்பு இருக்கலாம்." },
+  { source:'bnn', pdfPage:37, houses:[["புதன்","சூரியன்",1]], signs:{"சூரியன்":8}, reading:"தந்தைக்குக் கல்வியிலும் ஆன்மிகத்திலும் ஈடுபாடு இருக்கலாம்." },
+  { source:'bnn', pdfPage:44, houses:[["புதன்","சுக்கிரன்",1]], reading:"கற்றலில் ஈடுபாடு அமையலாம்." },
+  { source:'bnn', pdfPage:64, houses:[["சனி","சூரியன்",1],["செவ்வாய்","சூரியன்",1]], reading:"இயந்திர வணிகத்திலும் தடைகளுக்குப் பின் நிலம் பெறுவதிலும் வாய்ப்பு இருக்கலாம்." },
+  { source:'bnn', pdfPage:91, houses:[["குரு","புதன்",1]], reading:"உயர்கல்வியில் முன்னேற்றம் இருக்கலாம்." },
+  { source:'bnn', pdfPage:160, houses:[["சனி","குரு",1],["கேது","குரு",2]], signs:{"குரு":11}, reading:"வெளியூரில் சுயதொழில் வாய்ப்பு இருக்கலாம்." },
+  { source:'bnn', pdfPage:184, houses:[["புதன்","சுக்கிரன்",1]], signs:{"சுக்கிரன்":7}, reading:"வாகனங்களின் உதவியுடன் வணிகம் நடத்தும் வாய்ப்பு அமையலாம்." },
+  { source:'bnn', pdfPage:217, houses:[["புதன்","சூரியன்",2],["கேது","சூரியன்",2]], reading:"தந்தைக்குக் கற்பித்தல் சார்ந்த பணி அமையலாம்." },
+  { source:'bnn', pdfPage:239, houses:[["சுக்கிரன்","சூரியன்",1],["கேது","சூரியன்",1]], reading:"தந்தைக்கு அரசுப் பணியுடன் தொடர்பு இருக்கலாம்." },
+  { source:'bnn', pdfPage:369, houses:[["செவ்வாய்","சனி",1]], signs:{"சனி":1}, reading:"பொறியியல் துறையில் பொறுப்பான பணி அமையலாம்." },
+  { source:'bnn', pdfPage:173, houses:[['சுக்கிரன்','புதன்',2]], signs:{'சுக்கிரன்':9}, reading:'இசையில் ஆர்வமும் திறமையும் வெளிப்படலாம்.' },
+  { source:'bnn', pdfPage:173, houses:[['சனி','குரு',2],['கேது','குரு',2]], reading:'வேதங்களைக் கற்பதில் ஈடுபாடு இருக்கலாம்.' },
+  { source:'bnn', pdfPage:173, houses:[['செவ்வாய்','குரு',1],['சனி','குரு',2],['கேது','குரு',2]], signs:{'குரு':11}, reading:'பேச்சுத்திறன் பயன்படும் தொழிலில் வாய்ப்பு அமையலாம்.' },
+  { source:'bnn', pdfPage:178, houses:[['குரு','சூரியன்',1],['சனி','சூரியன்',1]], signs:{'சூரியன்':0}, reading:'அரசு அல்லது நீதிமன்றம் சார்ந்த பணியில் தொடர்பு அமையலாம்.' },
+  { source:'bnn', pdfPage:180, houses:[['சனி','சந்திரன்',1],['குரு','சந்திரன்',1],['கேது','சந்திரன்',12]], signs:{'சந்திரன்':0}, reading:'கற்பித்தலைத் தொழிலாகத் தேர்ந்தெடுக்கும் வாய்ப்பு இருக்கலாம்.' },
   { source:'bnn', pdfPage:33, houses:[['சந்திரன்','குரு',6],['சுக்கிரன்','குரு',11]], reading:'வாகன வசதி மற்றும் பொருளாதார வாய்ப்புகள் அமையலாம்.' },
   { source:'bnn', pdfPage:73, houses:[['புதன்','சூரியன்',1],['குரு','சூரியன்',1],['கேது','சூரியன்',1]], signs:{'சூரியன்':5}, reading:'உயர்கல்வி நிறுவனத்தில் பணி அமையலாம்.' },
   { source:'bnn', pdfPage:115, houses:[['சுக்கிரன்','செவ்வாய்',12]], reading:'திருமணப் பேச்சுகள் முடிவுக்கு வர கூடுதல் காலம் தேவைப்படலாம்.' },
@@ -161,10 +186,10 @@ const relativeRules: RelativeRule[] = [
   { source:'core', pdfPage:356, houses:[['குரு','புதன்',5]], signs:{'புதன்':2}, reading:'அறிவைப் பகிர்வது, கற்பிப்பது ஆகியவற்றில் திறன் வெளிப்படலாம்.' },
 ];
 
-function relativeReadings(signs: Map<string, number>, book: RelativeRule['source']): string[] {
+function relativeReadings(signs: Map<string, number>, book: RelativeRule['source'], adultChart?: 'ஆண்' | 'பெண்'): string[] {
   const result: string[] = [];
   for (const rule of relativeRules) {
-    if (rule.source !== book) continue;
+    if (rule.source !== book || (rule.adultChart && adultChart !== rule.adultChart)) continue;
     if (!Object.entries(rule.signs ?? {}).every(([name, sign]) => signs.get(name) === sign)) continue;
     const matches = rule.houses.every(([planet, anchor, house]) => {
       const sign = signs.get(planet);

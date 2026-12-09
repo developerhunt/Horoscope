@@ -302,6 +302,31 @@ function formatDateTamilMonthYear(dateStr: string): string {
  * MASTER EVALUATION FUNCTION
  * Evaluates the encoded rules for the selected period lord.
  */
+// Physical PDF pp.34–35 (printed pp.28–29).
+export function exchangeReadings(positions: DSPlanetPosition[]): string[] {
+  const themes: Record<string, string> = {
+    'செவ்வாய்':'திருமணம் மற்றும் சொத்து', 'குரு':'பணம் மற்றும் குழந்தைகள்',
+    'சுக்கிரன்':'துணை மற்றும் வசதிகள்', 'புதன்':'கல்வி மற்றும் பூர்வீக நிலம்',
+    'சனி':'வேலை மற்றும் தொழில்', 'சூரியன்':'தந்தை மற்றும் பதவி உயர்வு',
+    'ராகு':'வசதிகள் மற்றும் ஆன்மிகம்', 'கேது':'வசதிகள் மற்றும் ஆன்மிகம்'
+  };
+  const planets = positions.filter(p => p.name in themes || p.name === 'சந்திரன்');
+  const readings: string[] = [];
+  planets.forEach((a, index) => {
+    for (const b of planets.slice(index + 1)) {
+      if (a.name === b.name) continue;
+      const types: string[] = [];
+      if (SIGN_LORDS[a.sign] === b.name && SIGN_LORDS[b.sign] === a.name) types.push('ராசி');
+      if (a.starLord === b.name && b.starLord === a.name) types.push('நட்சத்திர');
+      if (types.length) {
+        const subjects = [themes[a.name], themes[b.name]].filter(Boolean).join(' / ');
+        readings.push(`${a.name} ↔ ${b.name} (${types.join(' + ')} பரிவர்த்தனை). ${subjects} தொடர்பான எதிர்பார்ப்புகளில் முதலில் தாமதமும் பின்னர் பலனும், அல்லது ஆரம்பப் பலனில் பின்னர் மாற்றமும் அமையலாம்.`);
+      }
+    }
+  });
+  return readings;
+}
+
 export function evaluatePremiumChart(
   positions: DSPlanetPosition[],
   dasaInfo: CurrentDasaBhuktiInfo | { dasaLord: string; bhuktiLord?: string },
@@ -316,6 +341,7 @@ export function evaluatePremiumChart(
   const getP = (name: string): DSPlanetPosition | undefined =>
     positions.find(p => p.name === name || p.name.includes(name));
 
+  const exchanges = exchangeReadings(positions);
   const sun = getP('சூரியன்');
   const moon = getP('சந்திரன்');
   const mars = getP('செவ்வாய்');
@@ -586,7 +612,13 @@ export function evaluatePremiumChart(
     }
 
     // Rule D: LOVE & INTER-COMMUNITY (காதல் மற்றும் கலப்பு மணம் - Pages 28-30)
-    const isLoveMarriage = mercury && (mercury.sign === lord7Sign || mercury.sign === (activeLagna + 4) % 12);
+    const natalLord = (house: number) => getP(SIGN_LORDS[(lagnaIndex + house - 1) % 12]);
+    const linked = (a?: DSPlanetPosition, b?: DSPlanetPosition) => !!a && !!b && a.name !== b.name &&
+      (isTrine(a.sign,b.sign) || checkPlanetaryAspect(a.sign,b.sign,a.name) || checkPlanetaryAspect(b.sign,a.sign,b.name));
+    const family = natalLord(2), spouse = natalLord(7);
+    const isLoveMarriage = exchanges.length === 0 && ketu && [natalLord(5), natalLord(11)].some(anchor =>
+      linked(anchor, family) && linked(anchor, spouse) && [family, spouse, anchor].some(p => linked(p, mercury)) &&
+      ![family, spouse, anchor, mercury].some(p => linked(p, ketu)));
     const isInterCaste = (rahu && [lord2Sign, lord7Sign].includes(rahu.sign)) || (ketu && [lord2Sign, lord7Sign].includes(ketu.sign));
 
     // Rule E: LIFE-STAGE AWARE HISTORICAL & FUTURE TIMELINE SCAN
@@ -651,7 +683,6 @@ export function evaluatePremiumChart(
       ].filter(Boolean).join(', ');
       marSummary = `செவ்வாயின் நிலை (${contacts}) திருமணப் பேச்சில் தாமதத்தைக் குறிக்கலாம். காலக் குறிப்பு: ${marTiming.window}.`;
       marSignals.push(`7-ஆம் களத்திர ஸ்தானாதிபதி: ${lord7Name} (${SIGN_NAMES_TAMIL[lord7Sign]})`);
-      if (isLoveMarriage) marSignals.push('காதல் திருமண யோகம்: புதன் + 5, 7 அதிபதிகள் தொடர்பு');
       if (isInterCaste) marSignals.push('மாற்று மதம்/வகுப்பு தொடர்பு: 2/7-ல் ராகு/கேது சேர்க்கை');
       marObstructions.push('திருமணத்தில் அவசரம் தவிர்த்து 30 வயதிற்குப் பின் தகுந்த ஜாதகப் பொருத்தம் பார்த்து வரன் முடிப்பது நலம்');
       matchedRules.push(
@@ -679,8 +710,6 @@ export function evaluatePremiumChart(
       marSummary = `மங்களகாரகன் செவ்வாய் மற்றும் 7-ஆம் அதிபதி ${lord7Name} சுப பலம் பெற்றுள்ளதால், குடும்ப வாழ்க்கையும் தாம்பத்திய பந்தமும் நன்முறையில் அமையும். உங்களுக்கு திருமணம் நடைபெறும் உத்தேச காலம்: ${marTiming.window}.`;
       marSignals.push(`7-ஆம் களத்திர அதிபதி: ${lord7Name} (${SIGN_NAMES_TAMIL[lord7Sign]})`);
       marSignals.push(`மங்களகாரகன் செவ்வாய்: ${mars ? SIGN_NAMES_TAMIL[mars.sign] : 'சுப பலம்'}`);
-      if (isLoveMarriage) marSignals.push('காதல் திருமண யோகம்: புதன் + 5, 7 அதிபதிகள் தொடர்பு');
-      else marSignals.push('பெற்றோர் சம்மதத்துடன் கூடிய சுப விவாக யோகம்');
       if (isInterCaste) marSignals.push('மாற்று மதம்/வகுப்பு தொடர்பு யோகம்: 2/7-ல் ராகு/கேது சேர்க்கை');
       matchedRules.push(
         { ruleId: 'DS-MAR-001', title: 'செவ்வாய் மங்களகாரகனை வைத்தே திருமணம் அறிதல்', sourcePage: 22, section: 'திருமணம்' },
@@ -689,6 +718,10 @@ export function evaluatePremiumChart(
       );
     }
 
+    if (isLoveMarriage) {
+      marSignals.push('இரண்டு, ஏழாம் அதிபதிகளுடன் ஐந்து அல்லது பதினொன்றாம் அதிபதியும் புதனும் தொடர்பு பெறுவதால் காதல் திருமண வாய்ப்பு அமையலாம்.');
+      matchedRules.push({ruleId:'DS-MAR-LOVE', title:'காதல் திருமணத் தொடர்புகள்',sourcePage:30,section:'திருமணம்'});
+    }
     if (mandiWithMars) {
       marSignals.push(`செவ்வாயும் மாந்தியும் ${SIGN_NAMES_TAMIL[mandiSign!]} ராசியில் இணைந்துள்ளனர்.`);
       matchedRules.push({ruleId:'DS-MAR-MANDI', title:'செவ்வாய்–மாந்தி தொடர்பு',sourcePage:22,section:'திருமணம்'});
@@ -831,7 +864,16 @@ export function evaluatePremiumChart(
   if (age >= 15) {
     const lord2Sign = (activeLagna + 1) % 12;
     const lord11Sign = (activeLagna + 10) % 12;
-    const isKoteeswara = isKendra(lord2Sign, lord11Sign) || isTrine(lord2Sign, lord11Sign);
+    const secondLord = getP(SIGN_LORDS[lord2Sign]), eleventhLord = getP(SIGN_LORDS[lord11Sign]);
+    const exaltation: Record<string, number> = {'சூரியன்':0,'சந்திரன்':1,'செவ்வாய்':9,'புதன்':5,'குரு':3,'சுக்கிரன்':11,'சனி':6};
+    const strong = (p: DSPlanetPosition) => SIGN_LORDS[p.sign] === p.name || exaltation[p.name] === p.sign;
+    const weak = (p: DSPlanetPosition) => (exaltation[p.name] + 6) % 12 === p.sign;
+    const independent = secondLord && eleventhLord && secondLord.name !== eleventhLord.name;
+    const isKoteeswara = independent && strong(secondLord) && strong(eleventhLord) &&
+      (isTrine(secondLord.sign, eleventhLord.sign) || checkPlanetaryAspect(secondLord.sign, eleventhLord.sign, secondLord.name) ||
+      checkPlanetaryAspect(eleventhLord.sign, secondLord.sign, eleventhLord.name));
+    const financialStress = independent && weak(secondLord) && weak(eleventhLord) &&
+      (isDusthana(secondLord.sign, eleventhLord.sign) || isDusthana(eleventhLord.sign, secondLord.sign));
     const isKetuIn6 = ketu && ketu.sign === house6Sign;
 
     const finTiming = correlateTiming(dasaTimelines, [SIGN_LORDS[lord2Sign], SIGN_LORDS[lord11Sign], 'குரு'], currentDasaLord, currentBhuktiLord);
@@ -839,21 +881,22 @@ export function evaluatePremiumChart(
     results['finance'] = {
       category: 'finance',
       title: 'தன ஸ்தானம், கோடீஸ்வர யோகம் & கடன் தீர்வு (Wealth & Finance)',
-      status: isKetuIn6 ? 'caution' : 'strong_indication',
+      status: financialStress || isKetuIn6 ? 'caution' : isKoteeswara ? 'strong_indication' : 'moderate_indication',
       summary: isKoteeswara
-        ? `2, 11-ஆம் அதிபதிகள் தங்களுக்குள் கேந்திர-திரிகோண சுப தொடர்பு பெற்றுள்ளதால் பெரும் தன சேர்க்கை, கோடீஸ்வர யோகம் மற்றும் நிலையான சொத்துக்கள் அமையும்.`
-        : `படிப்படியான பொருளாதார முன்னேற்றமும் உழைப்பிற்கேற்ற சேமிப்பும் உண்டாகும்.`,
+        ? `இரண்டு மற்றும் பதினொன்றாம் அதிபதிகள் ஆட்சி அல்லது உச்ச பலத்துடன் தொடர்பு பெறுவதால் பொருளாதார வளத்தை வளர்க்கும் வாய்ப்பு அமையலாம்.`
+        : financialStress ? 'இரு அதிபதிகளும் நீச பலத்துடன் மறைவு தொடர்பில் இருப்பதால் பண நெருக்கடி ஏற்படலாம்.'
+        : 'இந்தக் காலத்திற்கு இரண்டு, பதினொன்றாம் அதிபதிகளின் சிறப்புப் பொருளாதார விதி பொருந்தவில்லை.',
       signals: [
         `தன ஸ்தானாதிபதி (2-ஆம் இடம்): ${SIGN_NAMES_TAMIL[lord2Sign]}`,
         `லாப ஸ்தானாதிபதி (11-ஆம் இடம்): ${SIGN_NAMES_TAMIL[lord11Sign]}`,
-        isKetuIn6 ? '6-ல் கேது அமர்ந்துள்ளதால் கடன் விவகாரங்களில் கவனமும், ஜாமீன் போடுவதைத் தவிர்ப்பதும் அவசியம்' : 'பழைய பாக்கிகள் வசூலாகி கடன் சுமை படிப்படியாக குறையும்'
+        ...(isKetuIn6 ? ['6-ல் கேது அமர்ந்துள்ளதால் கடன் விவகாரங்களில் கவனம் தேவைப்படலாம்.'] : [])
       ],
       obstructions: isKetuIn6 ? ['அநாவசிய கடன் வாங்குவதைத் தவிர்க்கவும்'] : [],
       timing: finTiming,
       matchedRules: [
-        { ruleId: 'DS-FIN-001', title: 'பணக்கஷ்டம், பொருளாதார நெருக்கடி காரணங்கள்', sourcePage: 47, section: 'பொருளாதாரம்' },
-        { ruleId: 'DS-FIN-002', title: 'யார் கோடீஸ்வரன்? (2, 11 அதிபதிகள் சேர்க்கை)', sourcePage: 48, section: 'கோடீஸ்வரன்' },
-        { ruleId: 'DS-FIN-003', title: 'கடன் எப்போது தீரும்? (6-ஆம் அதிபதி & கேது)', sourcePage: 51, section: 'கடன் தீர்வு' }
+        ...(financialStress ? [{ ruleId: 'DS-FIN-001', title: 'பணக்கஷ்டம், பொருளாதார நெருக்கடி காரணங்கள்', sourcePage: 47, section: 'பொருளாதாரம்' }] : []),
+        ...(isKoteeswara ? [{ ruleId: 'DS-FIN-002', title: 'யார் கோடீஸ்வரன்? (2, 11 அதிபதிகள் சேர்க்கை)', sourcePage: 48, section: 'கோடீஸ்வரன்' }] : []),
+        ...(isKetuIn6 ? [{ ruleId: 'DS-FIN-003', title: 'கடன் எப்போது தீரும்? (6-ஆம் அதிபதி & கேது)', sourcePage: 51, section: 'கடன் தீர்வு' }] : [])
       ],
       reasoning: `நூலின் 47-51 பக்கங்களின்படி 2 மற்றும் 11-ஆம் அதிபதிகள் 6, 8, 12-ல் மறையாமல் இருப்பதும், தசா லக்னத்திற்கு 6-ஆம் இடத்து கேதுவின் நிலையும் பொருளாதார பலத்தை நிர்ணயிக்கின்றன.`
     };
@@ -891,25 +934,36 @@ export function evaluatePremiumChart(
   }
 
   // ----------------------------------------------------------------------------------------
+  // Punarphoo, physical PDF pp.94–95. Wealth and land are separate branches.
+  if (moon && saturn && results.finance && results.property) {
+    const pair = [moon, saturn];
+    const pairLinked = isTrine(moon.sign, saturn.sign) ||
+      checkPlanetaryAspect(moon.sign, saturn.sign, moon.name) || checkPlanetaryAspect(saturn.sign, moon.sign, saturn.name);
+    const solarException = pair.some(p => p.sign === 4 || p.starLord === 'சூரியன்');
+    const nodeStars = pair.every(p => p.starLord === 'ராகு' || p.starLord === 'கேது');
+    if (pairLinked && !solarException && !nodeStars) {
+      const placed = (p: DSPlanetPosition, names: string[]) =>
+        names.includes(SIGN_LORDS[p.sign]) || names.includes(p.starLord ?? '');
+      const land = pair.every(p => placed(p, ['செவ்வாய்','புதன்']) ||
+        [mars,mercury].some(q => q && checkPlanetaryAspect(q.sign,p.sign,q.name)));
+      const wealth = pair.every(p => placed(p, ['குரு','சுக்கிரன்']));
+      if (land) {
+        results.property.signals.push('சனி–சந்திரன் தொடர்பில் செவ்வாய் அல்லது புதனின் ஆதிக்கம் இருப்பதால் நிலம் சேர்க்கும் விருப்பம் அதிகரிக்கலாம்.');
+        results.property.matchedRules.push({ruleId:'DS-PUN-LAND', title:'நிலம் சேர்க்கும் விருப்பம்',sourcePage:88,section:'புனர்பு'});
+      }
+      if (wealth) {
+        results.finance.signals.push('சனி–சந்திரன் தொடர்பில் குரு அல்லது சுக்கிரனின் வீடு அல்லது நட்சத்திரம் செயல்படுவதால் பணம் சேமிப்பதில் ஆர்வம் அதிகரிக்கலாம்.');
+        results.finance.matchedRules.push({ruleId:'DS-PUN-WEALTH', title:'பொருள் சேர்க்கும் விருப்பம்',sourcePage:88,section:'புனர்பு'});
+      }
+    }
+  }
+
   // 10. RAHU-KETU AXIS & PARIVARTHANAI (மிட்பாய்ண்ட் மையப்புள்ளி & பரிவர்த்தனை - Pages 28-29, 76-88)
   // ----------------------------------------------------------------------------------------
   // Check Midpoint hits (4th house to the right and left of Rahu-Ketu)
   const midpointSign1 = rahu ? (rahu.sign + 3) % 12 : 3;
   const midpointSign2 = ketu ? (ketu.sign + 3) % 12 : 9;
   const trappedPlanets = positions.filter(p => p.sign === midpointSign1 || p.sign === midpointSign2).map(p => p.name);
-
-  // Check Parivarthanai (Mutual exchange)
-  const exchanges: string[] = [];
-  for (let i = 0; i < 12; i++) {
-    const p1 = getP(SIGN_LORDS[i]);
-    if (p1 && p1.sign !== i) {
-      const targetLord = SIGN_LORDS[p1.sign];
-      const p2 = getP(targetLord);
-      if (p2 && p2.sign === i && !exchanges.includes(`${p1.name} ⮂ ${p2.name}`)) {
-        exchanges.push(`${p1.name} ⮂ ${p2.name}`);
-      }
-    }
-  }
 
   results['rahu-ketu'] = {
     category: 'rahu-ketu',
@@ -921,7 +975,7 @@ export function evaluatePremiumChart(
     signals: [
       `ராகு-கேது மையப்புள்ளி ராசிகள்: ${SIGN_NAMES_TAMIL[midpointSign1]} & ${SIGN_NAMES_TAMIL[midpointSign2]}`,
       trappedPlanets.length > 0 ? `மையப்புள்ளியில் உள்ள கிரகங்கள்: ${trappedPlanets.join(', ')}` : 'மையப்புள்ளி தோஷ பாதிப்புகள் இன்றி கிரகங்கள் சுதந்திரமாக இயங்குகின்றன',
-      exchanges.length > 0 ? `பரிவர்த்தனை பெற்ற கிரகங்கள்: ${exchanges.join(', ')} (நூல் கருத்துப்படி ஆரம்பத்தில் ஏமாற்றமும் பின் யோகமும் உண்டாகும்)` : 'பரிவர்த்தனை சிக்கல்கள் ஏதுமில்லை'
+      ...exchanges
     ],
     obstructions: trappedPlanets.length > 0 ? ['உயிர் காரகத்துவ உறவுகளில் விட்டுக் கொடுத்துச் செல்லவும்'] : [],
     timing: {
@@ -932,9 +986,9 @@ export function evaluatePremiumChart(
     matchedRules: [
       { ruleId: 'DS-RAK-001', title: 'ராகு பெருக்கும், கேது தடுக்கும் & தசாபுத்தி ரகசியங்கள்', sourcePage: 77, section: 'ராகு கேது' },
       { ruleId: 'DS-RAK-003', title: 'ராகு, கேது (மிட்பாய்ண்ட்) மையப் புள்ளிகள்', sourcePage: 87, section: 'மையப்புள்ளி' },
-      { ruleId: 'DS-EXC-001', title: 'பரிவர்த்தனை யோகம் ஏமாற்றத்தை தரும் ரகசியம்', sourcePage: 28, section: 'பரிவர்த்தனை' }
+      ...(exchanges.length ? [{ ruleId: 'DS-EXC-001', title: 'ராசி மற்றும் நட்சத்திரப் பரிவர்த்தனை', sourcePage: 28, section: 'பரிவர்த்தனை' }] : [])
     ],
-    reasoning: `நூலின் 28-29 மற்றும் 76-88 பக்கங்களின்படி, பரிவர்த்தனை ஆரம்பத்தில் ஏமாற்றத்தையும், ராகு-கேது மிட்பாய்ண்ட் பொருள் வளர்ச்சியைத் தந்து உயிர் உறவுகளில் கர்ம சோதனைகளையும் தரும்.`
+    reasoning: exchanges.length ? 'ராசி அல்லது நட்சத்திர அதிபதிகள் பரஸ்பரம் மாறியுள்ள கிரகங்களின் காரகத்துவங்கள் மேலே கொடுக்கப்பட்டுள்ளன.' : 'ராகு, கேது மையப் புள்ளிகளுடன் கிரகங்களின் இருப்பிடம் ஒப்பிடப்பட்டுள்ளது.'
   };
 
   // ----------------------------------------------------------------------------------------

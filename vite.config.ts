@@ -4,7 +4,13 @@ import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  base: '/Horoscope/',
+  base: process.env.GITHUB_ACTIONS === 'true' ? '/Horoscope/' : '/',
+  server: {
+    proxy: process.env.HOROSCOPE_API_ORIGIN ? { '/api': process.env.HOROSCOPE_API_ORIGIN } : undefined
+  },
+  preview: {
+    proxy: process.env.HOROSCOPE_API_ORIGIN ? { '/api': process.env.HOROSCOPE_API_ORIGIN } : undefined
+  },
   plugins: [
     react(),
     tailwindcss(),
