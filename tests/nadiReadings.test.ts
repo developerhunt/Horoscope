@@ -5,6 +5,10 @@ import { nadiReadings } from '../src/data/nadiReadings';
 // Each row reproduces the sign configuration in a worked chart.
 // Moving any one planet must remove that particular reading.
 const charts: [string, Record<string, number>, string][] = [
+  ['BNN 495', {'புதன்':5,'குரு':5,'சுக்கிரன்':5}, 'பல துறைகளில் அறிவை'],
+  ['BNN 497', {'சனி':5,'சந்திரன்':5,'குரு':6,'செவ்வாய்':0}, 'பொதுச் சொற்பொழிவில்'],
+  ['BNN 498', {'சனி':7,'சந்திரன்':10,'குரு':0,'செவ்வாய்':2,'சுக்கிரன்':6,'புதன்':6}, 'கலைத் துறையில் உயர்கல்வி'],
+  ['BNN 499', {'செவ்வாய்':5,'குரு':7,'சந்திரன்':0,'சுக்கிரன்':2}, 'உணர்வுகளை எழுத்தில்'],
   ['Core MY.7', { 'புதன்': 5, 'குரு': 5 }, 'கற்றல்'],
   ['Core MY.8', { 'புதன்': 5, 'சனி': 5 }, 'வணிகக் கணக்கு'],
   ['Core MY.12', { 'புதன்': 8, 'குரு': 5 }, 'வெளியூர்'],

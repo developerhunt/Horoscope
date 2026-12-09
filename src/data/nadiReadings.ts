@@ -3,17 +3,17 @@ import { chartCaseReadings, type ChartPlanet } from './nadiChartCases';
 import { corePartnerSeries } from './corePartnerSeries';
 // Sign indices start with Aries at zero. Preserve all premises of each worked example.
 const examples = [
-  { source: 'Bhrigu Nandi Nadi, chart 417, PDF p.320', signs: { 'சனி': 0, 'சந்திரன்': 0, 'சுக்கிரன்': 0 },
+  { source: 'Bhrigu Nandi Nadi, chart 417, PDF p.320', pdfPage: 320, chart: 417, signs: { 'சனி': 0, 'சந்திரன்': 0, 'சுக்கிரன்': 0 },
     text: 'மேஷத்தில் சனி, சந்திரன், சுக்கிரன் சேர்ந்திருப்பதால் நிலம் அல்லது விவசாயம் சார்ந்த பணியில் ஈடுபாடு வரலாம்.' },
-  { source: 'Bhrigu Nandi Nadi, chart 469, PDF p.361', signs: { 'புதன்': 2, 'குரு': 3 },
+  { source: 'Bhrigu Nandi Nadi, chart 469, PDF p.361', pdfPage: 361, chart: 469, signs: { 'புதன்': 2, 'குரு': 3 },
     text: 'மிதுனத்தில் ஆட்சி பெற்ற புதனுக்கு இரண்டில் கடகத்தில் உச்ச குரு இருப்பதால் ஆழமாகப் படிக்கும் திறன் வெளிப்படலாம்.' },
-  { source: 'Bhrigu Nandi Nadi, chart 495, PDF p.375', signs: { 'புதன்': 5, 'குரு': 5, 'சுக்கிரன்': 5 },
+  { source: 'Bhrigu Nandi Nadi, chart 495, PDF p.375', pdfPage: 375, chart: 495, signs: { 'புதன்': 5, 'குரு': 5, 'சுக்கிரன்': 5 },
     text: 'கன்னியில் புதன், குரு, சுக்கிரன் சேர்ந்திருப்பதால் பல துறைகளில் அறிவை வளர்த்துக்கொள்ளும் ஆர்வம் அமையலாம்.' },
-  { source: 'Bhrigu Nandi Nadi, chart 497, PDF p.376', signs: { 'சனி': 5, 'சந்திரன்': 5, 'குரு': 6, 'செவ்வாய்': 0 },
+  { source: 'Bhrigu Nandi Nadi, chart 497, PDF p.376', pdfPage: 376, chart: 497, signs: { 'சனி': 5, 'சந்திரன்': 5, 'குரு': 6, 'செவ்வாய்': 0 },
     text: 'கன்னியில் சனியும் சந்திரனும், அடுத்த ராசியில் குருவும், மேஷத்தில் செவ்வாயும் இருப்பதால் சமயக் கல்வி மற்றும் பொதுச் சொற்பொழிவில் ஈடுபாடு இருக்கலாம்.' },
-  { source: 'Bhrigu Nandi Nadi, chart 498, PDF p.377', signs: { 'சனி': 7, 'சந்திரன்': 10, 'குரு': 0, 'செவ்வாய்': 2, 'சுக்கிரன்': 6, 'புதன்': 6 },
+  { source: 'Bhrigu Nandi Nadi, chart 498, PDF p.377', pdfPage: 377, chart: 498, signs: { 'சனி': 7, 'சந்திரன்': 10, 'குரு': 0, 'செவ்வாய்': 2, 'சுக்கிரன்': 6, 'புதன்': 6 },
     text: 'விருச்சிகச் சனி, கும்பச் சந்திரன், மிதுனச் செவ்வாய் உள்ள அமைப்பில் மேஷக் குருவுக்கு எதிரே சுக்கிரனும் புதனும் இருப்பதால் கலைத் துறையில் உயர்கல்வி ஒரு சாத்தியம்.' },
-  { source: 'Bhrigu Nandi Nadi, chart 499, PDF p.377', signs: { 'செவ்வாய்': 5, 'குரு': 7, 'சந்திரன்': 0, 'சுக்கிரன்': 2 },
+  { source: 'Bhrigu Nandi Nadi, chart 499, PDF p.377', pdfPage: 377, chart: 499, signs: { 'செவ்வாய்': 5, 'குரு': 7, 'சந்திரன்': 0, 'சுக்கிரன்': 2 },
     text: 'கன்னிச் செவ்வாய், விருச்சிகக் குரு, மேஷச் சந்திரன், மிதுனச் சுக்கிரன் அமைப்பில் இலக்கியம் மற்றும் உணர்வுகளை எழுத்தில் வெளிப்படுத்துவதில் ஆர்வம் தோன்றலாம்.' },
   { source: 'Core of Nadi Astrology, MY.7', signs: { 'புதன்': 5, 'குரு': 5 },
     text: 'கன்னியில் புதனும் குருவும் சேர்வதால் கற்றல், கற்பித்தல் மற்றும் வழிகாட்டுதலில் ஈடுபாடு அமையலாம்.' },
