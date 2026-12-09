@@ -1,3 +1,5 @@
+import { coreAgeReadings } from './coreAgeReadings';
+import { chartCaseReadings, type ChartPlanet } from './nadiChartCases';
 import { corePartnerSeries } from './corePartnerSeries';
 // Sign indices start with Aries at zero. Preserve all premises of each worked example.
 const examples = [
@@ -38,8 +40,8 @@ export interface NadiBookReading {
   predictions: string[];
 }
 
-type Placement = {name: string; sign: number};
-export function readNadiBooks(positions: Placement[], adultChart: 'ஆண்' | 'பெண்' | undefined = undefined, transitReadings: string[] = []): NadiBookReading[] {
+type Placement = ChartPlanet;
+export function readNadiBooks(positions: Placement[], adultChart: 'ஆண்' | 'பெண்' | undefined = undefined, transitReadings: string[] = [], completedYears?: number): NadiBookReading[] {
   const planets = positions.filter(p => p.name !== 'லக்னம்' && Number.isInteger(p.sign) && p.sign >= 0 && p.sign < 12);
   const signs = new Map(planets.map(p => [p.name, p.sign]));
   const exact = examples.filter(rule => Object.entries(rule.signs).every(([name, sign]) => signs.get(name) === sign));
@@ -57,12 +59,12 @@ export function readNadiBooks(positions: Placement[], adultChart: 'ஆண்' | 
   return [
     { book: 'core', title: 'திசை நாடி · Core of Nadi Astrology',
       evidence: directionalGroups.join('  ·  '),
-      predictions: [...exact.filter(r => r.source.startsWith('Core')).map(r => r.text), ...relativeReadings(signs, 'core', adultChart),
-        ...directionalReadings(signs), ...partnerReadings(signs, adultChart), ...corePartnerSeries(planets, adultChart), ...(adultChart === 'பெண்' ? partnerCareer(signs) : [])] },
+      predictions: [...exact.filter(r => r.source.startsWith('Core')).map(r => r.text), ...relativeReadings(signs, 'core', adultChart), ...chartCaseReadings(planets,'core',adultChart),
+        ...directionalReadings(signs), ...partnerReadings(signs, adultChart), ...corePartnerSeries(planets, adultChart), ...(adultChart === 'பெண்' ? partnerCareer(signs) : []), ...coreAgeReadings(completedYears)] },
     { book: 'bnn', title: 'பிருகு நந்தி நாடி · Bhrigu Nandi Nadi',
       evidence: saturn === undefined ? '' : neighbours.length ? 'தொழில் காரகனான சனியிலிருந்து கிரகங்களின் இடங்கள்: ' + neighbours.join(', ') :
         'தொழில் காரகனான சனியிலிருந்து 1, 2, 7, 12ஆம் இடங்களில் வேறு கிரகம் இல்லை.',
-      predictions: [...exact.filter(r => r.source.startsWith('Bhrigu')).map(r => r.text), ...relativeReadings(signs, 'bnn'), ...transitReadings] }
+      predictions: [...exact.filter(r => r.source.startsWith('Bhrigu')).map(r => r.text), ...relativeReadings(signs, 'bnn', adultChart), ...chartCaseReadings(planets,'bnn',adultChart), ...transitReadings] }
   ];
 }
 

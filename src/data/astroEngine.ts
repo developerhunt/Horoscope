@@ -2307,7 +2307,7 @@ export function calculateHoroscope(input: HoroscopeInput): HoroscopeData {
     navamsamChart,
     footerInfo,
     nadiAnalysis,
-    nadiBooks: readNadiBooks(evaluationList, userAge >= 18 && input.gender !== 'இதர' ? input.gender : undefined),
+    nadiBooks: readNadiBooks(evaluationList, userAge >= 18 && input.gender !== 'இதர' ? input.gender : undefined, [], userAge),
     dsSystem,
     panchangam,
     specialPredictions,
@@ -2354,7 +2354,7 @@ export function enrichBackendDataWithPredictions(backendData: any): HoroscopeDat
   const monthDay = [today.getMonth() + 1, today.getDate()].map(n => String(n).padStart(2, '0')).join('-');
   const age = today.getFullYear() - Number(input.dob.slice(0, 4)) - Number(monthDay < birthday);
   const specialInsights = dasaInfo?.dasaLord ? generateDSSystemPredictions(positions, dasaInfo, lagnaRasiIndex) : [];
-  const nadiBooks = readNadiBooks(positions, age >= 18 && input.gender !== 'இதர' ? input.gender : undefined, backendData.transitReadings);
+  const nadiBooks = readNadiBooks(positions, age >= 18 && input.gender !== 'இதர' ? input.gender : undefined, backendData.transitReadings, age);
   const evaluate = (mode: 'dasa' | 'bhukti') => !dasaInfo?.dasaLord ? {} : evaluatePremiumChart(
     positions, dasaInfo, lagnaRasiIndex, backendData.dasaTimelines, input.gender, mode, age, input.dob,
     (backendData.upagrahas as UpagrahaInfo[] | undefined)?.find(p => p.nameEnglish === 'Mandi')?.signIndex

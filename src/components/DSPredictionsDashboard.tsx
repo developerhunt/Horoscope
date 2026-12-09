@@ -47,6 +47,7 @@ interface CategoryTabConfig {
 const CATEGORY_TABS: CategoryTabConfig[] = [
   { id: 'all', label: 'அனைத்தும் (All Topics)', shortLabel: 'அனைத்தும்', icon: Layers },
   { id: 'education', label: 'கல்வி & வித்யா (Education)', shortLabel: 'கல்வி', icon: GraduationCap },
+  { id: 'siblings', label: 'உடன்பிறப்புகள்', shortLabel: 'உடன்பிறப்புகள்', icon: GitBranch },
   { id: 'parents', label: 'பெற்றோர் நலம் & குழந்தை வளர்ப்பு (Parents & Upbringing)', shortLabel: 'பெற்றோர்', icon: HeartHandshake },
   { id: 'career', label: 'தொழில் & உத்தியோகம் (Career)', shortLabel: 'தொழில்', icon: Briefcase },
   { id: 'marriage', label: 'திருமணம் & வரன் (Marriage)', shortLabel: 'திருமணம்', icon: Heart },
