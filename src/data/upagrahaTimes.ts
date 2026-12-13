@@ -97,6 +97,16 @@ export const methodLabel = (name: string) => name === 'Mandi'
   ? 'பலதீபிகை · பகல் அல்லது இரவின் 30 பங்குகளில் வார நாளுக்குரிய நேரம்'
   : 'BPHS · சனியின் எட்டில் ஒரு பங்கின் தொடக்கம்';
 
+export function validEvent(value: unknown): boolean {
+  if (typeof value !== 'string' || !/[+-]\d{2}:\d{2}$/.test(value)) return false;
+  try {
+    Temporal.Instant.from(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function displayEvent(iso: string) {
   return Temporal.PlainDateTime.from(iso).toString({ smallestUnit: 'second', roundingMode: 'halfExpand' })
     .replace('T', ' ') + ' ' + iso.slice(-6);

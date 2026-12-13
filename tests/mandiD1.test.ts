@@ -42,7 +42,7 @@ test('sign zero replaces stale and duplicate placements by id in both D1 sources
   const stale = clean.map(box => box.id === 4 ? { ...box, planets: [...box.planets, 'மாந்தி', 'மாந்தி'] } : box);
   const result = enrichBackendDataWithPredictions({
     ...local, rasiChart: stale, divisionalCharts: [d9, d1],
-    upagrahas: [gulika, { ...mandi, signIndex: 0, rawLongitude: 1, signTamil: 'மேஷம்' }]
+    upagrahas: [gulika, { ...mandi, signIndex: 0, rawLongitude: 1, degreeFormatted: `01° 00' 00"`, signTamil: 'மேஷம்' }]
   });
   expectD1(result, [0]);
   assert.equal(stale.find(box => box.id === 4)!.planets.filter(p => p === 'மாந்தி').length, 2);
@@ -53,15 +53,15 @@ test('legacy synthesized and absent D1 retain occupied sign contents', () => {
   for (const divisionalCharts of [undefined, { D9: d9 }, [d9]]) {
     const result = enrichBackendDataWithPredictions({
       ...local, rasiChart: clean, divisionalCharts,
-      upagrahas: [{ ...mandi, signIndex: occupied.id, rawLongitude: occupied.id * 30 + 1, signTamil: occupied.nameTamil }]
+      upagrahas: [{ ...mandi, signIndex: occupied.id, rawLongitude: occupied.id * 30 + 1, degreeFormatted: `01° 00' 00"`, signTamil: occupied.nameTamil }]
     });
     expectD1(result, [occupied.id]);
     assert.deepEqual(result.rasiChart.find(b => b.id === occupied.id)!.planets, [...occupied.planets, 'மாந்தி']);
   }
 });
 
-test('unavailable, Gulika-only or invalid Mandi cannot supply a D1 placement', () => {
+test('without exact birth time, missing or invalid Mandi cannot supply a D1 placement', () => {
   for (const upagrahas of [undefined, [], [gulika], ...[-1, 12, 0.5, NaN, null, '0'].map(signIndex => [{ ...mandi, signIndex }])]) {
-    expectD1(enrichBackendDataWithPredictions({ ...local, upagrahas }), []);
+    expectD1(enrichBackendDataWithPredictions({ ...local, input: {...local.input, tob: ''}, upagrahas }), []);
   }
 });

@@ -1,4 +1,4 @@
-import { METHOD, upagrahaTimes } from './upagrahaTimes';
+import { METHOD, upagrahaTimes, validEvent } from './upagrahaTimes';
 import {
   HoroscopeInput,
   HoroscopeData,
@@ -2318,11 +2318,33 @@ export function calculateHoroscope(input: HoroscopeInput): HoroscopeData {
 // 5. ENRICHMENT HELPER FOR BACKEND DATA
 // ==========================================
 
-export function enrichBackendDataWithPredictions(backendData: any): HoroscopeData {
-  // Pre-method API responses used the Saturn midpoint. Never relabel those values.
-  const upagrahas: UpagrahaInfo[] = (backendData.upagrahas ?? []).filter((p: UpagrahaInfo) =>
-    p.method === METHOD && p.eventLocal && Number.isFinite(p.rawLongitude) &&
-    p.rawLongitude >= 0 && p.rawLongitude < 360 && p.signIndex === Math.floor(p.rawLongitude / 30));
+function validPoint(point: UpagrahaInfo | null): point is UpagrahaInfo {
+  if (!point || point.method !== METHOD || !validEvent(point.eventLocal)) return false;
+  const { rawLongitude, signIndex, nameEnglish, nameTamil } = point;
+  const expectedName = nameEnglish === 'Mandi' ? 'மாந்தி' : nameEnglish === 'Gulika' ? 'குளிகன்' : null;
+  const dms = /^(\d{2})° ([0-5]\d)' ([0-5]\d)"$/.exec(point.degreeFormatted);
+  if (!dms || Number(dms[1]) >= 30) return false;
+  // Backend rounds seconds with carry, browser caps 60 at 59.
+  const seconds = Number(dms[1])*3600 + Number(dms[2])*60 + Number(dms[3]);
+  return expectedName !== null && nameTamil === expectedName &&
+    Number.isFinite(rawLongitude) && rawLongitude >= 0 && rawLongitude < 360 &&
+    signIndex === Math.floor(rawLongitude / 30) && point.signTamil === RASI_NAMES_TAMIL[signIndex] &&
+    Math.abs(seconds - (rawLongitude % 30)*3600) <= 1;
+}
+
+export function enrichBackendDataWithPredictions(backendData: any, original?: HoroscopeInput): HoroscopeData {
+  const upagrahas: UpagrahaInfo[] = Array.isArray(backendData.upagrahas)
+    ? backendData.upagrahas.filter(validPoint) : [];
+  const serverMandi = upagrahas.find(p => p.nameEnglish === 'Mandi');
+  const serverGulika = upagrahas.find(p => p.nameEnglish === 'Gulika');
+  // A 200 response can be incomplete. Recover only card/D1 data from the
+  // submitted birth input, never from the display strings or a stale box.
+  const birth = original ?? backendData.input;
+  const recovered = birth && (!serverMandi || !serverGulika) ? calculateUpagrahas(birth) : [];
+  const reportPoints = [
+    serverMandi ?? recovered.find(p => p.nameEnglish === 'Mandi'),
+    serverGulika ?? recovered.find(p => p.nameEnglish === 'Gulika')
+  ].filter((p): p is UpagrahaInfo => p !== undefined);
   const positions: PlanetPosition[] = [];
 
   for (const row of backendData.planetaryDegrees) {
@@ -2409,10 +2431,10 @@ export function enrichBackendDataWithPredictions(backendData: any): HoroscopeDat
     ...d1Charts(backendData.rasiChart.map((box: ZodiacBox) => ({
       ...box,
       ashtakavargaBindu: ashtakavarga.sarvashtakavarga[box.id]
-    })), divisionalCharts, upagrahas),
+    })), divisionalCharts, reportPoints),
     ashtakavarga,
     shadbala,
     jaiminiKarakas,
-    upagrahas
+    upagrahas: reportPoints
   };
 }

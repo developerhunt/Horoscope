@@ -27,6 +27,12 @@ export const UpagrahasCard: React.FC<UpagrahasCardProps> = ({ upagrahas, id = 'u
         </span>
       </div>
 
+      {upagrahas.length === 1 && (
+        <p className="mb-2 text-sm text-amber-950">
+          {upagrahas[0].nameEnglish === 'Gulika' ? 'மாந்தி' : 'குளிகன்'} கணிக்க இயலவில்லை.
+          பிறந்த நேரம், இடம் மற்றும் நேர மண்டலத்தைச் சரிபார்க்கவும்.
+        </p>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {upagrahas.map((u, idx) => (
           <div
