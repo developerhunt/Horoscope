@@ -1292,23 +1292,6 @@ export function calculateDasaTimelines(
   return { dasaTimelines, currentDasaBhukti };
 }
 
-// Calculate Ashtakavarga Bindus (Classical Sarvashtakavarga Distribution)
-function calculateSarvashtakavarga(positions: { sign: number; name: string }[]): number[] {
-  const baseScores = [28, 31, 29, 30, 27, 26, 32, 28, 29, 30, 25, 22];
-  const counts = new Array(12).fill(0);
-
-  positions.forEach(p => {
-    if (p.name !== 'லக்னம்' && p.sign >= 0 && p.sign < 12) {
-      counts[p.sign] += 1;
-    }
-  });
-
-  return baseScores.map((score, sIdx) => {
-    const adjusted = score + counts[sIdx] * 2 - (counts[(sIdx + 6) % 12] > 0 ? 1 : 0);
-    return Math.max(20, Math.min(42, adjusted));
-  });
-}
-
 // ==========================================
 // 3. D.S. ASTRO SYSTEM RULES ENGINE
 // ==========================================
@@ -2092,7 +2075,7 @@ export function calculateHoroscope(input: HoroscopeInput): HoroscopeData {
   const lagnaRasiName = RASI_NAMES_TAMIL[lagnaSign];
 
   // 5. Ashtakavarga Bindus
-  const ashtakavargaScores = calculateSarvashtakavarga(evaluationList);
+  const ashtakavarga = calculateFullAshtakavarga(planets, lagnaSign);
 
   // 6. Rasi Chart Boxes (0: Mesham to 11: Meenam)
   const rasiChart: ZodiacBox[] = [];
@@ -2113,7 +2096,7 @@ export function calculateHoroscope(input: HoroscopeInput): HoroscopeData {
       nameTamil: RASI_NAMES_TAMIL[s],
       englishName: RASI_NAMES_ENGLISH[s],
       planets: planetsInSign,
-      ashtakavargaBindu: ashtakavargaScores[s],
+      ashtakavargaBindu: ashtakavarga.sarvashtakavarga[s],
       isLagna: lagnaSign === s
     });
   }
@@ -2277,7 +2260,6 @@ export function calculateHoroscope(input: HoroscopeInput): HoroscopeData {
   const divisionalCharts = generateAllDivisionalCharts(planets, lagnaObj.rawLon);
   const jaiminiKarakas = calculateJaiminiKarakas(planets);
   const upagrahas = pointsAt(solar);
-  const ashtakavarga = calculateFullAshtakavarga(planets, lagnaSign);
   // Existing Shadbala convention only. Never used for upagrahas.
   const isDayBirth = (hour + minute / 60.0) >= 6.08 && (hour + minute / 60.0) <= 18.25;
   const shadbala = calculateShadbala(planets, lagnaSign, isDayBirth);
@@ -2394,7 +2376,7 @@ export function enrichBackendDataWithPredictions(backendData: any): HoroscopeDat
   if (!divisionalCharts && planetInputList.length > 0) {
     divisionalCharts = generateAllDivisionalCharts(planetInputList, lagnaLon);
   }
-  if (!ashtakavarga && planetInputList.length > 0) {
+  if (ashtakavarga?.sarvashtakavarga?.length !== 12) {
     ashtakavarga = calculateFullAshtakavarga(planetInputList, lagnaRasiIndex);
   }
   if (!shadbala && planetInputList.length > 0) {
@@ -2424,7 +2406,10 @@ export function enrichBackendDataWithPredictions(backendData: any): HoroscopeDat
     nadiBooks,
     subLagnaPredictions,
     dsPredictions,
-    ...d1Charts(backendData.rasiChart, divisionalCharts, upagrahas),
+    ...d1Charts(backendData.rasiChart.map((box: ZodiacBox) => ({
+      ...box,
+      ashtakavargaBindu: ashtakavarga.sarvashtakavarga[box.id]
+    })), divisionalCharts, upagrahas),
     ashtakavarga,
     shadbala,
     jaiminiKarakas,
