@@ -1,3 +1,4 @@
+import { displayEvent, unavailable, horizon, methodLabel } from '../data/upagrahaTimes';
 import React from 'react';
 import { UpagrahaInfo } from '../types';
 import { Moon, ShieldAlert } from 'lucide-react';
@@ -9,7 +10,7 @@ interface UpagrahasCardProps {
 
 export const UpagrahasCard: React.FC<UpagrahasCardProps> = ({ upagrahas, id = 'upagrahas-section' }) => {
   if (!upagrahas || upagrahas.length === 0) {
-    return null;
+    return <p id={id} className="p-3 text-sm text-amber-950">{unavailable}</p>;
   }
 
   return (
@@ -22,7 +23,7 @@ export const UpagrahasCard: React.FC<UpagrahasCardProps> = ({ upagrahas, id = 'u
           </h3>
         </div>
         <span className="text-xs text-amber-900/80 bg-amber-100/50 px-2 py-0.5 rounded-xs border border-amber-900/20">
-          8-பங்கு சூரிய/சனி கால கணக்கீடு
+          {horizon}
         </span>
       </div>
 
@@ -44,6 +45,7 @@ export const UpagrahasCard: React.FC<UpagrahasCardProps> = ({ upagrahas, id = 'u
               </span>
             </div>
 
+            <p className="text-xs mb-2">{methodLabel(u.nameEnglish)}<br />{displayEvent(u.eventLocal)}</p>
             <div className="grid grid-cols-2 gap-2 text-xs mb-2">
               <div>
                 <span className="text-neutral-500 block text-[10px]">ராசிப் பாகை:</span>

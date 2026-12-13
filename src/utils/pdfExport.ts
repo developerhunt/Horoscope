@@ -1,3 +1,4 @@
+import { displayEvent, unavailable, horizon, methodLabel } from '../data/upagrahaTimes';
 import type { Content, TableCell, TDocumentDefinitions } from 'pdfmake/interfaces';
 import type { HoroscopeData, MarriageCompatibilityResult, ZodiacBox } from '../types';
 
@@ -121,7 +122,11 @@ function reportDocument(data: HoroscopeData | MarriageCompatibilityResult, fileN
           [data.rasiChart.find(box => box.id === sign)?.nameTamil, ...entries.map(([,values]) => values[sign]), total]));
     }
     if (data.jaiminiKarakas) table(['காரகம்','கிரகம்','பாகை'],data.jaiminiKarakas.map(k=>[k.karakaNameTamil,k.planetTamil,k.degreeFormatted]));
-    if (data.upagrahas) table(['உபகிரகம்','ராசி','பாகை'],data.upagrahas.map(p=>[p.nameTamil,p.signTamil,p.degreeFormatted]));
+    if (data.upagrahas?.length) {
+      add('h3', horizon);
+      table(['உபகிரகம்','ராசி','பாகை','முறை மற்றும் உள்ளூர் நேரம்'], data.upagrahas.map(p =>
+        [p.nameTamil, p.signTamil, p.degreeFormatted, methodLabel(p.nameEnglish) + ' · ' + displayEvent(p.eventLocal)]));
+    } else add('p', unavailable);
   }
   return {
     info:{title:fileName.replace(/\.pdf$/i,'')}, pageSize:'A4', pageMargins:[34,32,34,36],

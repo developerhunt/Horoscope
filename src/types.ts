@@ -95,6 +95,8 @@ export interface JaiminiKaraka {
 }
 
 export interface UpagrahaInfo {
+  method: string;
+  eventLocal: string;
   nameTamil: string;
   nameEnglish: string;
   rawLongitude: number;

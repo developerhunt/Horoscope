@@ -1,3 +1,4 @@
+import { METHOD, upagrahaTimes } from './upagrahaTimes';
 import {
   HoroscopeInput,
   HoroscopeData,
@@ -776,32 +777,22 @@ export function calculateJaiminiKarakas(
 // 1D. UPAGRAHAS (MANDI & GULIKA)
 // ==========================================
 
-export function calculateUpagrahas(
-  weekday: number,
-  birthHour: number,
-  sunriseHour: number = 6.08,
-  sunsetHour: number = 18.25,
-  lagnaLon: number = 0,
-  sunLon: number = 0
-): UpagrahaInfo[] {
-  const isDay = birthHour >= sunriseHour && birthHour <= sunsetHour;
-  const daySpan = isDay ? sunsetHour - sunriseHour : 24.0 - sunsetHour + sunriseHour;
-  const partDuration = daySpan / 8.0;
+export function calculateUpagrahas(input: HoroscopeInput): UpagrahaInfo[] {
+  return pointsAt(upagrahaTimes(input));
+}
 
-  const daySaturnParts = [7, 6, 5, 4, 3, 2, 1];
-  const nightSaturnParts = [5, 4, 3, 2, 1, 7, 6];
-
-  const saturnPart = isDay ? daySaturnParts[weekday % 7] : nightSaturnParts[weekday % 7];
-  const gulikaHours = (saturnPart - 1) * partDuration;
-  const mandiHours = (saturnPart - 0.5) * partDuration;
-
-  const baseHour = isDay ? sunriseHour : sunsetHour;
-  const gulikaClock = (baseHour + gulikaHours) % 24.0;
-  const mandiClock = (baseHour + mandiHours) % 24.0;
-
-  const gulikaLon = normalizeAngle(lagnaLon + (gulikaClock - birthHour) * 15.0);
-  const mandiLon = normalizeAngle(lagnaLon + (mandiClock - birthHour) * 15.0);
-
+function pointsAt(times: ReturnType<typeof upagrahaTimes>): UpagrahaInfo[] {
+  if (!times) return [];
+  const ascendant = (jd: number) => {
+    const d = jd - 2451545, t = d / 36525, rad = Math.PI / 180;
+    const theta = (280.46061837 + 360.98564736629*d + 0.000387933*t*t + times.lon)*rad;
+    const eps = (23.4392911 - 0.0130042*t)*rad;
+    const rising = Math.atan2(Math.cos(theta),
+      -Math.sin(theta)*Math.cos(eps) - Math.tan(times.lat*rad)*Math.sin(eps));
+    return normalizeAngle(rising/rad - getLahiriAyanamsa(jd));
+  };
+  const mandiLon = ascendant(times.mandi.jd);
+  const gulikaLon = ascendant(times.gulika.jd);
   const mandiNak = getNakshatraInfo(mandiLon);
   const gulikaNak = getNakshatraInfo(gulikaLon);
 
@@ -812,7 +803,9 @@ export function calculateUpagrahas(
     {
       nameTamil: 'மாந்தி',
       nameEnglish: 'Mandi',
-      rawLongitude: Number(mandiLon.toFixed(4)),
+      rawLongitude: mandiLon,
+      method: METHOD,
+      eventLocal: times.mandi.local,
       degreeFormatted: formatDegreeDMS(mandiLon % 30.0),
       signIndex: mandiSign,
       signTamil: RASI_NAMES_TAMIL[mandiSign],
@@ -824,7 +817,9 @@ export function calculateUpagrahas(
     {
       nameTamil: 'குளிகன்',
       nameEnglish: 'Gulika',
-      rawLongitude: Number(gulikaLon.toFixed(4)),
+      rawLongitude: gulikaLon,
+      method: METHOD,
+      eventLocal: times.gulika.local,
       degreeFormatted: formatDegreeDMS(gulikaLon % 30.0),
       signIndex: gulikaSign,
       signTamil: RASI_NAMES_TAMIL[gulikaSign],
@@ -2171,6 +2166,7 @@ export function calculateHoroscope(input: HoroscopeInput): HoroscopeData {
   const karanaIndex = Math.floor(diffMoonSun / 6);
   const karanaName = KARANAS[karanaIndex % 11];
 
+  const solar = upagrahaTimes(input);
   const panchangam: PanchangamDetails = {
     thithi: thithiName,
     paksham,
@@ -2178,8 +2174,8 @@ export function calculateHoroscope(input: HoroscopeInput): HoroscopeData {
     pada: moonNakInfo.pada,
     nithyaYoga: nithyaYogaName,
     karana: karanaName,
-    sunrise: '06:05 AM',
-    sunset: '06:25 PM',
+    sunrise: solar?.sunrise ?? 'கணிக்க இயலவில்லை',
+    sunset: solar?.sunset ?? 'கணிக்க இயலவில்லை',
     ayanamsaDeg: formatDegreeDMS(ayanamsa)
   };
 
@@ -2280,15 +2276,9 @@ export function calculateHoroscope(input: HoroscopeInput): HoroscopeData {
   // 13. Advanced Master Calculations (Phase 4 & 5)
   const divisionalCharts = generateAllDivisionalCharts(planets, lagnaObj.rawLon);
   const jaiminiKarakas = calculateJaiminiKarakas(planets);
-  const upagrahas = calculateUpagrahas(
-    new Date(year, month - 1, day).getDay(),
-    hour + minute / 60.0,
-    6.08,
-    18.25,
-    lagnaObj.rawLon,
-    sunObj.rawLon
-  );
+  const upagrahas = pointsAt(solar);
   const ashtakavarga = calculateFullAshtakavarga(planets, lagnaSign);
+  // Existing Shadbala convention only. Never used for upagrahas.
   const isDayBirth = (hour + minute / 60.0) >= 6.08 && (hour + minute / 60.0) <= 18.25;
   const shadbala = calculateShadbala(planets, lagnaSign, isDayBirth);
 
@@ -2314,7 +2304,7 @@ export function calculateHoroscope(input: HoroscopeInput): HoroscopeData {
     lagna: `${lagnaRasiName} லக்னம்`,
     latLong: formatDMSCoordinates(latNum, lonNum),
     ayanamsa: `லாஹிரி அயனாம்சம்: ${formatDegreeDMS(ayanamsa)}`,
-    sunrise: '06:05 AM',
+    sunrise: solar?.sunrise ?? 'கணிக்க இயலவில்லை',
     thithi: `${paksham} - ${thithiName}`
   };
 
@@ -2347,6 +2337,10 @@ export function calculateHoroscope(input: HoroscopeInput): HoroscopeData {
 // ==========================================
 
 export function enrichBackendDataWithPredictions(backendData: any): HoroscopeData {
+  // Pre-method API responses used the Saturn midpoint. Never relabel those values.
+  const upagrahas: UpagrahaInfo[] = (backendData.upagrahas ?? []).filter((p: UpagrahaInfo) =>
+    p.method === METHOD && p.eventLocal && Number.isFinite(p.rawLongitude) &&
+    p.rawLongitude >= 0 && p.rawLongitude < 360 && p.signIndex === Math.floor(p.rawLongitude / 30));
   const positions: PlanetPosition[] = [];
 
   for (const row of backendData.planetaryDegrees) {
@@ -2378,7 +2372,7 @@ export function enrichBackendDataWithPredictions(backendData: any): HoroscopeDat
   const nadiBooks = readNadiBooks(positions, age >= 18 && input.gender !== 'இதர' ? input.gender : undefined, backendData.transitReadings, age);
   const evaluate = (mode: 'dasa' | 'bhukti') => !dasaInfo?.dasaLord ? {} : evaluatePremiumChart(
     positions, dasaInfo, lagnaRasiIndex, backendData.dasaTimelines, input.gender, mode, age, input.dob,
-    (backendData.upagrahas as UpagrahaInfo[] | undefined)?.find(p => p.nameEnglish === 'Mandi')?.signIndex
+    upagrahas.find(p => p.nameEnglish === 'Mandi')?.signIndex
   );
   const legacyCategories = dasaInfo?.dasaLord ? generateDSPredictionsMap(positions, dasaInfo, lagnaRasiIndex) : {};
   const dsPredictions = { ...legacyCategories, ...evaluate('dasa') };
@@ -2389,7 +2383,6 @@ export function enrichBackendDataWithPredictions(backendData: any): HoroscopeDat
   let ashtakavarga = backendData.ashtakavarga;
   let shadbala = backendData.shadbala;
   let jaiminiKarakas = backendData.jaiminiKarakas;
-  let upagrahas = backendData.upagrahas;
 
   const planetInputList = positions.map(p => ({
     name: p.name,
@@ -2410,12 +2403,23 @@ export function enrichBackendDataWithPredictions(backendData: any): HoroscopeDat
   if (!jaiminiKarakas && planetInputList.length > 0) {
     jaiminiKarakas = calculateJaiminiKarakas(planetInputList);
   }
-  if (!upagrahas) {
-    upagrahas = [];
+
+  // Older APIs also embedded midpoint markers in D9 and other divisions.
+  let navamsamChart = backendData.navamsamChart;
+  if (!upagrahas.some(p => p.nameEnglish === 'Mandi')) {
+    const strip = (boxes: ZodiacBox[]) => boxes.map(b => ({
+      ...b, planets: b.planets.filter(label => label !== 'மாந்தி')
+    }));
+    const clean = (chart: DivisionalChartInfo) => ({ ...chart, boxes: strip(chart.boxes) });
+    if (navamsamChart) navamsamChart = strip(navamsamChart);
+    divisionalCharts = Array.isArray(divisionalCharts)
+      ? divisionalCharts.map(clean)
+      : Object.fromEntries(Object.entries<DivisionalChartInfo>(divisionalCharts).map(([k,v]) => [k, clean(v)]));
   }
 
   return {
     ...backendData,
+    navamsamChart,
     specialPredictions: specialInsights,
     nadiBooks,
     subLagnaPredictions,

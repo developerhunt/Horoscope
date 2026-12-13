@@ -480,34 +480,84 @@ def lunar_day(sun_lon, moon_lon):
     return ("வளர்பிறை" if index < 15 else "தேய்பிறை") + " · " + name
 
 
+def solar_altitude(ms, lat, lon):
+    """Sine of geometric Sun-center altitude. See src/data/upagrahaTimes.ts."""
+    d = ms / 86400000 - 10957.5
+    t = d / 36525
+    rad = math.pi / 180
+    m = (357.52911 + 35999.05029*t - 0.0001537*t*t)*rad
+    omega = (125.04 - 1934.136*t)*rad
+    ecliptic = (280.46646 + 36000.76983*t + 0.0003032*t*t
+                + (1.914602 - 0.004817*t)*math.sin(m) + 0.019993*math.sin(2*m)
+                + 0.000289*math.sin(3*m) - 0.00569 - 0.00478*math.sin(omega))*rad
+    eps = (23.4392911 - 0.0130042*t + 0.00256*math.cos(omega))*rad
+    theta = (280.46061837 + 360.98564736629*d + 0.000387933*t*t + lon
+             - 0.00478*math.sin(omega)*math.cos(eps))*rad
+    return (math.sin(lat*rad)*math.sin(ecliptic)*math.sin(eps) + math.cos(lat*rad) *
+            (math.cos(theta)*math.cos(ecliptic) + math.sin(theta)*math.sin(ecliptic)*math.cos(eps)))
+
+
+def solar_crossings(birth_ms, lat, lon):
+    if not (abs(lat) < 66.5 and abs(lon) <= 180):
+        return []
+    step = 1800000
+    base = birth_ms // step * step
+    up = solar_altitude(base - 48*step, lat, lon) >= 0
+    events = []
+    for i in range(-47, 50):
+        hi = base + i*step
+        rising = solar_altitude(hi, lat, lon) >= 0
+        if rising == up:
+            continue
+        lo = hi - step
+        while hi - lo > 1:
+            mid = (hi + lo) // 2
+            if (solar_altitude(mid, lat, lon) >= 0) == rising:
+                hi = mid
+            else:
+                lo = mid
+        events.append((hi, rising))
+        up = rising
+    return events
+
+
+def portions(weekday, day):
+    # Sunday zero. The fifth lord counted inclusively starts the night.
+    first = (weekday + (0 if day else 4)) % 7
+    units = ([26, 22, 18, 14, 10, 6, 2] if day else [10, 6, 2, 26, 22, 18, 14])[weekday]
+    return units / 30, 1 + (6 - first) % 7
+
+
 def solar_birth_details(utc, lat, lon, zone):
     kernel, ts = get_skyfield_data()
-    tz = pytz.timezone(zone)
-    birth_date = utc.astimezone(tz).date()
-    sun_up = almanac.sunrise_sunset(kernel, wgs84.latlon(lat, lon))
-    is_day = bool(sun_up(ts.from_datetime(utc)))
+    unavailable = "கணிக்க இயலவில்லை"
+    if kernel is None or ts is None:
+        return unavailable, None, []
     try:
-        day_start = utc.replace(hour=0, minute=0, second=0, microsecond=0)
-        times, states = almanac.find_discrete(ts.from_datetime(day_start - timedelta(days=2)),
-                                              ts.from_datetime(day_start + timedelta(days=3)), sun_up)
+        # Preserve the existing standard sunrise convention for Shadbala only.
+        sun_up = almanac.sunrise_sunset(kernel, wgs84.latlon(lat, lon))
+        shadbala_day = bool(sun_up(ts.from_datetime(utc)))
     except EphemerisRangeError:
-        return "கணிக்க இயலவில்லை", is_day, []
-    events = list(zip(times.utc_datetime(), states))
-    sunrise = next((t.astimezone(tz).strftime("%I:%M %p") for t, rising in events
-                    if rising and t.astimezone(tz).date() == birth_date), "இன்று சூரிய உதயம் இல்லை")
-    before = [t for t, _ in events if t <= utc]
-    after = [t for t, _ in events if t > utc]
-    if not before or not after:
-        return sunrise, is_day, []
-    start, end = before[-1], after[0]
-    weekday = (start.astimezone(tz).weekday() + 1) % 7
-    segment = ([7, 6, 5, 4, 3, 2, 1] if is_day else [5, 4, 3, 2, 1, 7, 6])[weekday]
-    eighth = (end - start) / 8
-    def longitude(part):
-        t = start + eighth * part
-        jd = get_julian_date(t.year, t.month, t.day, t.hour, t.minute, t.second + t.microsecond / 1e6)
-        return sidereal_ascendant(jd, lat, lon)
-    return sunrise, is_day, format_upagrahas(longitude(segment - 0.5), longitude(segment - 1))
+        return unavailable, None, []
+    tz = pytz.timezone(zone)
+    birth = math.floor(utc.timestamp()*1000)
+    events = solar_crossings(birth, lat, lon)
+    def local(ms):
+        return datetime.fromtimestamp(ms / 1000, tz)
+    sunrise = next((local(t).strftime("%I:%M %p") for t, rising in events
+                    if rising and local(t).date() == utc.astimezone(tz).date()), unavailable)
+    for (start, day), (end, _) in zip(events, events[1:]):
+        if start <= birth < end:
+            weekday = (local(start).weekday() + 1) % 7
+            mandi, saturn = portions(weekday, day)
+            instants = [start + math.floor((end - start)*f + 0.5) for f in (mandi, (saturn - 1)/8)]
+            points = format_upagrahas(*(sidereal_ascendant(ms / 86400000 + 2440587.5, lat, lon)
+                                        for ms in instants))
+            for point, ms in zip(points, instants):
+                point.update(method="phaladeepika-bphs-start-hindu-lahiri-v1",
+                             eventLocal=local(ms).isoformat(timespec="milliseconds"))
+            return sunrise, shadbala_day, points
+    return sunrise, shadbala_day, []
 
 
 def calculate_ephemeris(dt_utc, lat, lon, node_mode):
