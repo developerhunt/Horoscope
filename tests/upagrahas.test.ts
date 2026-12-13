@@ -48,10 +48,10 @@ test('absent coordinates, unsupported latitude, unknown zone and DST gaps/folds 
   }
 });
 
-test('unversioned midpoint data never supplies D1', () => {
+test('unversioned midpoint markers are removed when the birth zone is unavailable', () => {
   const chart = calculateHoroscope(input);
   const stale = chart.navamsamChart.map(b => b.id === 1 ? {...b,planets:[...b.planets,'மாந்தி']} : b);
-  const result = enrichBackendDataWithPredictions({...chart,navamsamChart:stale,divisionalCharts:[{code:'D9',boxes:stale}],upagrahas:chart.upagrahas!.map(p=>({...p,method:undefined}))});
+  const result = enrichBackendDataWithPredictions({...chart,input:{...input,timezone:undefined},navamsamChart:stale,divisionalCharts:[{code:'D9',boxes:stale}],upagrahas:chart.upagrahas!.map(p=>({...p,method:undefined}))});
   assert.deepEqual(result.upagrahas, []);
   assert.ok(result.navamsamChart.every(b => !b.planets.includes('மாந்தி')));
   for (const d of Object.values(result.divisionalCharts!)) assert.ok(d.boxes.every(b=>!b.planets.includes('மாந்தி')));

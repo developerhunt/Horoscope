@@ -14,7 +14,7 @@ export async function requestHoroscope(input: HoroscopeInput) {
     });
     if (response.ok && response.headers.get('content-type')?.includes('application/json')) {
       const body = await response.json();
-      return enrichBackendDataWithPredictions(body);
+      return enrichBackendDataWithPredictions(body, input);
     }
   } catch {
     // GitHub Pages / Offline mode: fallback to client-side astrology engine
