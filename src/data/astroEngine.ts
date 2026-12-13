@@ -1977,6 +1977,28 @@ export function formatPreservedTime(tob?: string, hour?: number, minute?: number
   return '10:30 (10:30 AM)';
 }
 
+// Only the presentation boxes include Mandi. Use the card's sign index
+// directly, since the displayed longitude may have been rounded.
+function d1Charts(
+  boxes: ZodiacBox[],
+  divisions: NonNullable<HoroscopeData['divisionalCharts']>,
+  upagrahas: UpagrahaInfo[]
+) {
+  const sign = upagrahas.find(point => point.nameEnglish === 'Mandi')?.signIndex;
+  const valid = sign !== undefined && Number.isInteger(sign) && sign >= 0 && sign < 12;
+  const rasiChart = boxes.map(box => {
+    const planets = box.planets.filter(label => label !== 'மாந்தி');
+    if (valid && box.id === sign) planets.push('மாந்தி');
+    return { ...box, planets };
+  });
+  const d1: DivisionalChartInfo = { ...DIVISIONAL_METADATA.D1, code: 'D1', boxes: rasiChart };
+  if (Array.isArray(divisions)) {
+    const others = divisions.filter(chart => chart.code !== 'D1' && chart.division !== 1);
+    return { rasiChart, divisionalCharts: [d1, ...others] };
+  }
+  return { rasiChart, divisionalCharts: { ...divisions, D1: d1 } };
+}
+
 export function calculateHoroscope(input: HoroscopeInput): HoroscopeData {
   const parts = (input.dob || '1995-05-15').split('-');
   const year = parseInt(parts[0], 10) || 1995;
@@ -2303,7 +2325,7 @@ export function calculateHoroscope(input: HoroscopeInput): HoroscopeData {
     planetaryDegrees,
     dasaTimelines,
     currentDasaBhukti,
-    rasiChart,
+    ...d1Charts(rasiChart, divisionalCharts, upagrahas),
     navamsamChart,
     footerInfo,
     nadiAnalysis,
@@ -2313,7 +2335,6 @@ export function calculateHoroscope(input: HoroscopeInput): HoroscopeData {
     specialPredictions,
     dsPredictions,
     subLagnaPredictions,
-    divisionalCharts,
     ashtakavarga,
     shadbala,
     jaiminiKarakas,
@@ -2399,7 +2420,7 @@ export function enrichBackendDataWithPredictions(backendData: any): HoroscopeDat
     nadiBooks,
     subLagnaPredictions,
     dsPredictions,
-    divisionalCharts,
+    ...d1Charts(backendData.rasiChart, divisionalCharts, upagrahas),
     ashtakavarga,
     shadbala,
     jaiminiKarakas,
