@@ -55,3 +55,20 @@ test('partner readings preserve the source-specific anchor, aspect and chart con
   assert.doesNotMatch(read(6),/பேச்சுத்திறனால்/);
   assert.doesNotMatch(read(6,'பெண்'),/பேச்சுத்திறனால்/);
 });
+
+const chart494 = { 'சூரியன்': 11, 'செவ்வாய்': 11, 'குரு': 5 };
+const engineering494 = 'மீனத்தில் சூரியனும் செவ்வாயும் இணைந்து கன்னியில் உள்ள குருவின் பார்வை பெறுவதால், நாடி மரபின்படி பொறியியல் நிறுவனத்தில் பணியும் அங்கீகாரமும் கிடைக்கலாம்.';
+const fixtures494: [string, Partial<typeof chart494>, boolean][] = [
+  ['BNN-494-BASE', {}, true],
+  ['BNN-494-JUPITER-LEO', { 'குரு': 4 }, false],
+  ['BNN-494-SUN-ARIES', { 'சூரியன்': 0 }, false],
+  ['BNN-494-MARS-ARIES', { 'செவ்வாய்': 0 }, false]
+];
+for (const [id, change, expected] of fixtures494) {
+  test(id, () => {
+    const positions = Object.entries({ ...chart494, ...change }).map(([name, sign]) => ({ name, sign }));
+    const bhrigu = readNadiBooks(positions).find(book => book.book === 'bnn');
+    assert.ok(bhrigu);
+    assert.equal(bhrigu.predictions.filter(text => text === engineering494).length, expected ? 1 : 0);
+  });
+}
