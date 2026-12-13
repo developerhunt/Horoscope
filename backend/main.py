@@ -1124,6 +1124,9 @@ def generate_horoscope_endpoint(payload: HoroscopeInput):
         # Step 7: All Divisional Charts (D1 to D60)
         divisional_charts = generate_all_divisional_charts(chart_points, lagna_raw_lon)
 
+        for box in divisional_charts["D1"]["boxes"]:
+            box["ashtakavargaBindu"] = sarvashtakavarga_bindus[box["id"]]
+
         # Step 8: Jaimini Karakas (7-Karaka System)
         jaimini_karakas = calculate_jaimini_karakas(raw_planets)
 

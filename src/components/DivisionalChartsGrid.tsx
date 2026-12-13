@@ -137,6 +137,7 @@ export const DivisionalChartsGrid: React.FC<DivisionalChartsGridProps> = ({
               <SouthIndianChart
                 title={`${activeChart.code} - ${activeChart.nameTamil} (${activeChart.nameEnglish})`}
                 boxes={activeChart.boxes}
+                showAshtakavarga={activeChart.code === 'D1'}
                 id={`chart-${activeChart.code}`}
               />
             </div>
@@ -174,6 +175,7 @@ export const DivisionalChartsGrid: React.FC<DivisionalChartsGridProps> = ({
                 <SouthIndianChart
                   title={`${chart.code} - ${chart.nameTamil}`}
                   boxes={chart.boxes}
+                  showAshtakavarga={k === 'D1'}
                   id={`chart-grid-${k}`}
                 />
                 <div className="text-[10px] text-neutral-600 text-center mt-1 font-semibold truncate">
