@@ -1,3 +1,4 @@
+import { placeTimezones } from '../utils/placeTimezones';
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { TAMIL_NADU_CITIES } from '../data/cities';
 import { HoroscopeInput } from '../types';
@@ -18,6 +19,7 @@ interface SuggestionItem {
   lat: string;
   lon: string;
   isGlobal?: boolean;
+  countryCode?: string;
 }
 
 export const InputForm: React.FC<InputFormProps> = ({
@@ -47,6 +49,12 @@ export const InputForm: React.FC<InputFormProps> = ({
   const [suggestions, setSuggestions] = useState<SuggestionItem[]>([]);
   const [selectedCoordinates, setSelectedCoordinates] = useState<{ lat: string; lon: string } | null>(
     initialValues.lat && initialValues.lon ? { lat: initialValues.lat, lon: initialValues.lon } : null
+  );
+
+  const [zoneOptions, setZoneOptions] = useState<string[]>(() =>
+    initialValues.lat && initialValues.lon && !TAMIL_NADU_CITIES.some(
+      city => city.lat === initialValues.lat && city.long === initialValues.lon
+    ) ? placeTimezones() : []
   );
 
   const cityDropdownRef = useRef<HTMLDivElement>(null);
@@ -137,6 +145,7 @@ export const InputForm: React.FC<InputFormProps> = ({
             subtitle,
             lat: item.lat,
             lon: item.lon,
+            countryCode: item.address?.country_code,
             isGlobal: true
           };
         });
@@ -161,6 +170,7 @@ export const InputForm: React.FC<InputFormProps> = ({
   const handleCityInput = (val: string) => {
     setFormData(prev => ({ ...prev, pob: val, lat: undefined, lon: undefined, timezone: undefined }));
     setSelectedCoordinates(null);
+    setZoneOptions([]);
 
     if (debounceTimerRef.current) {
       clearTimeout(debounceTimerRef.current);
@@ -183,8 +193,11 @@ export const InputForm: React.FC<InputFormProps> = ({
   const handleSelectLocation = (loc: SuggestionItem) => {
     const cleanName = loc.mainName ? `${loc.mainName}, ${loc.subtitle.split('•')[0].trim()}` : loc.displayName;
     
+    const zones = loc.isGlobal ? placeTimezones(loc.countryCode) : ['Asia/Kolkata'];
+    setZoneOptions(zones);
     setFormData(prev => ({
       ...prev,
+      timezone: zones.length === 1 ? zones[0] : undefined,
       pob: cleanName,
       lat: loc.lat,
       lon: loc.lon
@@ -372,7 +385,7 @@ export const InputForm: React.FC<InputFormProps> = ({
                     type="button"
                     onClick={() => {
                       handleChange('pob', '');
-                      setFormData(p => ({ ...p, lat: undefined, lon: undefined }));
+                      setFormData(p => ({ ...p, lat: undefined, lon: undefined, timezone: undefined }));
                       setSelectedCoordinates(null);
                       setSuggestions([]);
                       setIsCityOpen(false);
@@ -394,6 +407,20 @@ export const InputForm: React.FC<InputFormProps> = ({
                 <span className="font-semibold font-tamil">அட்ச / தீர்க்க ரேகை:</span>
                 <span className="font-mono">{formatDMSCoordinates(selectedCoordinates.lat, selectedCoordinates.lon)}</span>
               </div>
+            )}
+
+            {selectedCoordinates && zoneOptions.length > 1 && (
+              <label className="mt-2 block text-xs font-semibold text-stone-900">
+                பிறந்த இடத்தின் நேர மண்டலம் (Birth timezone)
+                <select
+                  value={formData.timezone ?? ''}
+                  onChange={e => setFormData(prev => ({ ...prev, timezone: e.target.value || undefined }))}
+                  className="mt-1 w-full rounded-lg border border-stone-400 bg-[#FDF7E3] p-2 text-sm"
+                >
+                  <option value="">மாந்தி கணக்கீட்டிற்கு நேர மண்டலத்தைத் தேர்ந்தெடுக்கவும்</option>
+                  {zoneOptions.map(zone => <option key={zone} value={zone}>{zone}</option>)}
+                </select>
+              </label>
             )}
 
             {/* Autocomplete Dropdown Menu (Strictly shows ONLY when query >= 3 chars) */}
