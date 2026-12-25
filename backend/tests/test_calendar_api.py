@@ -116,7 +116,7 @@ class TestCalendarApi(unittest.TestCase):
             self.assertGreater(r.json()["set"], r.json()["rise"])
 
     def test_existing_horoscope_route_preserved(self) -> None:
-        routes = {route.path for route in app.routes}
+        routes = set(app.openapi()['paths'])  # Includes lazy/nested FastAPI router paths
         self.assertIn("/api/v1/generate-horoscope", routes)
         self.assertIn("/api/calendar/day", routes)
         self.assertIn("/api/calendar/month", routes)
