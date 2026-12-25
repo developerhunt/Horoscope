@@ -14,11 +14,7 @@ import {
 } from 'lucide-react';
 import {
   LibraryLocalState,
-  LibraryWorkId,
-  formatAathichudiPlainText,
   formatKuralPlainText,
-  getAathichudiData,
-  getAathichudiVerse,
   getDailyKural,
   getLibraryMeta,
   getThirukkuralChapter,
@@ -44,16 +40,14 @@ const PAAL_FILTERS = ['அனைத்தும்', 'அறத்துப்�
 export default function LibraryView() {
   const meta = useMemo(() => getLibraryMeta(), []);
   const chapters = useMemo(() => getThirukkuralChapters(), []);
-  const aathichudi = useMemo(() => getAathichudiData(), []);
   const todayIso = useMemo(() => getTodayLocalIso(), []);
   const dailyKural = useMemo(() => getDailyKural(todayIso), [todayIso]);
 
   const [prefs, setPrefs] = useState<LibraryLocalState>(() => loadLibraryState());
-  const [section, setSection] = useState<'thirukkural' | 'aathichudi' | 'bookmarks'>('thirukkural');
+  const [section, setSection] = useState<'thirukkural' | 'bookmarks'>('thirukkural');
   const [paalFilter, setPaalFilter] = useState<(typeof PAAL_FILTERS)[number]>('அனைத்தும்');
   const [activeChapter, setActiveChapter] = useState<number>(1);
   const [selectedKuralNum, setSelectedKuralNum] = useState<number>(1);
-  const [selectedAathiNum, setSelectedAathiNum] = useState<number>(1);
   const [query, setQuery] = useState('');
   const [copyFeedback, setCopyFeedback] = useState('');
   const [tamilVoice, setTamilVoice] = useState<SpeechSynthesisVoice | null>(null);
@@ -92,11 +86,10 @@ export default function LibraryView() {
 
   const chapterData = useMemo(() => getThirukkuralChapter(activeChapter), [activeChapter]);
   const selectedKuralData = useMemo(() => getThirukkuralVerse(selectedKuralNum), [selectedKuralNum]);
-  const selectedAathiVerse = useMemo(() => getAathichudiVerse(selectedAathiNum), [selectedAathiNum]);
 
   const searchResults = useMemo(() => {
     if (!query.trim()) return null;
-    return searchLibrary(query, 'all', 60);
+    return searchLibrary(query, 60);
   }, [query]);
 
   const fontStepIndex = useMemo(() => {
@@ -106,17 +99,17 @@ export default function LibraryView() {
 
   const readerTextClass = FONT_CLASS_MAP[FONT_SIZE_STEPS[fontStepIndex]] ?? FONT_CLASS_MAP[1];
 
-  const isBookmarked = (work: LibraryWorkId, num: number) =>
-    prefs.bookmarks.some((b) => b.work === work && b.number === num);
+  const isBookmarked = (num: number) =>
+    prefs.bookmarks.some((b) => b.work === 'thirukkural' && b.number === num);
 
-  const toggleBookmark = (work: LibraryWorkId, num: number) => {
+  const toggleBookmark = (num: number) => {
     setPrefs((prev) => {
-      const exists = prev.bookmarks.some((b) => b.work === work && b.number === num);
+      const exists = prev.bookmarks.some((b) => b.work === 'thirukkural' && b.number === num);
       return {
         ...prev,
         bookmarks: exists
-          ? prev.bookmarks.filter((b) => !(b.work === work && b.number === num))
-          : [{ work, number: num, savedAt: new Date().toISOString() }, ...prev.bookmarks],
+          ? prev.bookmarks.filter((b) => !(b.work === 'thirukkural' && b.number === num))
+          : [{ work: 'thirukkural', number: num, savedAt: new Date().toISOString() }, ...prev.bookmarks],
       };
     });
   };
@@ -130,16 +123,6 @@ export default function LibraryView() {
     setPrefs((prev) => ({
       ...prev,
       lastRead: { work: 'thirukkural', number: safe, chapterNumber: entry.chapter.number },
-    }));
-  };
-
-  const openAathichudi = (num: number) => {
-    const safe = Math.max(1, Math.min(109, num));
-    setSelectedAathiNum(safe);
-    setSection('aathichudi');
-    setPrefs((prev) => ({
-      ...prev,
-      lastRead: { work: 'aathichudi', number: safe },
     }));
   };
 
@@ -204,10 +187,10 @@ export default function LibraryView() {
               className="flex items-center gap-2 font-tamil text-xl font-bold text-[#254c42] sm:text-2xl"
             >
               <BookOpen className="h-5 w-5 shrink-0" />
-              <span>தமிழ் நூலகம்</span>
+              <span>திருக்குறள்</span>
             </h1>
             <p className="mt-1 font-tamil text-xs text-stone-700 sm:text-sm">
-              திருக்குறள் (1,330 குறள்கள் · 133 அதிகாரங்கள்) & ஆத்திச்சூடி (109 வரிகள்) — மூலப் பாடல்கள் மட்டும்
+              1,330 குறள்கள் · 133 அதிகாரங்கள் — திருவள்ளுவர் மூலப் பாடல் மட்டும்
             </p>
           </div>
 
@@ -248,18 +231,6 @@ export default function LibraryView() {
             }`}
           >
             திருக்குறள் (1330)
-          </button>
-          <button
-            type="button"
-            aria-pressed={section === 'aathichudi'}
-            onClick={() => setSection('aathichudi')}
-            className={`rounded-lg px-3.5 py-2 font-tamil text-xs font-semibold ${
-              section === 'aathichudi'
-                ? 'bg-[#254c42] text-white'
-                : 'border border-stone-300 bg-white text-stone-800 hover:bg-amber-50'
-            }`}
-          >
-            ஆத்திச்சூடி (109)
           </button>
           <button
             type="button"
@@ -320,7 +291,7 @@ export default function LibraryView() {
             </button>
           </div>
           {searchResults.totalMatches === 0 ? (
-            <p className="font-tamil text-sm text-stone-600">பொருந்தும் வரிகள் கிடைக்கவில்லை.</p>
+            <p className="font-tamil text-sm text-stone-600">பொருந்தும் குறள்கள் கிடைக்கவில்லை.</p>
           ) : (
             <div className="space-y-2">
               {searchResults.thirukkural.map((hit) => (
@@ -345,32 +316,6 @@ export default function LibraryView() {
                   >
                     வாசிக்க
                   </button>
-                </div>
-              ))}
-              {searchResults.aathichudi.map((hit) => (
-                <div
-                  key={`ac-${hit.verse.number}-${hit.matchType}`}
-                  className="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-stone-200 bg-[#FDF7E3]/50 p-3"
-                >
-                  <div>
-                    <div className="font-tamil text-xs font-semibold text-amber-800">
-                      {hit.verse.number === 0
-                        ? 'ஆத்திச்சூடி · காப்பு'
-                        : `ஆத்திச்சூடி ${hit.verse.number}`}
-                    </div>
-                    <p className={`mt-1 font-tamil text-stone-900 ${readerTextClass}`}>
-                      {hit.verse.text}
-                    </p>
-                  </div>
-                  {hit.verse.number > 0 && (
-                    <button
-                      type="button"
-                      onClick={() => openAathichudi(hit.verse.number)}
-                      className="rounded-lg bg-[#254c42] px-3 py-1.5 font-tamil text-xs font-semibold text-white"
-                    >
-                      வாசிக்க
-                    </button>
-                  )}
                 </div>
               ))}
             </div>
@@ -419,12 +364,12 @@ export default function LibraryView() {
           </button>
           <button
             type="button"
-            aria-pressed={isBookmarked('thirukkural', dailyKural.verse.number)}
-            onClick={() => toggleBookmark('thirukkural', dailyKural.verse.number)}
+            aria-pressed={isBookmarked(dailyKural.verse.number)}
+            onClick={() => toggleBookmark(dailyKural.verse.number)}
             className="flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-tamil text-xs font-semibold text-stone-800"
           >
             <Bookmark className="h-3.5 w-3.5" />
-            {isBookmarked('thirukkural', dailyKural.verse.number) ? 'சேமிக்கப்பட்டது' : 'புத்தகக்குறி'}
+            {isBookmarked(dailyKural.verse.number) ? 'சேமிக்கப்பட்டது' : 'புத்தகக்குறி'}
           </button>
         </div>
       </section>
@@ -471,7 +416,7 @@ export default function LibraryView() {
                       lastRead: { work: 'thirukkural', number: ch.start, chapterNumber: ch.number },
                     }));
                   }}
-                  className={`w-full rounded-lg px-2.5 py-2 text-left font-tamil text-xs transition-colors ${
+                  className={`w-full rounded-lg px-2.5 py-2 text-left font-tamil text-xs ${
                     activeChapter === ch.number
                       ? 'bg-[#254c42] font-semibold text-white'
                       : 'hover:bg-amber-50 text-stone-800'
@@ -537,16 +482,16 @@ export default function LibraryView() {
                 </button>
                 <button
                   type="button"
-                  aria-pressed={isBookmarked('thirukkural', selectedKuralNum)}
-                  onClick={() => toggleBookmark('thirukkural', selectedKuralNum)}
+                  aria-pressed={isBookmarked(selectedKuralNum)}
+                  onClick={() => toggleBookmark(selectedKuralNum)}
                   className={`flex items-center gap-1 rounded-lg border px-3 py-1.5 font-tamil text-xs font-semibold ${
-                    isBookmarked('thirukkural', selectedKuralNum)
+                    isBookmarked(selectedKuralNum)
                       ? 'border-[#254c42] bg-[#254c42] text-white'
                       : 'border-stone-300 bg-white text-stone-800'
                   }`}
                 >
                   <Bookmark className="h-3.5 w-3.5" />
-                  {isBookmarked('thirukkural', selectedKuralNum) ? 'சேமிக்கப்பட்டது' : 'சேமி'}
+                  {isBookmarked(selectedKuralNum) ? 'சேமிக்கப்பட்டது' : 'சேமி'}
                 </button>
                 <button
                   type="button"
@@ -626,7 +571,7 @@ export default function LibraryView() {
                     key={v.number}
                     type="button"
                     onClick={() => openKural(v.number)}
-                    className={`w-full rounded-xl border p-3 text-left transition-colors ${
+                    className={`w-full rounded-xl border p-3 text-left ${
                       v.number === selectedKuralNum
                         ? 'border-[#254c42] bg-emerald-50/70'
                         : 'border-stone-200 bg-[#FDF7E3]/40 hover:bg-amber-50'
@@ -653,124 +598,6 @@ export default function LibraryView() {
         </div>
       )}
 
-      {section === 'aathichudi' && (
-        <div className="space-y-4">
-          {/* Invocation + Focused Reader */}
-          <section
-            aria-labelledby="ac-reader-heading"
-            className="rounded-2xl border border-stone-300 bg-[#FFFDF6] p-4 shadow-sm sm:p-6"
-          >
-            <div className="mb-4 rounded-xl border border-amber-200 bg-[#FDF7E3] p-3">
-              <div className="font-tamil text-xs font-bold text-amber-900">காப்பு (கடவுள் வாழ்த்து)</div>
-              <p className="mt-1 font-tamil text-sm text-stone-900">
-                {aathichudi.invocation[0]}
-                <br />
-                {aathichudi.invocation[1]}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <h2 id="ac-reader-heading" className="font-tamil text-lg font-bold text-[#254c42]">
-                ஆத்திச்சூடி {selectedAathiVerse.number} / 109
-              </h2>
-              {selectedAathiVerse.hasVariantNote && (
-                <span className="rounded-md border border-amber-300 bg-amber-50 px-2 py-0.5 font-tamil text-[11px] font-semibold text-amber-900">
-                  எழுத்து/புணர்ச்சி பாடபேதம் உள்ளது
-                </span>
-              )}
-            </div>
-            <p className={`mt-3 font-tamil font-semibold text-stone-950 ${readerTextClass}`}>
-              {selectedAathiVerse.text}
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button
-                type="button"
-                disabled={selectedAathiNum <= 1}
-                onClick={() => openAathichudi(selectedAathiNum - 1)}
-                className="flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-tamil text-xs font-semibold text-stone-800 disabled:opacity-40"
-              >
-                <ChevronLeft className="h-4 w-4" />
-                முந்தைய
-              </button>
-              <button
-                type="button"
-                disabled={selectedAathiNum >= 109}
-                onClick={() => openAathichudi(selectedAathiNum + 1)}
-                className="flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-tamil text-xs font-semibold text-stone-800 disabled:opacity-40"
-              >
-                அடுத்த
-                <ChevronRight className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                aria-pressed={isBookmarked('aathichudi', selectedAathiNum)}
-                onClick={() => toggleBookmark('aathichudi', selectedAathiNum)}
-                className={`flex items-center gap-1 rounded-lg border px-3 py-1.5 font-tamil text-xs font-semibold ${
-                  isBookmarked('aathichudi', selectedAathiNum)
-                    ? 'border-[#254c42] bg-[#254c42] text-white'
-                    : 'border-stone-300 bg-white text-stone-800'
-                }`}
-              >
-                <Bookmark className="h-3.5 w-3.5" />
-                {isBookmarked('aathichudi', selectedAathiNum) ? 'சேமிக்கப்பட்டது' : 'சேமி'}
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  copyPlainText(
-                    formatAathichudiPlainText(selectedAathiVerse),
-                    `ஆத்திச்சூடி ${selectedAathiNum}`,
-                  )
-                }
-                className="flex items-center gap-1 rounded-lg border border-stone-300 bg-white px-3 py-1.5 font-tamil text-xs font-semibold text-stone-800"
-              >
-                <Copy className="h-3.5 w-3.5" />
-                நகலெடு
-              </button>
-              {tamilVoice && (
-                <button
-                  type="button"
-                  aria-pressed={isSpeaking}
-                  onClick={() => speakTamil(selectedAathiVerse.text)}
-                  className="flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 font-tamil text-xs font-semibold text-emerald-900"
-                >
-                  {isSpeaking ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-                  {isSpeaking ? 'நிறுத்து' : 'வாசித்துக் கேள்'}
-                </button>
-              )}
-            </div>
-          </section>
-
-          <section
-            aria-labelledby="ac-list-heading"
-            className="rounded-2xl border border-stone-300 bg-[#FFFDF6] p-4 shadow-sm"
-          >
-            <h3 id="ac-list-heading" className="mb-3 font-tamil text-sm font-bold text-[#254c42]">
-              முழுப் பட்டியல் (109 வரிகள்)
-            </h3>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {aathichudi.verses.map((v) => (
-                <button
-                  key={v.number}
-                  type="button"
-                  onClick={() => openAathichudi(v.number)}
-                  className={`rounded-xl border px-3 py-2 text-left font-tamil text-xs transition-colors sm:text-sm ${
-                    v.number === selectedAathiNum
-                      ? 'border-[#254c42] bg-emerald-50 font-semibold text-stone-950'
-                      : 'border-stone-200 bg-[#FDF7E3]/40 text-stone-800 hover:bg-amber-50'
-                  }`}
-                >
-                  <span className="mr-1.5 font-sans text-xs font-bold text-[#254c42] tabular-nums">
-                    {v.number}.
-                  </span>
-                  {v.text}
-                </button>
-              ))}
-            </div>
-          </section>
-        </div>
-      )}
-
       {section === 'bookmarks' && (
         <section
           aria-labelledby="lib-bookmarks-heading"
@@ -790,17 +617,11 @@ export default function LibraryView() {
               <div className="font-tamil text-xs font-bold text-amber-900">கடைசியாகப் படித்தது</div>
               <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
                 <span className="font-tamil text-sm font-semibold text-stone-900">
-                  {prefs.lastRead.work === 'thirukkural'
-                    ? `திருக்குறள் ${prefs.lastRead.number}`
-                    : `ஆத்திச்சூடி ${prefs.lastRead.number}`}
+                  திருக்குறள் {prefs.lastRead.number}
                 </span>
                 <button
                   type="button"
-                  onClick={() =>
-                    prefs.lastRead!.work === 'thirukkural'
-                      ? openKural(prefs.lastRead!.number)
-                      : openAathichudi(prefs.lastRead!.number)
-                  }
+                  onClick={() => openKural(prefs.lastRead!.number)}
                   className="rounded-lg bg-[#254c42] px-3 py-1 font-tamil text-xs font-semibold text-white"
                 >
                   தொடர்ந்து படி
@@ -811,72 +632,39 @@ export default function LibraryView() {
 
           {prefs.bookmarks.length === 0 ? (
             <p className="font-tamil text-sm text-stone-600">
-              இதுவரை புத்தகக்குறிகள் சேமிக்கப்படவில்லை. குறள் அல்லது ஆத்திச்சூடி வரியில் “சேமி” என்பதை அழுத்தவும்.
+              இதுவரை புத்தகக்குறிகள் சேமிக்கப்படவில்லை. எந்தக் குறளிலும் “சேமி” என்பதை அழுத்தவும்.
             </p>
           ) : (
             <div className="space-y-2">
               {prefs.bookmarks.map((bm) => {
-                if (bm.work === 'thirukkural') {
-                  const data = getThirukkuralVerse(bm.number);
-                  return (
-                    <div
-                      key={`bm-tk-${bm.number}`}
-                      className="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-stone-200 bg-[#FDF7E3]/50 p-3"
-                    >
-                      <div>
-                        <div className="font-tamil text-xs font-bold text-[#254c42]">
-                          திருக்குறள் {bm.number} · {data.chapter.title}
-                        </div>
-                        <p className="mt-1 font-tamil text-sm text-stone-900">
-                          {data.verse.line1}
-                          <br />
-                          {data.verse.line2}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => openKural(bm.number)}
-                          className="rounded-lg bg-[#254c42] px-2.5 py-1 font-tamil text-xs font-semibold text-white"
-                        >
-                          திற
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={`திருக்குறள் ${bm.number} புத்தகக்குறியை நீக்கு`}
-                          onClick={() => toggleBookmark('thirukkural', bm.number)}
-                          className="rounded-lg border border-rose-200 bg-rose-50 p-1.5 text-rose-800"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                }
-                const verse = getAathichudiVerse(bm.number);
+                const data = getThirukkuralVerse(bm.number);
                 return (
                   <div
-                    key={`bm-ac-${bm.number}`}
+                    key={`bm-tk-${bm.number}`}
                     className="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-stone-200 bg-[#FDF7E3]/50 p-3"
                   >
                     <div>
                       <div className="font-tamil text-xs font-bold text-[#254c42]">
-                        ஆத்திச்சூடி {bm.number}
+                        திருக்குறள் {bm.number} · {data.chapter.title}
                       </div>
-                      <p className="mt-1 font-tamil text-sm text-stone-900">{verse.text}</p>
+                      <p className="mt-1 font-tamil text-sm text-stone-900">
+                        {data.verse.line1}
+                        <br />
+                        {data.verse.line2}
+                      </p>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
-                        onClick={() => openAathichudi(bm.number)}
+                        onClick={() => openKural(bm.number)}
                         className="rounded-lg bg-[#254c42] px-2.5 py-1 font-tamil text-xs font-semibold text-white"
                       >
                         திற
                       </button>
                       <button
                         type="button"
-                        aria-label={`ஆத்திச்சூடி ${bm.number} புத்தகக்குறியை நீக்கு`}
-                        onClick={() => toggleBookmark('aathichudi', bm.number)}
+                        aria-label={`திருக்குறள் ${bm.number} புத்தகக்குறியை நீக்கு`}
+                        onClick={() => toggleBookmark(bm.number)}
                         className="rounded-lg border border-rose-200 bg-rose-50 p-1.5 text-rose-800"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -912,31 +700,6 @@ export default function LibraryView() {
           </p>
           <ul className="mt-1 list-disc space-y-0.5 pl-5">
             {meta.thirukkural.sources.map((src) => (
-              <li key={src.url}>
-                <a
-                  href={src.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline hover:text-[#254c42]"
-                >
-                  {src.url}
-                </a>{' '}
-                — {src.note}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <div className="font-bold text-stone-900">
-            ஆத்திச்சூடி ({meta.aathichudi.validation.numberedVerses} வரிகள் + 2 வரி காப்பு)
-          </div>
-          <p className="mt-0.5">
-            இரண்டாம் ஆதாரத்துடன் முழு ஒற்றுமை (இடைவெளி/நிறுத்தக்குறி நீக்கியபின்):{' '}
-            {meta.aathichudi.validation.exactAfterWhitespacePunctuationNormalization}/109 ·
-            எழுத்து/புணர்ச்சி பாடபேத வரிகள்: {meta.aathichudi.validation.variantNumbers.length}
-          </p>
-          <ul className="mt-1 list-disc space-y-0.5 pl-5">
-            {meta.aathichudi.sources.map((src) => (
               <li key={src.url}>
                 <a
                   href={src.url}

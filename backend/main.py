@@ -1219,13 +1219,21 @@ except ImportError:
 
 app.include_router(build_panchapakshi_router())
 
-# Additive Tamil Library router (Thirukkural & Aathichudi offline texts)
+# Additive Thirukkural router (1,330 offline original verses)
 try:
     from tamil_library.router import build_library_router
 except ImportError:
     from backend.tamil_library.router import build_library_router
 
 app.include_router(build_library_router())
+
+# Additive Gocara router (Brihat Samhita 104.4 + read-only DE421/Lahiri)
+try:
+    from tamil_gocara.router import build_gocara_router
+except ImportError:
+    from backend.tamil_gocara.router import build_gocara_router
+
+app.include_router(build_gocara_router(get_skyfield_data))
 
 
 if __name__ == "__main__":
