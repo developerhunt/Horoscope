@@ -7,8 +7,10 @@ import { MarriageMatchingTab } from './components/MarriageMatchingTab';
 import { exportToPdf } from './utils/pdfExport';
 import { ArrowLeft, Check, Download, Compass, Sparkles, Heart } from 'lucide-react';
 
+const CalendarView = React.lazy(() => import('./calendar/CalendarView'));
+
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'horoscope' | 'compatibility'>('horoscope');
+  const [activeTab, setActiveTab] = useState<'horoscope' | 'compatibility' | 'calendar'>('horoscope');
 
   const [formData, setFormData] = useState<HoroscopeInput>({
     name: '',
@@ -89,7 +91,10 @@ export default function App() {
           </div>
 
           {/* Navigation Tab Switcher */}
-          <div className="flex items-center gap-1 bg-[#FFFDF7] border border-stone-400 p-1 rounded-xl shadow-inner">
+          <div className="flex flex-wrap items-center gap-1 bg-[#FFFDF7] border border-stone-400 p-1 rounded-xl shadow-inner">
+            <button type="button" aria-pressed={activeTab === 'calendar'}
+              className={'rounded-lg px-3 py-2 text-xs font-semibold ' + (activeTab === 'calendar' ? 'bg-[#254c42] text-white' : '')}
+              onClick={() => setActiveTab('calendar')}>நாட்காட்டி</button>
             <button
               type="button"
               onClick={() => setActiveTab('horoscope')}
@@ -194,6 +199,8 @@ export default function App() {
               </section>
             )}
           </>
+        ) : activeTab === 'calendar' ? (
+          <React.Suspense fallback={<p role="status">நாட்காட்டி திறக்கிறது…</p>}><CalendarView /></React.Suspense>
         ) : (
           /* TAB 2: MARRIAGE COMPATIBILITY ENGINE */
           <section className="animate-in fade-in duration-300">
