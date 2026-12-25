@@ -19,10 +19,10 @@ jobs:
         run: |
           python - <<'PY'
           import unittest
-          suite = unittest.defaultTestLoader.loadTestsFromNames(["backend.tests.test_calendar_pure", "backend.tests.test_calendar_api", "backend.tests.test_calendar_batch2_pure", "backend.tests.test_calendar_batch2_api", "backend.tests.test_calendar_finishing_pure", "backend.tests.test_tools_pure", "backend.tests.test_tools_api", "backend.tests.test_tools_checkpoint_api", "backend.tests.test_panchapakshi_pure", "backend.tests.test_library_pure", "backend.tests.test_panchapakshi_library_api"])
+          suite = unittest.defaultTestLoader.loadTestsFromNames(["backend.tests.test_calendar_pure", "backend.tests.test_calendar_api", "backend.tests.test_calendar_batch2_pure", "backend.tests.test_calendar_batch2_api", "backend.tests.test_calendar_finishing_pure", "backend.tests.test_tools_pure", "backend.tests.test_tools_api", "backend.tests.test_tools_checkpoint_api", "backend.tests.test_panchapakshi_pure", "backend.tests.test_library_pure", "backend.tests.test_panchapakshi_library_api", "backend.tests.test_tn_holiday_verified_data"])
           result = unittest.TextTestRunner(verbosity=2).run(suite)
           print(f"Ran {result.testsRun}, skipped {len(result.skipped)}")
-          if not result.wasSuccessful() or result.skipped or result.testsRun != 46:
+          if not result.wasSuccessful() or result.skipped or result.testsRun != 48:
               raise SystemExit(1)
           PY
       - name: Existing Python horoscope regression tests
@@ -40,27 +40,3 @@ jobs:
       - run: npx tsx --test tests/*.test.ts
       - run: npm run lint
       - run: npm run build
-
-  gazette-real-pdf:
-    runs-on: ubuntu-latest
-    timeout-minutes: 6
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
-      - name: Verify official PDF importer in dry-run (no writes to dataset)
-        run: |
-          python scripts/import_tn_holidays.py --year 2026 --pdf-url https://www.stationeryprinting.tn.gov.in/extraordinary/2025/721_Ex_II_1_2025.pdf --out /tmp/tn2026.json
-          python scripts/import_tn_holidays.py --year 2027 --pdf-url https://stationeryprinting.tn.gov.in/extraordinary/2026/437_Ex_II_1_2026.pdf --out /tmp/tn2027.json
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          base = json.loads(Path("backend/tamil_calendar/data/tn_holidays_2026_2027.json").read_text())
-          for year in ("2026", "2027"):
-              new = json.loads(Path("/tmp/tn" + year + ".json").read_text())
-              key = lambda row: (row["date"], row["id"], row["scope"])
-              assert len(new["years"][year]) == 24
-              assert sorted(map(key, new["years"][year])) == sorted(map(key, base["years"][year]))
-          PY
