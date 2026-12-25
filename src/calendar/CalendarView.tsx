@@ -334,11 +334,14 @@ function CalendarBody({
   const advisory = useMemo(() => {
     const prevSet = resolvePreviousSunset(iso, p, system, isVakya ? 'center' : horizonMode);
     const fullSpans = resolveFullNakshatraSpans(iso, p, system, sl.rise, sl.nextRise);
+    const thyajyamUnavailableReasonTa =
+      fullSpans.find((s) => s.unavailableReasonTa)?.unavailableReasonTa ?? null;
     return {
       brahma: computeBrahmaMuhurtham(prevSet, sl.rise),
       abhijit: computeAbhijitMuhurtham(sundayZeroWeekday, sl.rise, sl.set, dayWindows[0]),
       durmuhurtham: computeDurmuhurtham(sundayZeroWeekday, sl.rise, sl.set, sl.nextRise),
       thyajyam: computeThyajyamWindows(sl.rise, sl.nextRise, fullSpans),
+      thyajyamUnavailableReasonTa,
       kariNaal: evaluateKariNaal(tamil.index, tamil.day),
     };
   }, [iso, p, system, isVakya, horizonMode, sl.rise, sl.set, sl.nextRise, sundayZeroWeekday, dayWindows, tamil.index, tamil.day]);
@@ -820,6 +823,7 @@ function CalendarBody({
         abhijit={advisory.abhijit}
         durmuhurtham={advisory.durmuhurtham}
         thyajyam={advisory.thyajyam}
+        thyajyamUnavailableReasonTa={advisory.thyajyamUnavailableReasonTa}
         kariNaal={advisory.kariNaal}
         clock={clock}
       />

@@ -8,22 +8,38 @@ export const BRAHMA_SOURCE_URL =
   'https://navapanchangam.com/learn/muhurthams/brahma-muhurtham';
 
 export interface BrahmaMuhurtham {
-  start: number;
-  end: number;
-  fixedStart: number;
-  fixedEnd: number;
-  nightDurationMinutes: number;
+  available: boolean;
+  start: number | null;
+  end: number | null;
+  fixedStart: number | null;
+  fixedEnd: number | null;
+  nightDurationMinutes: number | null;
+  noteTa: string | null;
   sourceUrl: string;
 }
 
-export function computeBrahmaMuhurtham(prevSet: number, rise: number): BrahmaMuhurtham {
+export function computeBrahmaMuhurtham(prevSet: number | null, rise: number): BrahmaMuhurtham {
+  if (prevSet === null) {
+    return {
+      available: false,
+      start: null,
+      end: null,
+      fixedStart: rise - 96 * 60000,
+      fixedEnd: rise - 48 * 60000,
+      nightDurationMinutes: null,
+      noteTa: 'முந்தைய நாள் சூரிய மறைவு ஆதரவு எல்லையைத் தாண்டியுள்ளதால் 14/15 பகுதி கணிக்க இயலாது.',
+      sourceUrl: BRAHMA_SOURCE_URL,
+    };
+  }
   const nightMs = rise - prevSet;
   return {
+    available: true,
     start: rise - (2 * nightMs) / 15,
     end: rise - nightMs / 15,
     fixedStart: rise - 96 * 60000,
     fixedEnd: rise - 48 * 60000,
     nightDurationMinutes: Math.round(nightMs / 60000),
+    noteTa: null,
     sourceUrl: BRAHMA_SOURCE_URL,
   };
 }
@@ -183,8 +199,9 @@ export const THYAJYAM_OFFSETS: readonly number[] = [
 
 export interface FullNakshatraSpan {
   nakshatraIndex0: number;
-  start: number;
-  end: number;
+  start: number | null;
+  end: number | null;
+  unavailableReasonTa?: string;
 }
 
 export interface ThyajyamWindow {
@@ -207,6 +224,8 @@ export function computeThyajyamWindows(
 ): ThyajyamWindow[] {
   const out: ThyajyamWindow[] = [];
   for (const span of fullSpans) {
+    // Never fabricate a nakshatra duration when start or end transition is outside supported range.
+    if (span.start === null || span.end === null) continue;
     const dur = span.end - span.start;
     if (dur <= 0) continue;
     const nak0 = ((span.nakshatraIndex0 % 27) + 27) % 27;

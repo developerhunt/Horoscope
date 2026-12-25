@@ -1203,6 +1203,14 @@ except ImportError:
 
 app.include_router(build_calendar_router(get_skyfield_data))
 
+# Additive Tamil Tools router (stateless offline utility parity)
+try:
+    from tamil_tools.router import build_tools_router
+except ImportError:
+    from backend.tamil_tools.router import build_tools_router
+
+app.include_router(build_tools_router())
+
 
 if __name__ == "__main__":
     import uvicorn

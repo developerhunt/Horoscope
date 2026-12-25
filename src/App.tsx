@@ -8,9 +8,10 @@ import { exportToPdf } from './utils/pdfExport';
 import { ArrowLeft, Check, Download, Compass, Sparkles, Heart } from 'lucide-react';
 
 const CalendarView = React.lazy(() => import('./calendar/CalendarView'));
+const ToolsView = React.lazy(() => import('./tools/ToolsView'));
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'horoscope' | 'compatibility' | 'calendar'>('horoscope');
+  const [activeTab, setActiveTab] = useState<'horoscope' | 'compatibility' | 'calendar' | 'tools'>('horoscope');
 
   const [formData, setFormData] = useState<HoroscopeInput>({
     name: '',
@@ -95,6 +96,9 @@ export default function App() {
             <button type="button" aria-pressed={activeTab === 'calendar'}
               className={'rounded-lg px-3 py-2 text-xs font-semibold ' + (activeTab === 'calendar' ? 'bg-[#254c42] text-white' : '')}
               onClick={() => setActiveTab('calendar')}>நாட்காட்டி</button>
+            <button type="button" aria-pressed={activeTab === 'tools'}
+              className={'rounded-lg px-3 py-2 text-xs font-semibold ' + (activeTab === 'tools' ? 'bg-[#254c42] text-white' : '')}
+              onClick={() => setActiveTab('tools')}>கருவிகள்</button>
             <button
               type="button"
               onClick={() => setActiveTab('horoscope')}
@@ -201,6 +205,8 @@ export default function App() {
           </>
         ) : activeTab === 'calendar' ? (
           <React.Suspense fallback={<p role="status">நாட்காட்டி திறக்கிறது…</p>}><CalendarView /></React.Suspense>
+        ) : activeTab === 'tools' ? (
+          <React.Suspense fallback={<p role="status">கருவிகள் திறக்கின்றன…</p>}><ToolsView /></React.Suspense>
         ) : (
           /* TAB 2: MARRIAGE COMPATIBILITY ENGINE */
           <section className="animate-in fade-in duration-300">

@@ -25,13 +25,21 @@ jobs:
       - name: Install PDF extractor
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
       - name: Generate dry-run review candidate
+        id: generate
+        env:
+          TARGET_YEAR: ${{ inputs.year }}
         run: |
+          if [[ ! "$TARGET_YEAR" =~ ^[0-9]{4}$ ]]; then
+            echo "Invalid year: must be a 4-digit integer." >&2
+            exit 1
+          fi
           python3 scripts/import_tn_holidays.py \
-            --year "${{ inputs.year }}" \
+            --year "$TARGET_YEAR" \
             --out /tmp/tn_holidays_candidate.json
+          echo "year=$TARGET_YEAR" >> "$GITHUB_OUTPUT"
       - name: Upload candidate JSON artifact for review
         uses: actions/upload-artifact@v4
         with:
-          name: tn-holidays-candidate-${{ inputs.year }}
+          name: tn-holidays-candidate-${{ steps.generate.outputs.year }}
           path: /tmp/tn_holidays_candidate.json
           retention-days: 30

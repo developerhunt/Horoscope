@@ -25,6 +25,7 @@ import datetime as dt
 import hashlib
 import html
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -115,10 +116,55 @@ GO_REF_RE = re.compile(r"G\.?\s*O\.?\s*\(([^)]+)\)\s*No\.?\s*(\d+)", re.IGNORECA
 WEEKDAY_RE = re.compile(r"\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b", re.IGNORECASE)
 
 
+# Full canonical statutory holiday IDs under the TN Negotiable Instruments Act annual list
+# (covers both split same-day entries like Independence Day + Milad-un-Nabi and combined
+# Tamil New Year & Dr. B. R. Ambedkar's Birthday).
+REQUIRED_STATUTORY_HOLIDAY_IDS = frozenset({
+    "new_year",
+    "pongal",
+    "thiruvalluvar_day",
+    "uzhavar_thirunal",
+    "republic_day",
+    "thaipusam",
+    "telugu_new_year",
+    "eid_fitr",
+    "mahavir_jayanti",
+    "bank_closing",
+    "good_friday",
+    "tamil_new_year_ambedkar",
+    "may_day",
+    "eid_adha",
+    "muharram",
+    "independence_day",
+    "milad_un_nabi",
+    "krishna_jayanti",
+    "vinayaka_chaturthi",
+    "gandhi_jayanti",
+    "ayudha_puja",
+    "vijaya_dasami",
+    "deepavali",
+    "christmas",
+})
+MIN_ANNUAL_RAW_ROWS = 23
+MIN_ANNUAL_ENTRIES = len(REQUIRED_STATUTORY_HOLIDAY_IDS)
+
+HEADER_YEAR_RE = re.compile(r"\bfor\s+the\s+year\s+(\d{4})\b", re.IGNORECASE)
+
+
 def validate_official_url(url: str) -> str:
+    if not url or any(ch in url for ch in ("\r", "\n", "\t", " ")):
+        raise ValueError("URL must be non-empty without whitespace or control characters.")
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme != "https":
         raise ValueError(f"Only HTTPS official URLs allowed, got: {parsed.scheme}")
+    if parsed.username is not None or parsed.password is not None:
+        raise ValueError("URL userinfo (username/password) is disallowed.")
+    try:
+        port = parsed.port
+    except ValueError as exc:
+        raise ValueError(f"Invalid URL port: {exc}") from exc
+    if port not in (None, 443):
+        raise ValueError(f"Disallowed port '{port}'; only default HTTPS port 443 is allowed.")
     host = (parsed.hostname or "").lower()
     if host not in ALLOWED_HOSTS:
         raise ValueError(f"Disallowed host '{host}'; allowed: {sorted(ALLOWED_HOSTS)}")
@@ -176,10 +222,20 @@ def discover_annual_gazette_pdf(pub_year: int, target_year: int) -> str:
     candidates = parse_gazette_index_html(raw, index_url, target_year)
     if not candidates:
         raise RuntimeError(f"No annual Public Holidays Gazette PDF discovered for {target_year} at {index_url}")
-    if len(candidates) > 1:
-        # Prefer the exact annual notification mentioning both Public Department and Banks/Holidays
-        candidates.sort(key=lambda c: (-c[0], c[1]))
-    return candidates[0][1]
+    # Deduplicate by URL keeping the highest score per URL
+    best_by_url: Dict[str, int] = {}
+    for score, pdf_url in candidates:
+        if pdf_url not in best_by_url or score > best_by_url[pdf_url]:
+            best_by_url[pdf_url] = score
+    ranked = sorted(best_by_url.items(), key=lambda kv: (-kv[1], kv[0]))
+    top_score = ranked[0][1]
+    top_urls = [url for url, score in ranked if score == top_score]
+    if len(top_urls) > 1:
+        raise RuntimeError(
+            f"Ambiguous annual Public Holidays Gazette PDF candidates for {target_year} "
+            f"(tied at score {top_score}): {top_urls}"
+        )
+    return top_urls[0]
 
 
 def parse_gazette_index_html(page_html: str, base_url: str, target_year: int) -> List[Tuple[int, str]]:
@@ -337,35 +393,48 @@ def parse_gazette_table_text(
 
     go_match = GO_REF_RE.search(text)
     go_ref = f"GO ({go_match.group(1).strip()}) No. {go_match.group(2)}" if go_match else None
+    if not go_ref:
+        errors.append("Missing G.O. reference in Gazette text (expected e.g. 'G.O. (Ms) No. 613').")
+
+    header_year_matches = HEADER_YEAR_RE.findall(text)
+    if header_year_matches:
+        unique_hdr_years = sorted(set(header_year_matches))
+        if unique_hdr_years != [str(target_year)]:
+            errors.append(
+                f"Gazette header year statement mismatch: found {unique_hdr_years}, expected [{target_year}]."
+            )
+    else:
+        errors.append(
+            f"Missing explicit annual target year statement in Gazette header (expected 'for the year {target_year}')."
+        )
 
     # Group wrapped multi-line entries under each consecutive numbered row
     current_serial: Optional[int] = None
     current_chunks: List[str] = []
     current_date: Optional[str] = None
-    current_wd: Optional[str] = None
 
     def flush() -> None:
-        nonlocal current_serial, current_chunks, current_date, current_wd
+        nonlocal current_serial, current_chunks, current_date
         if current_serial is None:
             return
         joined = re.sub(r"\s+", " ", " ".join(current_chunks)).strip()
-        # Extract holiday name strictly before the date column so 'Good Friday' stays intact
+        # Extract holiday name strictly before the date column and weekday strictly AFTER the date column
+        # so title words like 'Friday' in 'Good Friday' are never confused with the printed weekday field.
         dm = DATE_PAT_NUMERIC.search(joined) or DATE_PAT_TEXT.search(joined)
+        printed_wd: Optional[str] = None
         if dm:
             name_part = joined[: dm.start()].strip(" ,;-|")
             after_date = joined[dm.end() :].strip()
-            if not current_wd:
-                wd_m = WEEKDAY_RE.search(after_date)
-                if wd_m:
-                    current_wd = wd_m.group(1).title()
+            wd_m = WEEKDAY_RE.search(after_date)
+            if wd_m:
+                printed_wd = wd_m.group(1).title()
         else:
             name_part = re.sub(r"\s+", " ", joined).strip(" ,;-|")
         name_part = re.sub(r"\s+", " ", name_part).strip(" ,;-|")
-        raw_rows.append(ParsedRow(current_serial, name_part, current_date, current_wd, joined))
+        raw_rows.append(ParsedRow(current_serial, name_part, current_date, printed_wd, joined))
         current_serial = None
         current_chunks = []
         current_date = None
-        current_wd = None
 
     for line in text.splitlines():
         stripped = line.strip()
@@ -395,18 +464,12 @@ def parse_gazette_table_text(
             rest = m.group(2)
             current_chunks = [rest]
             current_date = _parse_date_token(rest)
-            wd_m = WEEKDAY_RE.search(rest)
-            current_wd = wd_m.group(1).title() if wd_m else None
         elif current_serial is not None:
             # Continuation line for wrapped holiday name or trailing date/weekday
             if current_date is None:
                 d_tok = _parse_date_token(stripped)
                 if d_tok:
                     current_date = d_tok
-            if current_wd is None:
-                wd_m = WEEKDAY_RE.search(stripped)
-                if wd_m:
-                    current_wd = wd_m.group(1).title()
             current_chunks.append(stripped)
     flush()
 
@@ -419,6 +482,13 @@ def parse_gazette_table_text(
     actual_serials = [r.serial for r in raw_rows]
     if actual_serials != expected_serials:
         errors.append(f"Serial numbers not consecutive 1..{len(raw_rows)}: got {actual_serials}")
+
+    # Reject partial sequential tables
+    if len(raw_rows) < MIN_ANNUAL_RAW_ROWS:
+        errors.append(
+            f"Incomplete annual holiday table: extracted {len(raw_rows)} rows, "
+            f"minimum expected {MIN_ANNUAL_RAW_ROWS}."
+        )
 
     entries: List[Dict[str, Any]] = []
     review_required: List[Dict[str, Any]] = []
@@ -440,7 +510,9 @@ def parse_gazette_table_text(
                     f"Row {row.serial} weekday mismatch for {row.iso_date}: printed '{row.raw_weekday}', actual '{parsed_dt.strftime('%A')}'"
                 )
         else:
-            warnings.append(f"Row {row.serial} ({row.iso_date}) had no weekday token printed.")
+            errors.append(
+                f"Row {row.serial} ({row.iso_date}) missing printed weekday column after date."
+            )
 
         if not row.raw_name:
             errors.append(f"Row {row.serial} ({row.iso_date}) has empty holiday name.")
@@ -450,7 +522,7 @@ def parse_gazette_table_text(
             hid, name_ta, scope, provisional, needs_review = classify_holiday_name(name_piece)
             if needs_review:
                 hid = f"review_{_slugify(name_piece)}"
-                warnings.append(f"Unknown holiday name flagged for review: '{name_piece}' ({row.iso_date})")
+                errors.append(f"Unknown holiday name requires review: '{name_piece}' ({row.iso_date})")
                 review_required.append({"date": row.iso_date, "nameEn": name_piece, "reason": "unknown_name"})
             entry: Dict[str, Any] = {
                 "date": row.iso_date,
@@ -476,6 +548,22 @@ def parse_gazette_table_text(
         if key in seen:
             errors.append(f"Duplicate entry detected: {key}")
         seen.add(key)
+
+    # Enforce full required annual statutory holiday coverage
+    if len(entries) < MIN_ANNUAL_ENTRIES:
+        errors.append(
+            f"Incomplete statutory coverage: extracted {len(entries)} holiday entries, "
+            f"expected at least {MIN_ANNUAL_ENTRIES}."
+        )
+    found_ids = {e["id"] for e in entries if not e.get("reviewRequired")}
+    missing_ids = sorted(REQUIRED_STATUTORY_HOLIDAY_IDS - found_ids)
+    if missing_ids:
+        errors.append(f"Missing required statutory holiday IDs: {missing_ids}")
+
+    # Verify Annual Closing of Accounts remains scoped to banks only
+    bank_entries = [e for e in entries if e["id"] == "bank_closing"]
+    if bank_entries and any(e.get("scope") != "bank_only" for e in bank_entries):
+        errors.append("Invalid scope for bank_closing: must be 'bank_only'.")
 
     return {
         "goRef": go_ref,
@@ -530,6 +618,30 @@ def build_candidate_dataset(
     return out
 
 
+def _atomic_write_json(target_path: Path, payload: Dict[str, Any]) -> None:
+    target_path.parent.mkdir(parents=True, exist_ok=True)
+    serialized = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    tmp_path: Optional[Path] = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=str(target_path.parent),
+            prefix=f".{target_path.stem}_",
+            suffix=".tmp",
+            delete=False,
+        ) as tmp:
+            tmp.write(serialized)
+            tmp.flush()
+            os.fsync(tmp.fileno())
+            tmp_path = Path(tmp.name)
+        os.replace(str(tmp_path), str(target_path))
+        tmp_path = None
+    finally:
+        if tmp_path is not None and tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Import & validate official TN annual public holidays Gazette.")
     parser.add_argument("--year", type=int, required=True, help="Target holiday year (e.g. 2027)")
@@ -538,8 +650,12 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--fixture-text", type=Path, default=None, help="Offline layout text file for testing/review")
     parser.add_argument("--dataset", type=Path, default=DEFAULT_DATASET_PATH, help="Existing shared dataset JSON")
     parser.add_argument("--out", type=Path, default=None, help="Write review-candidate JSON to this path")
-    parser.add_argument("--apply", action="store_true", help="Overwrite dataset ONLY if validation has zero errors")
+    parser.add_argument("--apply", action="store_true", help="Atomically overwrite dataset ONLY for verified official PDF with zero errors")
     args = parser.parse_args(argv)
+
+    if args.apply and args.fixture_text:
+        print("Refused --apply: fixture text cannot be applied to the verified dataset.", file=sys.stderr)
+        return 2
 
     target_year = args.year
     pub_year = args.pub_year if args.pub_year is not None else target_year - 1
@@ -554,10 +670,11 @@ def main(argv: Optional[List[str]] = None) -> int:
         pdf_bytes = fetch_official_bytes(pdf_url, max_bytes=MAX_PDF_BYTES)
         sha256_hex = hashlib.sha256(pdf_bytes).hexdigest()
         source_url = pdf_url
-        with tempfile.NamedTemporaryFile(suffix=".pdf", delete=True) as tmp:
-            tmp.write(pdf_bytes)
-            tmp.flush()
-            text = extract_pdf_text(Path(tmp.name))
+        # Use TemporaryDirectory so the PDF file is closed before extraction (Windows-safe reopen).
+        with tempfile.TemporaryDirectory() as tmpdir:
+            pdf_path = Path(tmpdir) / "gazette.pdf"
+            pdf_path.write_bytes(pdf_bytes)
+            text = extract_pdf_text(pdf_path)
 
     parsed = parse_gazette_table_text(text, target_year)
     existing_rows = base_dataset.get("years", {}).get(str(target_year), [])
@@ -585,16 +702,15 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     candidate = build_candidate_dataset(base_dataset, target_year, parsed, source_url, sha256_hex)
     if args.out:
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(json.dumps(candidate, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        _atomic_write_json(args.out, candidate)
         print(f"Wrote candidate JSON to {args.out}")
 
     if args.apply:
         if parsed["reviewRequired"]:
             print("Refused --apply: unknown holiday names require manual review first.", file=sys.stderr)
             return 2
-        args.dataset.write_text(json.dumps(candidate, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"Applied validated {target_year} holidays to {args.dataset} (amendments preserved).")
+        _atomic_write_json(args.dataset, candidate)
+        print(f"Atomically applied validated {target_year} holidays to {args.dataset} (amendments preserved).")
     else:
         print("Dry-run complete (no changes written to dataset). Pass --apply after review.")
     return 0

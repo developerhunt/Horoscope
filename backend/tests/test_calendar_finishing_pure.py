@@ -21,6 +21,7 @@ from backend.tamil_calendar.advisory_windows import (
     DURMUHURTHAM_NIGHT_INDICES,
     KARI_NAAL_DAYS_BY_MONTH,
     THYAJYAM_OFFSETS,
+    build_full_nakshatra_spans,
     compute_abhijit_muhurtham,
     compute_brahma_muhurtham,
     compute_durmuhurtham,
@@ -48,6 +49,8 @@ class TestTnHolidayImporterOffline(unittest.TestCase):
             "http://www.stationeryprinting.tn.gov.in/a.pdf",
             "https://evil.example.com/a.pdf",
             "https://stationeryprinting.tn.gov.in.evil.com/a.pdf",
+            "https://user:pass@www.stationeryprinting.tn.gov.in/a.pdf",
+            "https://www.stationeryprinting.tn.gov.in:8443/a.pdf",
         ):
             with self.assertRaises(ValueError):
                 importer.validate_official_url(bad)
@@ -118,6 +121,61 @@ class TestTnHolidayImporterOffline(unittest.TestCase):
         self.assertEqual(cand["amendments"]["2026"][0]["compensatingWorkingDay"], "2026-11-28")
         self.assertEqual(cand["sources"]["2026"]["sha256"], "abc123")
 
+    def test_hardened_importer_rejects_partial_missing_weekday_title_trick_ambiguous_and_fixture_apply(self) -> None:
+        # 1. Partial sequential table + missing GO + missing header year + missing weekday
+        partial = (
+            "S.No.  Holiday          Date         Day of Week\n"
+            "1      New Year's Day   01-01-2027\n"
+            "2      Pongal           15-01-2027   Friday\n"
+        )
+        p_res = importer.parse_gazette_table_text(partial, 2027)
+        self.assertTrue(any("Missing G.O. reference" in e for e in p_res["errors"]))
+        self.assertTrue(any("target year statement" in e for e in p_res["errors"]))
+        self.assertTrue(any("Incomplete annual holiday table" in e for e in p_res["errors"]))
+        self.assertTrue(any("missing printed weekday" in e for e in p_res["errors"]))
+        self.assertTrue(any("Missing required statutory holiday IDs" in e for e in p_res["errors"]))
+
+        # 2. Title word 'Friday' in 'Good Friday' must NOT mask wrong printed weekday 'Saturday'
+        gf_text = (FIX_DIR / "gazette_2026_sample.txt").read_text(encoding="utf-8")
+        gf_bad = gf_text.replace("03-04-2026    Friday", "03-04-2026    Saturday")
+        gf_res = importer.parse_gazette_table_text(gf_bad, 2026)
+        self.assertTrue(
+            any("weekday mismatch for 2026-04-03" in e and "Saturday" in e for e in gf_res["errors"]),
+            f"Expected Good Friday mismatch error, got {gf_res['errors']}",
+        )
+
+        # 3. Missing weekday on Good Friday must NOT fall back to title word 'Friday'
+        gf_missing = gf_text.replace("03-04-2026    Friday", "03-04-2026")
+        gf_miss_res = importer.parse_gazette_table_text(gf_missing, 2026)
+        self.assertTrue(
+            any("missing printed weekday" in e and "2026-04-03" in e for e in gf_miss_res["errors"]),
+            f"Expected Good Friday missing weekday error, got {gf_miss_res['errors']}",
+        )
+
+        # 4. --apply with --fixture-text must refuse (exit code 2)
+        rc = importer.main([
+            "--year", "2027",
+            "--fixture-text", str(FIX_DIR / "gazette_2027_sample.txt"),
+            "--apply",
+        ])
+        self.assertEqual(rc, 2)
+
+        # 5. Ambiguous discovery candidates (tied top score) must fail closed
+        tied_html = """
+        <table>
+          <tr><td>Public Department Annual Public Holidays for Commercial Banks 2028</td><td><a href="/extraordinary/2027/a.pdf">A</a></td></tr>
+          <tr><td>Public Department Annual Public Holidays for Commercial Banks 2028</td><td><a href="/extraordinary/2027/b.pdf">B</a></td></tr>
+        </table>
+        """
+        orig_fetch = importer.fetch_official_bytes
+        try:
+            importer.fetch_official_bytes = lambda *a, **kw: tied_html.encode("utf-8")
+            with self.assertRaises(RuntimeError) as ctx:
+                importer.discover_annual_gazette_pdf(2027, 2028)
+            self.assertIn("Ambiguous", str(ctx.exception))
+        finally:
+            importer.fetch_official_bytes = orig_fetch
+
 
 class TestAdvisoryWindowsPure(unittest.TestCase):
     def test_brahma_abhijit_and_durmuhurtham_all_weekdays(self) -> None:
@@ -169,6 +227,23 @@ class TestAdvisoryWindowsPure(unittest.TestCase):
         aip20 = evaluate_kari_naal(6, 20)
         self.assertTrue(aip20["isKariNaal"])
         self.assertTrue(aip20["hasVariantNote"])
+
+    def test_advisory_edge_dates_do_not_fabricate_boundaries(self) -> None:
+        rise = 1_800_000_000_000
+        next_rise = rise + 24 * 3_600_000
+
+        brahma_edge = compute_brahma_muhurtham(None, rise)
+        self.assertFalse(brahma_edge["available"])
+        self.assertIsNone(brahma_edge["start"])
+        self.assertIsNone(brahma_edge["end"])
+
+        # Only one event inside [rise, next_rise]: neither before nor after has a verified full span
+        spans = build_full_nakshatra_spans(rise, next_rise, 0, [(rise + 10 * 3_600_000, 1)])
+        self.assertEqual(len(spans), 2)
+        self.assertIsNone(spans[0]["start"])
+        self.assertIsNone(spans[1]["end"])
+        self.assertTrue(all(s.get("unavailableReasonTa") for s in spans))
+        self.assertEqual(compute_thyajyam_windows(rise, next_rise, spans), [])
 
 
 if __name__ == "__main__":

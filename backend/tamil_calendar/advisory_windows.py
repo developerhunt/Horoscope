@@ -72,14 +72,32 @@ def _js_round(value: float) -> int:
     return math.floor(value + 0.5)
 
 
-def compute_brahma_muhurtham(prev_set: int, rise: int) -> Dict[str, Any]:
+EDGE_UNAVAILABLE_TA = (
+    "ஆதரவு தேதி எல்லையில் முழு நட்சத்திர மாற்று நேரம் கிடைக்காததால் தியாஜ்யம் கணிக்க இயலாது."
+)
+
+
+def compute_brahma_muhurtham(prev_set: Optional[int], rise: int) -> Dict[str, Any]:
+    if prev_set is None:
+        return {
+            "available": False,
+            "start": None,
+            "end": None,
+            "fixedStart": rise - 96 * 60_000,
+            "fixedEnd": rise - 48 * 60_000,
+            "nightDurationMinutes": None,
+            "noteTa": "முந்தைய நாள் சூரிய மறைவு ஆதரவு எல்லையைத் தாண்டியுள்ளதால் 14/15 பகுதி கணிக்க இயலாது.",
+            "sourceUrl": BRAHMA_SOURCE_URL,
+        }
     night_ms = rise - prev_set
     return {
+        "available": True,
         "start": rise - (2 * night_ms) / 15.0,
         "end": rise - night_ms / 15.0,
         "fixedStart": rise - 96 * 60_000,
         "fixedEnd": rise - 48 * 60_000,
         "nightDurationMinutes": _js_round(night_ms / 60_000.0),
+        "noteTa": None,
         "sourceUrl": BRAHMA_SOURCE_URL,
     }
 
@@ -154,6 +172,53 @@ def compute_durmuhurtham(weekday0: int, rise: int, set_ms: int, next_rise: int) 
     return slots
 
 
+def build_full_nakshatra_spans(
+    rise: int,
+    next_rise: int,
+    earliest_initial: int,
+    seen_events: List[Tuple[int, int]],
+) -> List[Dict[str, Any]]:
+    """Build full nakshatra spans strictly from real transitions without fabricating +/-2d edges."""
+    spans: List[Dict[str, Any]] = []
+    cur_start: Optional[int] = None
+    cur_idx = earliest_initial
+    for at_ms, idx_val in sorted(seen_events, key=lambda pair: pair[0]):
+        if cur_start is None:
+            if at_ms > rise:
+                spans.append({
+                    "nakshatraIndex0": cur_idx,
+                    "start": None,
+                    "end": at_ms,
+                    "unavailableReasonTa": EDGE_UNAVAILABLE_TA,
+                })
+            cur_start = at_ms
+        elif at_ms > cur_start:
+            if at_ms > rise and cur_start < next_rise:
+                spans.append({
+                    "nakshatraIndex0": cur_idx,
+                    "start": cur_start,
+                    "end": at_ms,
+                })
+            cur_start = at_ms
+        cur_idx = idx_val
+
+    if cur_start is None:
+        spans.append({
+            "nakshatraIndex0": cur_idx,
+            "start": None,
+            "end": None,
+            "unavailableReasonTa": EDGE_UNAVAILABLE_TA,
+        })
+    elif cur_start < next_rise:
+        spans.append({
+            "nakshatraIndex0": cur_idx,
+            "start": cur_start,
+            "end": None,
+            "unavailableReasonTa": EDGE_UNAVAILABLE_TA,
+        })
+    return spans
+
+
 def compute_thyajyam_windows(
     rise: int,
     next_rise: int,
@@ -161,6 +226,9 @@ def compute_thyajyam_windows(
 ) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
     for span in full_spans:
+        # Never fabricate a nakshatra duration when start or end transition is outside supported range.
+        if span.get("start") is None or span.get("end") is None:
+            continue
         dur = span["end"] - span["start"]
         if dur <= 0:
             continue

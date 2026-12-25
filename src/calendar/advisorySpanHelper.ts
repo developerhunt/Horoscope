@@ -4,12 +4,13 @@ import { buildDayLimbTimeline, solarLunarTimes, HorizonMode } from './observance
 import { vakyaBuildLimbTimeline, vakyaDailyCalendar, VAKYA_MAX, VAKYA_MIN } from './vakya';
 import { FullNakshatraSpan } from './advisoryWindows';
 
-const DAY_MS = 86400000;
+const EDGE_UNAVAILABLE_TA =
+  'ஆதரவு தேதி எல்லையில் முழு நட்சத்திர மாற்று நேரம் கிடைக்காததால் தியாஜ்யம் கணிக்க இயலாது.';
 
 /**
  * Resolve true prior-start and following-end timestamps for every nakshatra
  * segment overlapping [rise, nextRise], using the chosen method's canonical
- * transitions (never assuming a fixed 24-hour nakshatra duration).
+ * transitions. Never fabricates +/-2 day boundaries at supported edge dates.
  */
 export function resolveFullNakshatraSpans(
   iso: string,
@@ -24,8 +25,6 @@ export function resolveFullNakshatraSpans(
   const getTl = (dIso: string) =>
     method === 'vakya' ? vakyaBuildLimbTimeline(dIso, place, 1) : buildDayLimbTimeline(dIso, place, 1);
 
-  // Gather transitions over [d-2, d+2] so any nakshatra overlapping [rise, nextRise]
-  // has both its real prior ingress and real following egress captured.
   const seenAt = new Map<number, number>();
   let earliestInitial: number | null = null;
   for (let delta = -2; delta <= 2; delta++) {
@@ -42,15 +41,23 @@ export function resolveFullNakshatraSpans(
     .map(([at, index]) => ({ at, index }))
     .sort((a, b) => a.at - b.at);
 
-  const fallbackStart = rise - 2 * DAY_MS;
-  const fallbackEnd = nextRise + 2 * DAY_MS;
-
   const spans: FullNakshatraSpan[] = [];
-  let curStart = fallbackStart;
+  let curStart: number | null = null;
   let curIdx = earliestInitial ?? 0;
 
   for (const ev of events) {
-    if (ev.at > curStart) {
+    if (curStart === null) {
+      // Segment before the very first observed event has no verified start transition.
+      if (ev.at > rise) {
+        spans.push({
+          nakshatraIndex0: curIdx,
+          start: null,
+          end: ev.at,
+          unavailableReasonTa: EDGE_UNAVAILABLE_TA,
+        });
+      }
+      curStart = ev.at;
+    } else if (ev.at > curStart) {
       if (ev.at > rise && curStart < nextRise) {
         spans.push({ nakshatraIndex0: curIdx, start: curStart, end: ev.at });
       }
@@ -58,28 +65,40 @@ export function resolveFullNakshatraSpans(
     }
     curIdx = ev.index;
   }
-  if (fallbackEnd > rise && curStart < nextRise) {
-    spans.push({ nakshatraIndex0: curIdx, start: curStart, end: fallbackEnd });
+
+  // Trailing segment after the last observed event has no verified end transition.
+  if (curStart === null) {
+    spans.push({
+      nakshatraIndex0: curIdx,
+      start: null,
+      end: null,
+      unavailableReasonTa: EDGE_UNAVAILABLE_TA,
+    });
+  } else if (curStart < nextRise) {
+    spans.push({
+      nakshatraIndex0: curIdx,
+      start: curStart,
+      end: null,
+      unavailableReasonTa: EDGE_UNAVAILABLE_TA,
+    });
   }
+
   return spans;
 }
 
-/** Resolve previous local day's sunset using the exact active method & horizon. */
+/**
+ * Resolve previous local day's sunset using the exact active method & horizon.
+ * Returns null strictly at the lower supported boundary instead of fabricating a timestamp.
+ */
 export function resolvePreviousSunset(
   iso: string,
   place: Place,
   method: 'drik' | 'vakya',
   horizonMode: HorizonMode,
-): number {
-  const prevDate = Temporal.PlainDate.from(iso).subtract({ days: 1 });
-  const prevIso = prevDate.toString();
+): number | null {
+  const prevIso = Temporal.PlainDate.from(iso).subtract({ days: 1 }).toString();
   const minIso = method === 'vakya' ? VAKYA_MIN : MIN;
-  if (prevIso < minIso) {
-    // Fallback strictly at lower bound (2000-01-01)
-    return method === 'vakya'
-      ? vakyaDailyCalendar(iso, place).set - DAY_MS
-      : solarLunarTimes(iso, place, horizonMode).set - DAY_MS;
-  }
+  if (prevIso < minIso) return null;
   return method === 'vakya'
     ? vakyaDailyCalendar(prevIso, place).set
     : solarLunarTimes(prevIso, place, horizonMode).set;

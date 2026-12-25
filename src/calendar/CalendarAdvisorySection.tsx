@@ -23,6 +23,7 @@ interface CalendarAdvisorySectionProps {
   abhijit: AbhijitMuhurtham;
   durmuhurtham: DurmuhurthamSlot[];
   thyajyam: ThyajyamWindow[];
+  thyajyamUnavailableReasonTa?: string | null;
   kariNaal: KariNaalInfo;
   clock: (ms: number) => string;
 }
@@ -34,6 +35,7 @@ export default function CalendarAdvisorySection({
   abhijit,
   durmuhurtham,
   thyajyam,
+  thyajyamUnavailableReasonTa,
   kariNaal,
   clock,
 }: CalendarAdvisorySectionProps) {
@@ -82,21 +84,44 @@ export default function CalendarAdvisorySection({
             <MoonStar size={16} className="text-[#254c42]" />
             பிரம்ம முகூர்த்தம்
           </h3>
-          <p className="text-base font-bold tabular-nums text-stone-900">
-            {clock(brahma.start)} – {clock(brahma.end)}
-          </p>
-          <p className="text-xs text-stone-600 tabular-nums">
-            முந்தைய மறைவு → உதயம் 15 பகுதிகளில் 14-ஆம் பகுதி (நிலையான 96–48 நி. குறிப்பு:{' '}
-            {clock(brahma.fixedStart)} – {clock(brahma.fixedEnd)}).{' '}
-            <a
-              href={BRAHMA_SOURCE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline text-[#254c42]"
-            >
-              ஆதாரம்
-            </a>
-          </p>
+          {brahma.available && brahma.start !== null && brahma.end !== null ? (
+            <>
+              <p className="text-base font-bold tabular-nums text-stone-900">
+                {clock(brahma.start)} – {clock(brahma.end)}
+              </p>
+              <p className="text-xs text-stone-600 tabular-nums">
+                முந்தைய மறைவு → உதயம் 15 பகுதிகளில் 14-ஆம் பகுதி
+                {brahma.fixedStart !== null && brahma.fixedEnd !== null && (
+                  <> (நிலையான 96–48 நி. குறிப்பு: {clock(brahma.fixedStart)} – {clock(brahma.fixedEnd)})</>
+                )}.{' '}
+                <a
+                  href={BRAHMA_SOURCE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline text-[#254c42]"
+                >
+                  ஆதாரம்
+                </a>
+              </p>
+            </>
+          ) : (
+            <p className="text-xs text-stone-700">
+              {brahma.noteTa}{' '}
+              {brahma.fixedStart !== null && brahma.fixedEnd !== null && (
+                <span className="tabular-nums block mt-1">
+                  நிலையான 96–48 நி. குறிப்பு: {clock(brahma.fixedStart)} – {clock(brahma.fixedEnd)}.
+                </span>
+              )}{' '}
+              <a
+                href={BRAHMA_SOURCE_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline text-[#254c42]"
+              >
+                ஆதாரம்
+              </a>
+            </p>
+          )}
         </div>
 
         <div className="rounded-xl border border-stone-200 bg-white p-3 space-y-1.5">
@@ -200,7 +225,7 @@ export default function CalendarAdvisorySection({
             </ul>
           ) : (
             <p className="text-xs text-stone-600">
-              இந்த உதயம்–அடுத்த உதயம் இடைவெளியில் தியாஜ்யம் பகுதி இல்லை.
+              {thyajyamUnavailableReasonTa ?? 'இந்த உதயம்–அடுத்த உதயம் இடைவெளியில் தியாஜ்யம் பகுதி இல்லை.'}
             </p>
           )}
           <p className="text-[11px] text-stone-600">

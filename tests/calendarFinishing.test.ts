@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Temporal } from '@js-temporal/polyfill';
-import { dailyCalendar, places } from '../src/calendar/panchangam';
+import { dailyCalendar, MAX, MIN, places } from '../src/calendar/panchangam';
 import { buildDayWindows, solarLunarTimes } from '../src/calendar/observances';
 import { vakyaDailyCalendar } from '../src/calendar/vakya';
 import {
@@ -43,8 +43,8 @@ test('Coimbatore 2026-12-25 Vakya Brahma, Abhijit, Durmuhurtham match Nava bench
   const abhijit = computeAbhijitMuhurtham(wd, vc.rise, vc.set, wins[0]);
   const dur = computeDurmuhurtham(wd, vc.rise, vc.set, vc.next);
 
-  const bS = fmtMin(brahma.start, COIMBATORE.zone);
-  const bE = fmtMin(brahma.end, COIMBATORE.zone);
+  const bS = fmtMin(brahma.start!, COIMBATORE.zone);
+  const bE = fmtMin(brahma.end!, COIMBATORE.zone);
   const aS = fmtMin(abhijit.start, COIMBATORE.zone);
   const aE = fmtMin(abhijit.end, COIMBATORE.zone);
   const d1S = fmtMin(dur[0].start, COIMBATORE.zone);
@@ -54,13 +54,15 @@ test('Coimbatore 2026-12-25 Vakya Brahma, Abhijit, Durmuhurtham match Nava bench
 
   console.log('[Advisory Vakya Coimbatore 2026-12-25]', {
     brahma: `${bS}-${bE}`,
-    fixedBrahma: `${fmtMin(brahma.fixedStart, COIMBATORE.zone)}-${fmtMin(brahma.fixedEnd, COIMBATORE.zone)}`,
+    fixedBrahma: `${fmtMin(brahma.fixedStart!, COIMBATORE.zone)}-${fmtMin(brahma.fixedEnd!, COIMBATORE.zone)}`,
     abhijit: `${aS}-${aE}`,
     abhijitRahuOverlap: abhijit.overlapsRahu,
     dur: [`${d1S}-${d1E}`, `${d2S}-${d2E}`],
   });
 
   // Within <= 2 min of Nava printed rounding (05:00-05:50, 11:59-12:44, 08:57-09:43, 12:44-13:30)
+  assert.equal(brahma.available, true);
+  assert.ok(brahma.start !== null && brahma.end !== null);
   assert.ok(diffMinutes(bS, '05:00') <= 2, `Brahma start ${bS}`);
   assert.ok(diffMinutes(bE, '05:50') <= 2, `Brahma end ${bE}`);
   assert.equal(abhijit.available, true);
@@ -74,7 +76,7 @@ test('Coimbatore 2026-12-25 Vakya Brahma, Abhijit, Durmuhurtham match Nava bench
   assert.ok(diffMinutes(d2E, '13:30') <= 2, `Dur2 end ${d2E}`);
 
   // Optional fixed 96-48 min Brahma reference strictly equals 48 minutes
-  assert.equal(brahma.fixedEnd - brahma.fixedStart, 48 * 60000);
+  assert.equal(brahma.fixedEnd! - brahma.fixedStart!, 48 * 60000);
 });
 
 test('Abhijit Wednesday exclusion and Durmuhurtham all 7 weekdays incl. Tuesday night 7th', () => {
@@ -187,4 +189,26 @@ test('Kari Naal has exactly 34 dates, Aippasi 20 variant note, and matches Chenn
   assert.equal(dec26.tamil.index, 8);
   assert.equal(dec26.tamil.day, 11);
   assert.equal(evaluateKariNaal(dec26.tamil.index, dec26.tamil.day).isKariNaal, true);
+});
+
+test('Advisory edge dates MIN and MAX never fabricate +/-2 day boundaries or previous sunset', () => {
+  // Lower edge (2000-01-01): previous sunset is null -> Brahma 14/15 unavailable
+  const prevEdge = resolvePreviousSunset(MIN, COIMBATORE, 'drik', 'apparent');
+  assert.equal(prevEdge, null);
+  const minSl = solarLunarTimes(MIN, COIMBATORE, 'apparent');
+  const brahmaEdge = computeBrahmaMuhurtham(prevEdge, minSl.rise);
+  assert.equal(brahmaEdge.available, false);
+  assert.equal(brahmaEdge.start, null);
+  assert.equal(brahmaEdge.end, null);
+
+  // Lower edge full nakshatra spans must not fabricate a start transition before MIN
+  const minSpans = resolveFullNakshatraSpans(MIN, COIMBATORE, 'drik', minSl.rise, minSl.nextRise);
+  assert.ok(minSpans.some((s) => s.start === null && Boolean(s.unavailableReasonTa)));
+  const minThy = computeThyajyamWindows(minSl.rise, minSl.nextRise, minSpans);
+  assert.ok(minThy.every((w) => w.rawStart >= minSl.rise - 2 * 86400000));
+
+  // Upper edge (2049-12-31): trailing nakshatra span must not fabricate an end transition past MAX
+  const maxSl = solarLunarTimes(MAX, COIMBATORE, 'apparent');
+  const maxSpans = resolveFullNakshatraSpans(MAX, COIMBATORE, 'drik', maxSl.rise, maxSl.nextRise);
+  assert.ok(maxSpans.some((s) => s.end === null && Boolean(s.unavailableReasonTa)));
 });
