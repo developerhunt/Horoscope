@@ -1,0 +1,115 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-25",
+  "source": "Public Nithra feature audit; independently designed functionality, no copied app code/branding or protected content.",
+  "note": "Feature-level tracker only; this is not a claim of 80–90% completion. Original live website unchanged. Branch tests confirm implementation, not every cultural convention.",
+  "verifiedInCheckpoint": [
+    {
+      "group": "Calendar",
+      "items": [
+        "Daily/month date navigation and Tamil date",
+        "Drik and Vakya options with Pambu print-clock convention",
+        "Tithi, nakshatra, yoga, karana and transition times",
+        "Sunrise/sunset, Rahu, Yama, Gulikai, Gowri, horai",
+        "Soolam, Chandrashtamam, fasting list with coincident observances",
+        "Muhurtham shortlist, Amirthadi, government holidays and festival references kept separate",
+        "Brahma, Abhijit, Durmuhurtham, Thyajyam, Kari Naal"
+      ]
+    },
+    {
+      "group": "Utilities",
+      "items": [
+        "EMI/amortization",
+        "GST calculator",
+        "Simple and compound interest",
+        "Discount and percentage",
+        "Cash counter",
+        "Date/age difference",
+        "Area, length and temperature converter",
+        "Adult BMI",
+        "Timer, stopwatch, sensor-only compass"
+      ]
+    }
+  ],
+  "inProgress": [
+    {
+      "group": "Calendar",
+      "items": [
+        "Actual bilingual Gazette parser validation (CI failed before correction; fix in batch 5)"
+      ]
+    },
+    {
+      "group": "Astrology and library",
+      "items": [
+        "Pancha Pakshi main jamam schedule",
+        "Thirukkural 1330 original verses",
+        "Aathichudi 109 original maxims"
+      ]
+    }
+  ],
+  "nextBatches": [
+    {
+      "priority": 1,
+      "group": "Personal productivity and sharing",
+      "items": [
+        "Offline notes with search, edit, deletion and export",
+        "To-do, shopping list, cash book, expiry list and Moi records",
+        "Birthday and anniversary reminders; calendar event markers and recurrence",
+        "ICS import/export; local reminder alerts while app open, no false claim of background PWA notification reliability",
+        "Daily and month printable view; Web Share API or copy/download fallback",
+        "Offline cache versioning with update notice"
+      ]
+    },
+    {
+      "priority": 2,
+      "group": "Astrology and calendar",
+      "items": [
+        "Rasi and transit positions daily/week/month with source-based traditional classifications",
+        "Guru/Sani/Rahu-Ketu ingress listings from actual positions; Sade Sati/Ashtama Sani label",
+        "Tara Bala and Chandra Bala source-backed",
+        "Birth Rasi/Nakshatra and Tamil-English date lookup from existing engine",
+        "Vastu reference and Bhoomi Pooja/Maitra intervals verified rules; no guaranteed outcomes",
+        "Moon phase, full-year view, bank-only holidays and annual source updates"
+      ]
+    },
+    {
+      "priority": 3,
+      "group": "Utility expansions",
+      "items": [
+        "TN domestic electricity energy charge estimated from official rules then confirm calculator",
+        "IFSC public lookup via RBI-linked open provider",
+        "RD/FD/SIP/profit-loss and basic calculator using transparent user-entered inputs and no investment promises",
+        "Weight/volume/speed conversions; traditional land units only explicit regional conventions",
+        "Invoice and gift accounting as local-only files; no payment or bank details collected"
+      ]
+    },
+    {
+      "priority": 4,
+      "group": "Culture and content",
+      "items": [
+        "Additional original public-domain Tamil works, verified edition rights",
+        "Temple directory links from HRCE, no invented hours",
+        "Original daily greetings and quotes, share images on user action",
+        "Text-to-speech only actual installed browser voices, no protected music; no audio rights assumptions",
+        "Tamil dictionary/licensed corpus, Tamil keyboard/transliteration",
+        "Tamil baby names with verified origin and optional meaning"
+      ]
+    },
+    {
+      "priority": 5,
+      "group": "External services only if free, lawful and suitable",
+      "items": [
+        "Market/fuel/weather/FX latest data only from licensed rate-limited provider with timestamp, stale handling and user consent when location required",
+        "No imitation of paid consultation marketplace, server push, accounts or community without approved backend scope",
+        "No ads, mandatory subscriptions, native widget claims or private data uploads"
+      ]
+    }
+  ],
+  "releaseGate": [
+    "Exact ZIP diff and isolated branch backup",
+    "No changes to original horoscope calculation formulas or startup/production deployment configuration",
+    "Python API + TS test parity, full regression suite no skip, production build and mobile responsive verification",
+    "Real external-source validation with explicit coverage dates",
+    "No main merge or live deployment until owner approves"
+  ]
+}
