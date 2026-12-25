@@ -136,4 +136,10 @@ def build_calendar_router(skyfield_provider: Callable[[], Tuple[Any, Any]]) -> A
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    @router.get("/reference")
+    def calendar_reference(
+        year: int = Query(..., ge=MIN_YEAR, le=MAX_YEAR, description="Civil year YYYY (coverage explicitly reported)"),
+    ) -> Dict[str, Any]:
+        return service.get_reference(year)
+
     return router

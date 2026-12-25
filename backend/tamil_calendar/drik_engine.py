@@ -38,6 +38,20 @@ from .extras import (
     sunday_zero_weekday,
     utc_midnight_ms,
 )
+from .muhurtham import (
+    AMIRTHADI_SOURCE_URL,
+    VIVAHA_REGIONAL_SOURCE_URL,
+    VIVAHA_SOURCE_URL,
+    build_amirthadi_segments,
+    evaluate_vivaha_candidates,
+    find_solar_sign_transitions,
+    get_festival_references_for_date,
+    get_festival_references_for_range,
+    get_festival_references_for_year,
+    get_tn_holidays_for_date,
+    get_tn_holidays_for_range,
+    get_tn_holidays_for_year,
+)
 from .vakya_engine import (
     DAY_MS,
     crossing,
@@ -51,6 +65,15 @@ from .vakya_engine import (
     vakya_sun_moon_at_ms,
     vakya_tamil_month,
 )
+
+def _timeline_value_at(t: int, tl: Dict[str, Any]) -> int:
+    val = tl["initial"]
+    for ev in tl["events"]:
+        if ev["at"] <= t:
+            val = ev["index"]
+        else:
+            break
+    return val
 
 SkyfieldProvider = Callable[[], Tuple[Any, Any]]
 
@@ -463,6 +486,44 @@ class CalendarService:
         gowri = gowri_schedule(wd, sl["rise"], sl["set"], sl["nextRise"], windows[:2])
         horai = planetary_horai(wd, sl["rise"], sl["set"], sl["nextRise"])
 
+        if is_vakya:
+            tithi_tl = self._vakya_timeline(iso, place, 0)
+            nak_tl = self._vakya_timeline(iso, place, 1)
+            karana_tl = self._vakya_timeline(iso, place, 4)
+            solar_sign_fn = lambda ms: int(math.floor(vakya_sun_moon_at_ms(ms)["sunDeg"] / 30.0)) % 12
+        else:
+            tithi_tl = self._drik_timeline(iso, place, 0)
+            nak_tl = self._drik_timeline(iso, place, 1)
+            karana_tl = self._drik_timeline(iso, place, 4)
+            solar_sign_fn = self._solar_sign
+
+        amirthadi = build_amirthadi_segments(
+            wd,
+            sl["rise"],
+            sl["nextRise"],
+            _timeline_value_at(sl["rise"], nak_tl),
+            nak_tl["events"],
+        )
+        init_solar_sign, solar_events = find_solar_sign_transitions(solar_sign_fn, sl["rise"], sl["set"])
+        vivaha = evaluate_vivaha_candidates(
+            iso=iso,
+            weekday0=wd,
+            rise=sl["rise"],
+            set_ms=sl["set"],
+            rahu=windows[0],
+            yama=windows[1],
+            initial_tithi0=_timeline_value_at(sl["rise"], tithi_tl),
+            tithi_events=tithi_tl["events"],
+            initial_nakshatra0=_timeline_value_at(sl["rise"], nak_tl),
+            nakshatra_events=nak_tl["events"],
+            initial_karana0=_timeline_value_at(sl["rise"], karana_tl),
+            karana_events=karana_tl["events"],
+            initial_solar_sign0=init_solar_sign,
+            solar_sign_events=solar_events,
+        )
+        tn_holidays = get_tn_holidays_for_date(iso)
+        festival_refs = get_festival_references_for_date(iso)
+
         formatted_events: List[List[Dict[str, Any]]] = []
         for k in range(5):
             limb_list: List[Dict[str, Any]] = []
@@ -509,6 +570,17 @@ class CalendarService:
             "observances": observances,
             "gowri": gowri,
             "horai": horai,
+            "amirthadi": {
+                "sourceUrl": AMIRTHADI_SOURCE_URL,
+                "segments": amirthadi,
+            },
+            "vivaha": {
+                "sourceUrl": VIVAHA_SOURCE_URL,
+                "regionalSourceUrl": VIVAHA_REGIONAL_SOURCE_URL,
+                **vivaha,
+            },
+            "tnHolidays": tn_holidays,
+            "festivalReferences": festival_refs,
         }
         if is_vakya:
             payload.update({
@@ -565,6 +637,53 @@ class CalendarService:
             cur_date += timedelta(days=1)
 
         events = build_month_event_list(summaries)
+        vivaha_candidates: List[Dict[str, Any]] = []
+        cur_date = start
+        solar_sign_fn = (
+            (lambda ms: int(math.floor(vakya_sun_moon_at_ms(ms)["sunDeg"] / 30.0)) % 12)
+            if is_vakya
+            else self._solar_sign
+        )
+        while cur_date < end:
+            iso = cur_date.isoformat()
+            if MIN_ISO <= iso <= MAX_ISO:
+                wd = sunday_zero_weekday(cur_date)
+                if wd != 2:
+                    if is_vakya:
+                        cal = self._vakya_daily_core(iso, place)
+                        rise, set_ms = cal["rise"], cal["set"]
+                        t_tl = self._vakya_timeline(iso, place, 0)
+                        n_tl = self._vakya_timeline(iso, place, 1)
+                        k_tl = self._vakya_timeline(iso, place, 4)
+                    else:
+                        cal = self._drik_daily_core(iso, place)
+                        sl = self._solar_lunar_times(iso, place, "apparent")
+                        rise, set_ms = sl["rise"], sl["set"]
+                        t_tl = self._drik_timeline(iso, place, 0)
+                        n_tl = self._drik_timeline(iso, place, 1)
+                        k_tl = self._drik_timeline(iso, place, 4)
+                    day_wins = build_day_windows(wd, rise, set_ms)
+                    init_s, s_evs = find_solar_sign_transitions(solar_sign_fn, rise, set_ms)
+                    ev = evaluate_vivaha_candidates(
+                        iso=iso,
+                        weekday0=wd,
+                        rise=rise,
+                        set_ms=set_ms,
+                        rahu=day_wins[0],
+                        yama=day_wins[1],
+                        initial_tithi0=_timeline_value_at(rise, t_tl),
+                        tithi_events=t_tl["events"],
+                        initial_nakshatra0=_timeline_value_at(rise, n_tl),
+                        nakshatra_events=n_tl["events"],
+                        initial_karana0=_timeline_value_at(rise, k_tl),
+                        karana_events=k_tl["events"],
+                        initial_solar_sign0=init_s,
+                        solar_sign_events=s_evs,
+                    )
+                    if ev["eligible"]:
+                        vivaha_candidates.append(ev)
+            cur_date += timedelta(days=1)
+
         result = {
             "method": method,
             "methodInfo": VAKYA_METHOD_INFO if is_vakya else DRIK_METHOD_INFO,
@@ -574,9 +693,19 @@ class CalendarService:
             "end": end_iso,
             "summaries": summaries,
             "events": events,
+            "vivahaCandidates": vivaha_candidates,
+            "tnHolidays": get_tn_holidays_for_range(start_iso, end_iso),
+            "festivalReferences": get_festival_references_for_range(start_iso, end_iso),
         }
         self._month_cache[key] = result
         return result
+
+    def get_reference(self, year: int) -> Dict[str, Any]:
+        return {
+            "year": year,
+            "tnHolidays": get_tn_holidays_for_year(year),
+            "festivalReferences": get_festival_references_for_year(year),
+        }
 
     def year_jump(
         self,

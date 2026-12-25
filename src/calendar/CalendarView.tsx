@@ -1,5 +1,14 @@
 import DayTools from './DayTools';
 import CalendarExtras from './CalendarExtras';
+import CalendarBatchSections from './CalendarBatchSections';
+import {
+  buildAmirthadiSegments,
+  evaluateVivahaCandidates,
+  findSolarSignTransitions,
+  getFestivalReferencesForDate,
+  getTnHolidaysForDate,
+  VivahaEvaluation,
+} from './muhurtham';
 import {
   ayanamForMonth,
   buildDayLimbTimeline,
@@ -264,7 +273,100 @@ function CalendarBody({
     () => planetaryHorai(sundayZeroWeekday, sl.rise, sl.set, sl.nextRise),
     [sundayZeroWeekday, sl.rise, sl.set, sl.nextRise],
   );
+  const timelineAt = (t: number, tl: { initial: number; events: { at: number; index: number }[] }) => {
+    let val = tl.initial;
+    for (const ev of tl.events) {
+      if (ev.at <= t) val = ev.index;
+      else break;
+    }
+    return val;
+  };
+  const activeTimelines = useMemo(() => {
+    const getTl = (limbIdx: number) =>
+      isVakya ? vakyaBuildLimbTimeline(iso, p, limbIdx) : buildDayLimbTimeline(iso, p, limbIdx);
+    return {
+      tithi: getTl(0),
+      nak: getTl(1),
+      karana: getTl(4),
+    };
+  }, [isVakya, iso, p]);
+  const amirthadiSegments = useMemo(
+    () =>
+      buildAmirthadiSegments(
+        sundayZeroWeekday,
+        sl.rise,
+        sl.nextRise,
+        timelineAt(sl.rise, activeTimelines.nak),
+        activeTimelines.nak.events,
+      ),
+    [sundayZeroWeekday, sl.rise, sl.nextRise, activeTimelines],
+  );
+  const vivahaDay = useMemo(() => {
+    const solar = findSolarSignTransitions(system, sl.rise, sl.set);
+    return evaluateVivahaCandidates({
+      iso,
+      weekday0: sundayZeroWeekday,
+      rise: sl.rise,
+      set: sl.set,
+      rahu: dayWindows[0],
+      yama: dayWindows[1],
+      initialTithi0: timelineAt(sl.rise, activeTimelines.tithi),
+      tithiEvents: activeTimelines.tithi.events,
+      initialNakshatra0: timelineAt(sl.rise, activeTimelines.nak),
+      nakshatraEvents: activeTimelines.nak.events,
+      initialKarana0: timelineAt(sl.rise, activeTimelines.karana),
+      karanaEvents: activeTimelines.karana.events,
+      initialSolarSign0: solar.initial,
+      solarSignEvents: solar.events,
+    });
+  }, [system, iso, sundayZeroWeekday, sl.rise, sl.set, dayWindows, activeTimelines]);
+  const dayHolidays = useMemo(() => getTnHolidaysForDate(iso), [iso]);
+  const dayFestivals = useMemo(() => getFestivalReferencesForDate(iso), [iso]);
   const monthKey = `${system}_${start.toString()}_${end.toString()}_${location}`;
+  const vivahaMonthCandidates = useMemo<VivahaEvaluation[]>(() => {
+    const list: VivahaEvaluation[] = [];
+    const days = start.until(end).days;
+    for (let i = 0; i < days; i++) {
+      const d = start.add({ days: i });
+      const dIso = d.toString();
+      if (dIso < minIso || dIso > maxIso) continue;
+      const wd = d.dayOfWeek % 7;
+      if (wd === 2) continue;
+      const dRiseSet = isVakya
+        ? (() => {
+            const vc = vakyaDailyCalendar(dIso, p);
+            return { rise: vc.rise, set: vc.set };
+          })()
+        : (() => {
+            const slDay = solarLunarTimes(dIso, p, horizonMode);
+            return { rise: slDay.rise, set: slDay.set };
+          })();
+      const dWins = buildDayWindows(wd, dRiseSet.rise, dRiseSet.set);
+      const tTl = isVakya ? vakyaBuildLimbTimeline(dIso, p, 0) : buildDayLimbTimeline(dIso, p, 0);
+      const nTl = isVakya ? vakyaBuildLimbTimeline(dIso, p, 1) : buildDayLimbTimeline(dIso, p, 1);
+      const kTl = isVakya ? vakyaBuildLimbTimeline(dIso, p, 4) : buildDayLimbTimeline(dIso, p, 4);
+      const solar = findSolarSignTransitions(system, dRiseSet.rise, dRiseSet.set);
+      const ev = evaluateVivahaCandidates({
+        iso: dIso,
+        weekday0: wd,
+        rise: dRiseSet.rise,
+        set: dRiseSet.set,
+        rahu: dWins[0],
+        yama: dWins[1],
+        initialTithi0: timelineAt(dRiseSet.rise, tTl),
+        tithiEvents: tTl.events,
+        initialNakshatra0: timelineAt(dRiseSet.rise, nTl),
+        nakshatraEvents: nTl.events,
+        initialKarana0: timelineAt(dRiseSet.rise, kTl),
+        karanaEvents: kTl.events,
+        initialSolarSign0: solar.initial,
+        solarSignEvents: solar.events,
+      });
+      if (ev.eligible) list.push(ev);
+    }
+    return list;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [monthKey, isVakya, horizonMode]);
   const localMonthSummaries = useMemo(
     () =>
       isVakya
@@ -690,6 +792,19 @@ function CalendarBody({
         onSelectDate={choose}
         placeZone={p.zone}
         horizonLabel={activeHorizonLabel}
+      />
+      <CalendarBatchSections
+        selectedIso={iso}
+        selectedYear={date.year}
+        selectedMonth={date.month}
+        methodLabel={isVakya ? 'வாக்கியம்' : 'திருக்கணிதம்'}
+        amirthadiSegments={amirthadiSegments}
+        vivahaDay={vivahaDay}
+        vivahaMonthCandidates={vivahaMonthCandidates}
+        dayHolidays={dayHolidays}
+        dayFestivals={dayFestivals}
+        clock={clock}
+        onSelectDate={choose}
       />
       <DayTools date={iso} star={day.initial[1]} />
       <details className="text-sm text-stone-700">

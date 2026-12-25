@@ -47,6 +47,37 @@ export interface CalendarApiDayResponse {
     year: string;
   };
   observances: ObservanceBadge[];
+  amirthadi?: {
+    sourceUrl: string;
+    segments: {
+      start: number;
+      end: number;
+      nakshatraIndex0: number;
+      nakshatra1: number;
+      nakshatraTamil: string;
+      yogaKey: 'amirtha' | 'siddha' | 'marana';
+      labelTamil: string;
+    }[];
+  };
+  vivaha?: {
+    sourceUrl: string;
+    regionalSourceUrl: string;
+    date: string;
+    weekday: number;
+    eligible: boolean;
+    windows: {
+      start: number;
+      end: number;
+      durationMinutes: number;
+      paksha: 'valarpirai' | 'theipirai';
+      pakshaLabelTamil: string;
+    }[];
+    pakshaSummary: 'valarpirai' | 'theipirai' | 'both' | 'none';
+    excludedReasons: string[];
+    excludedReasonsTa: string[];
+  };
+  tnHolidays?: unknown[];
+  festivalReferences?: unknown[];
   kaliDay?: number;
   anchorMs?: number;
 }
@@ -57,6 +88,9 @@ export interface CalendarApiMonthResponse {
   start: string;
   end: string;
   summaries: Record<string, GridDaySummary>;
+  vivahaCandidates?: unknown[];
+  tnHolidays?: unknown[];
+  festivalReferences?: unknown[];
 }
 
 const PROBE_TIMEOUT_MS = 1800;
