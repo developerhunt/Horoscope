@@ -1,0 +1,163 @@
+{
+  "status": "source-backed estimated energy charge only; independent utility calculator validation required before release",
+  "effectiveFrom": "2026-05-10",
+  "asOf": "2026-12-25",
+  "category": "Tamil Nadu LT I-A domestic, eligible bi-monthly consumers",
+  "currency": "INR",
+  "sources": [
+    {
+      "url": "https://cms.tn.gov.in/cms_migrated/document/GO/ed_e_50_2026.pdf",
+      "note": "GO(Ms)50, May 10 2026, 200 free units <=500; >500 retains 100."
+    },
+    {
+      "url": "https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2024/onepagestatment15072024.pdf#page=1",
+      "note": "Payable rates after subsidy. 2026 tariff order notes govt absorbed 2025 and 2026 increases (pp13-16). The GO changes free units, not chargeable slab rates."
+    },
+    {
+      "url": "https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf#page=16",
+      "note": "2026 tariff pre-subsidy must not be used as payable energy charge."
+    },
+    {
+      "url": "https://www.tnebnet.org/awp/tariffMaster?execution=e1s1",
+      "note": "Anonymous official calculator for independent acceptance tests, no service or account number needed."
+    }
+  ],
+  "max500": {
+    "freeUnits": 200,
+    "slabsPaise": [
+      [
+        200,
+        0
+      ],
+      [
+        400,
+        470
+      ],
+      [
+        500,
+        630
+      ]
+    ]
+  },
+  "above500": {
+    "freeUnits": 100,
+    "slabsPaise": [
+      [
+        100,
+        0
+      ],
+      [
+        400,
+        470
+      ],
+      [
+        500,
+        630
+      ],
+      [
+        600,
+        840
+      ],
+      [
+        800,
+        945
+      ],
+      [
+        1000,
+        1050
+      ],
+      [
+        null,
+        1155
+      ]
+    ]
+  },
+  "estimatedGoldens": [
+    {
+      "units": 0,
+      "paise": 0,
+      "rupees": 0
+    },
+    {
+      "units": 100,
+      "paise": 0,
+      "rupees": 0
+    },
+    {
+      "units": 200,
+      "paise": 0,
+      "rupees": 0
+    },
+    {
+      "units": 201,
+      "paise": 470,
+      "rupees": 4.7
+    },
+    {
+      "units": 399,
+      "paise": 93530,
+      "rupees": 935.3
+    },
+    {
+      "units": 400,
+      "paise": 94000,
+      "rupees": 940
+    },
+    {
+      "units": 401,
+      "paise": 94630,
+      "rupees": 946.3
+    },
+    {
+      "units": 499,
+      "paise": 156370,
+      "rupees": 1563.7
+    },
+    {
+      "units": 500,
+      "paise": 157000,
+      "rupees": 1570
+    },
+    {
+      "units": 501,
+      "paise": 204840,
+      "rupees": 2048.4
+    },
+    {
+      "units": 600,
+      "paise": 288000,
+      "rupees": 2880
+    },
+    {
+      "units": 601,
+      "paise": 288945,
+      "rupees": 2889.45
+    },
+    {
+      "units": 800,
+      "paise": 477000,
+      "rupees": 4770
+    },
+    {
+      "units": 801,
+      "paise": 478050,
+      "rupees": 4780.5
+    },
+    {
+      "units": 1000,
+      "paise": 687000,
+      "rupees": 6870
+    },
+    {
+      "units": 1001,
+      "paise": 688155,
+      "rupees": 6881.55
+    },
+    {
+      "units": 1200,
+      "paise": 918000,
+      "rupees": 9180
+    }
+  ],
+  "note": "Only eligible bi-monthly domestic energy charge. No arrears or additional charges, solar net-metering, non-domestic or short cycles. Do not report an exact final bill without live calculator validation."
+}
