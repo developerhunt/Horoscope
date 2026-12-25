@@ -267,7 +267,7 @@ def compute_daily_gocara(
         sid_lon = _sidereal_lon_skyfield(ephem, ts, ecliptic_frame, planet, epoch_ms, node_mode)
         if planet in ("Sun", "Moon"):
             is_retro = False
-        elif planet in ("Rahu", "Ketu"):
+        elif planet in ("Rahu", "Ketu") and node_mode == "mean":
             is_retro = True
         else:
             next_lon = _sidereal_lon_skyfield(ephem, ts, ecliptic_frame, planet, epoch_ms + delta_ms, node_mode)
@@ -333,7 +333,7 @@ def find_sign_ingresses(
 
     events: List[Dict[str, Any]] = []
     for planet in selected:
-        step = INGRESS_STEP_MS[planet]
+        step = 6 * 3_600_000 if node_mode == "true" and planet in ("Rahu", "Ketu") else INGRESS_STEP_MS[planet]
         t0 = float(start_ms)
         lon0 = _sidereal_lon_skyfield(ephem, ts, ecliptic_frame, planet, t0, node_mode)
         s0 = int(math.floor(lon0 / 30.0)) % 12
@@ -352,7 +352,7 @@ def find_sign_ingresses(
                         hi = mid
                 if planet in ("Sun", "Moon"):
                     is_retro = False
-                elif planet in ("Rahu", "Ketu"):
+                elif planet in ("Rahu", "Ketu") and node_mode == "mean":
                     is_retro = True
                 else:
                     l_a = _sidereal_lon_skyfield(ephem, ts, ecliptic_frame, planet, hi - 300_000.0, node_mode)

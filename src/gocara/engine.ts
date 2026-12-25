@@ -1,5 +1,5 @@
 import { Temporal } from '@js-temporal/polyfill';
-import { Body, Ecliptic, EclipticGeoMoon, GeoVector, SunPosition } from 'astronomy-engine';
+import { Body, Ecliptic, EclipticGeoMoon, GeoVector, SunPosition, GeoMoonState, RotateState, Rotation_EQJ_ECT } from 'astronomy-engine';
 import bsJson from '../../backend/tamil_gocara/data/graha-gocara-brihat-samhita-104.json';
 import { places, type Place } from '../calendar/panchangam';
 import {
@@ -141,7 +141,6 @@ const BODY_MAP: Partial<Record<GocaraPlanetKey, Body>> = {
 
 const FAV_HOUSES = bsJson.traditionallyFavourableHouses as Record<string, number[]>;
 const MAX_INGRESS_SPAN_MS = 4 * 366 * 24 * 3_600_000;
-const DEG_TO_RAD = Math.PI / 180;
 
 export const GOCARA_META = {
   schemaVersion: bsJson.schemaVersion,
@@ -237,7 +236,7 @@ function julianDayFromMs(epochMs: number): number {
   return epochMs / 86_400_000 + 2_440_587.5;
 }
 
-/** Read-only sidereal Lahiri longitude using astronomy-engine + Meeus lunar node formula. */
+/** Read-only sidereal Lahiri longitude using astronomy-engine + lunar orbital state. */
 export function siderealLongitudeAtMs(
   planet: GocaraPlanetKey,
   epochMs: number,
@@ -258,18 +257,11 @@ export function siderealLongitudeAtMs(
     const meanNode = normalizeAngle(125.04452 - 1934.136261 * T + 0.0020708 * T * T);
     let tropRahu = meanNode;
     if (nodeMode === 'true') {
-      // Meeus Ch. 47 major periodic terms (identical to existing astroEngine.ts convention)
-      const D = normalizeAngle(297.8501921 + 445267.1114034 * T) * DEG_TO_RAD;
-      const M = normalizeAngle(357.5291092 + 35999.0502909 * T) * DEG_TO_RAD;
-      const Mp = normalizeAngle(134.9633964 + 477198.8675055 * T) * DEG_TO_RAD;
-      const F = normalizeAngle(93.272095 + 483202.0175233 * T) * DEG_TO_RAD;
-      const corr =
-        -1.4979 * Math.sin(2 * (D - F)) -
-        0.15 * Math.sin(M) -
-        0.1226 * Math.sin(2 * D) +
-        0.1176 * Math.sin(2 * Mp) -
-        0.0801 * Math.sin(2 * (Mp - F));
-      tropRahu = normalizeAngle(meanNode + corr);
+      // Osculating ascending node: angular momentum h = r × v in true ecliptic of date.
+      const state = RotateState(Rotation_EQJ_ECT(date), GeoMoonState(date));
+      const hx = state.y * state.vz - state.z * state.vy;
+      const hy = state.z * state.vx - state.x * state.vz;
+      tropRahu = normalizeAngle(Math.atan2(hx, -hy) * 180 / Math.PI);
     }
     const sidRahu = normalizeAngle(tropRahu - ayan);
     return planet === 'Rahu' ? sidRahu : normalizeAngle(sidRahu + 180);
@@ -308,7 +300,7 @@ export function computeDailyGocara(params: {
   const rows: GocaraPlanetRow[] = ALL_PLANETS.map((planet) => {
     const rawLon = siderealLongitudeAtMs(planet, epochMs, nodeMode);
     let isRetrograde = false;
-    if (planet === 'Rahu' || planet === 'Ketu') {
+    if ((planet === 'Rahu' || planet === 'Ketu') && nodeMode === 'mean') {
       isRetrograde = true;
     } else if (planet !== 'Sun' && planet !== 'Moon') {
       const nextLon = siderealLongitudeAtMs(planet, epochMs + deltaMs, nodeMode);
@@ -364,7 +356,7 @@ export function findSignIngresses(params: {
 
   const events: GocaraIngressEvent[] = [];
   for (const planet of planets) {
-    const step = INGRESS_STEP_MS[planet];
+    const step = nodeMode === 'true' && (planet === 'Rahu' || planet === 'Ketu') ? 6 * 3_600_000 : INGRESS_STEP_MS[planet];
     let t0 = startMs;
     let s0 = Math.floor(siderealLongitudeAtMs(planet, t0, nodeMode) / 30) % 12;
     while (t0 < endMs) {
@@ -380,7 +372,7 @@ export function findSignIngresses(params: {
           else hi = mid;
         }
         let isRetrograde = false;
-        if (planet === 'Rahu' || planet === 'Ketu') {
+        if ((planet === 'Rahu' || planet === 'Ketu') && nodeMode === 'mean') {
           isRetrograde = true;
         } else if (planet !== 'Sun' && planet !== 'Moon') {
           const la = siderealLongitudeAtMs(planet, hi - 300_000, nodeMode);
