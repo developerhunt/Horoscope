@@ -1195,6 +1195,15 @@ def generate_horoscope_endpoint(payload: HoroscopeInput):
         )
 
 
+# Additive Tamil Calendar router (Drik DE421 + Vakyakarana 1962)
+try:
+    from tamil_calendar.router import build_calendar_router
+except ImportError:
+    from backend.tamil_calendar.router import build_calendar_router
+
+app.include_router(build_calendar_router(get_skyfield_data))
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)

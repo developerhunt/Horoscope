@@ -1,0 +1,161 @@
+{
+  "schemaVersion": "1.0.0",
+  "description": "Shared cross-language golden fixtures for TypeScript and Python Tamil Calendar parity",
+  "supportedRange": {
+    "min": "2000-01-01",
+    "max": "2049-12-31"
+  },
+  "locations": [
+    { "index": 0, "name": "கோயம்புத்தூர்", "english": "Coimbatore", "zone": "Asia/Kolkata" },
+    { "index": 1, "name": "சென்னை", "english": "Chennai", "zone": "Asia/Kolkata" },
+    { "index": 2, "name": "மதுரை", "english": "Madurai", "zone": "Asia/Kolkata" },
+    { "index": 3, "name": "சிங்கப்பூர்", "english": "Singapore", "zone": "Asia/Singapore" },
+    { "index": 4, "name": "லண்டன்", "english": "London", "zone": "Europe/London" },
+    { "index": 5, "name": "நியூ யார்க்", "english": "New York", "zone": "America/New_York" }
+  ],
+  "methodSeparation": {
+    "drikId": "drik-de421-lahiri-v1",
+    "vakyaId": "vakyakarana-1962-manyadi-v1",
+    "pambuSourceUrl": "https://www.epanchang.com/pambu-panchangam-monthly-calendar",
+    "drikToleranceMinutes": 2,
+    "vakyaCanonicalUtcToleranceMs": 0
+  },
+  "drikFixtures": [
+    {
+      "iso": "2026-12-25",
+      "locationIndex": 0,
+      "tamilMonthIndex": 8,
+      "tamilDay": 10,
+      "events": [
+        { "limb": 0, "index": 17, "label": "தேய்பிறை · திருதியை", "localClock": "23:26" },
+        { "limb": 1, "index": 7, "label": "புனர்பூசம்_end->பூசம்", "localClock": "22:50" }
+      ]
+    },
+    {
+      "iso": "2026-12-13",
+      "locationIndex": 0,
+      "requiredRitualKeys": ["vinayaka_chaturthi", "thiruvonam"],
+      "forbiddenRitualKeys": ["skanda_sashti"]
+    },
+    {
+      "iso": "2026-12-21",
+      "locationIndex": 0,
+      "requiredRitualKeys": ["pradosham", "karthigai"],
+      "forbiddenRitualKeys": ["skanda_sashti"]
+    },
+    {
+      "iso": "2026-12-29",
+      "locationIndex": 0,
+      "requiredRitualKeys": [],
+      "forbiddenRitualKeys": ["skanda_sashti"]
+    }
+  ],
+  "vakyaFixtures": {
+    "workedExamples1962": {
+      "saka1869KaliYear": 5048,
+      "meshaAhargana": { "intDay": 1843823, "nadi": 40, "vinadi": 19 },
+      "bhupadiSun": {
+        "days": 180,
+        "nadis": 19,
+        "vinadis": 41,
+        "correctionArcsec": 24668,
+        "trueArcsec": 624513
+      },
+      "rawMoonKd1844004": {
+        "kaliDay": 1844004,
+        "q1": 19,
+        "q2": 2,
+        "q3": 7,
+        "row": 154,
+        "correctionArcsec": 211,
+        "trueArcsec": 472652
+      }
+    },
+    "dec25Coimbatore": {
+      "iso": "2026-12-25",
+      "kaliDay": 1872934,
+      "anchorClockIst": "06:26:52",
+      "dwitiyaiEnd": {
+        "limb": 0,
+        "index": 17,
+        "localClockIst": "03:29",
+        "sourceNazhigai": "52:35",
+        "pambuClock": "03:02 (+1 நாள்)",
+        "elongationDeg": 204
+      },
+      "punarvasuEnd": {
+        "limb": 1,
+        "index": 7,
+        "localClockIst": "02:56",
+        "sourceNazhigai": "51:12",
+        "pambuClock": "02:29 (+1 நாள்)"
+      },
+      "brahmaEnd": {
+        "limb": 3,
+        "index": 25,
+        "localClockIst": "11:50",
+        "sourceNazhigai": "13:28",
+        "pambuClock": "11:23"
+      },
+      "taitilaEnd": {
+        "limb": 4,
+        "index": 33,
+        "localClockIst": "16:38",
+        "sourceNazhigai": "25:28",
+        "pambuClock": "16:11",
+        "elongationDeg": 198
+      }
+    },
+    "dec16Chennai": {
+      "iso": "2026-12-16",
+      "locationIndex": 1,
+      "tamilMonthIndex": 8,
+      "tamilDay": 1,
+      "saptamiEndClock": "18:21",
+      "sathayamEndClock": "10:43"
+    },
+    "jan01_2027Coimbatore": {
+      "iso": "2027-01-01",
+      "locationIndex": 0,
+      "navamiEndClock": "18:07",
+      "chitraEndClock": "22:17",
+      "requiredRitualKeys": ["gregorian_new_year"]
+    },
+    "utcEqualityDec25Dwitiyai": {
+      "iso": "2026-12-25",
+      "limb": 0,
+      "index": 17,
+      "istDate": "2026-12-26",
+      "istClock": "03:29",
+      "londonDate": "2026-12-25",
+      "londonClock": "21:59",
+      "newYorkDate": "2026-12-25",
+      "newYorkClock": "16:59",
+      "maxDeltaMs": 0
+    },
+    "observancesDec2026Coimbatore": [
+      { "iso": "2026-12-12", "key": "vinayaka_chaturthi" },
+      { "iso": "2026-12-13", "key": "thiruvonam" },
+      { "iso": "2026-12-14", "key": "skanda_sashti" },
+      { "iso": "2026-12-21", "key": "pradosham" },
+      { "iso": "2026-12-21", "key": "karthigai" },
+      { "iso": "2026-12-23", "key": "pournami_vrat" },
+      { "iso": "2026-12-27", "key": "sankatahara_chaturthi" }
+    ],
+    "pambuRollovers": [
+      { "nazhigai": 0, "vinadi": 0, "time": "06:00", "dayOffset": 0, "label": "06:00" },
+      { "nazhigai": 44, "vinadi": 58, "time": "23:59", "dayOffset": 0, "label": "23:59" },
+      { "nazhigai": 44, "vinadi": 59, "time": "00:00", "dayOffset": 1, "label": "00:00 (+1 நாள்)" },
+      { "nazhigai": 45, "vinadi": 0, "time": "00:00", "dayOffset": 1, "label": "00:00 (+1 நாள்)" },
+      { "nazhigai": 60, "vinadi": 0, "time": "06:00", "dayOffset": 1, "label": "06:00 (+1 நாள்)" },
+      { "nazhigai": 105, "vinadi": 0, "time": "00:00", "dayOffset": 2, "label": "00:00 (+2 நாள்)" },
+      { "nazhigai": -16, "vinadi": 0, "time": "23:36", "dayOffset": -1, "label": "23:36 (-1 நாள்)" }
+    ]
+  },
+  "dstCheckDates": [
+    { "iso": "2026-03-08", "zone": "America/New_York" },
+    { "iso": "2026-03-29", "zone": "Europe/London" },
+    { "iso": "2026-10-25", "zone": "Europe/London" },
+    { "iso": "2026-11-01", "zone": "America/New_York" }
+  ]
+}
