@@ -34,11 +34,11 @@ class TestCalendarBatch2Api(unittest.TestCase):
                 self.assertTrue(positive["vivaha"]["windows"])
                 for window in positive["vivaha"]["windows"]:
                     self.assertGreaterEqual(window["end"] - window["start"], 48 * 60 * 1000)
-                    self.assertGreaterEqual(window["start"], positive["rise"])
-                    self.assertLessEqual(window["end"], positive["set"])
+                    self.assertGreaterEqual(window["start"], positive["solarLunar"]["rise"])
+                    self.assertLessEqual(window["end"], positive["solarLunar"]["set"])
                 segments = positive["amirthadi"]["segments"]
-                self.assertEqual(segments[0]["start"], positive["rise"])
-                self.assertEqual(segments[-1]["end"], positive["next"])
+                self.assertEqual(segments[0]["start"], positive["solarLunar"]["rise"])
+                self.assertEqual(segments[-1]["end"], positive["solarLunar"]["nextRise"])
                 for prev, current in zip(segments, segments[1:]):
                     self.assertEqual(prev["end"], current["start"])
                 negative = self.get(f"/api/calendar/day?date=2027-01-26&location=Chennai&method={method}")
