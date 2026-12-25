@@ -17,13 +17,18 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {
+        globPatterns: ['**/*.{js,css,html,png,ttf,webmanifest}'],
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true
       },
       manifest: {
-        name: 'திருக்கணித ஜோதிட கணிப்பான்',
-        short_name: 'ஜாதகம்',
+        name: 'தமிழ் நாட்காட்டி மற்றும் ஜாதகம்',
+        short_name: 'நாட்காட்டி',
+        icons: [
+          { src: 'icons/calendar-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/calendar-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+        ],
         description: 'வேத ஜோதிடம் & திருமணப் பொருத்தம்',
         theme_color: '#FDF7E3',
         background_color: '#FDF7E3',
