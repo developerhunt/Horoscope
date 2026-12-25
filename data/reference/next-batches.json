@@ -1,0 +1,71 @@
+{
+  "referenceVersion": 1,
+  "project": "Horoscope Tamil calendar expansion",
+  "note": "Source-preparation checklist; not a claim of working UI. Use the original engine read-only and independently validate. No paid services or production deploy.",
+  "astrology": [
+    {
+      "feature": "Panchapakshi",
+      "dataset": "https://raw.githubusercontent.com/developerhunt/Horoscope/33f4885f404f192bbf0c7d89fe41f2d7da890b84/data/astrology/panchapakshi-agastya-1879.json",
+      "scope": "700 main-period combinations, Agastya 1879 occupation-grid variant; actual sunrise/sunset, explicit phase and manual bird, optional birth star rule from chapter 8. Do not silently mix modern birth-paksha rules or invented sub-period durations."
+    },
+    {
+      "feature": "Gocharam",
+      "source": "https://www.siva.sh/brihat-samhita/104/",
+      "scope": "Actual sidereal transits from established engine relative to chosen natal Moon sign; label traditional interpretations only. No fabricated date or deterministic prediction."
+    },
+    {
+      "feature": "Bhoomi pooja",
+      "source": "https://www.epanchang.com/bhoomi-pooja",
+      "scope": "Use the stated regional shortlist rule only, cite and test dates; do not imply guarantees."
+    },
+    {
+      "feature": "Maitra muhurtham",
+      "source": "https://panchangtime.com/yoga/maitreya-muhurat/chennai",
+      "scope": "Intersect Ashwini+Mesha lagna or Anuradha+Vrischika lagna continuously; no promise of debt relief."
+    }
+  ],
+  "literature": [
+    {
+      "id": "thirukkural",
+      "url": "https://raw.githubusercontent.com/developerhunt/Horoscope/51b93e103c984243b64b8b4427d8ccbf4e1037ea/data/library/thirukkural.json",
+      "count": 1330,
+      "notes": "Original Tamil only; sources and reconciliation metadata included"
+    },
+    {
+      "id": "aathichudi",
+      "url": "https://raw.githubusercontent.com/developerhunt/Horoscope/7ec281f3d2ceb2704ad578d8eec37dea8d43276a/data/library/aathichudi.json",
+      "count": 109,
+      "notes": "Original Tamil source spelling; variants recorded"
+    }
+  ],
+  "validation": {
+    "gazette": [
+      "https://www.stationeryprinting.tn.gov.in/extraordinary/2025/721_Ex_II_1_2025.pdf",
+      "https://stationeryprinting.tn.gov.in/extraordinary/2026/437_Ex_II_1_2026.pdf"
+    ],
+    "notes": [
+      "Real PDFs contain English annexure immediately followed by repeated Tamil annexure; parse only English, no duplicate 24 rows.",
+      "GO Ms. 708 and 613 formats differ spacing, punctuation. Require real GO reference and explicit target year.",
+      "Bank closing description wraps across multiple lines; 2027 two holidays share August 15. Never drop either.",
+      "Fixtures cannot be applied as real data; dry-run candidate only, preserve amendments. No main auto-update."
+    ]
+  },
+  "tools": [
+    {
+      "feature": "IFSC",
+      "source": "https://rbi.org.in/scripts/neft.aspx",
+      "note": "Official directory; do not request account info; license and actual dataset import validation needed."
+    },
+    {
+      "feature": "Electricity",
+      "source": "https://www.tnpdcl.org/static/tnpdcl/assets/files/tariff/2026/TO122026.pdf",
+      "subsidy": "https://cms.tn.gov.in/cms_migrated/document/GO/ed_e_50_2026.pdf",
+      "note": "Tariff before and after subsidy differ. Do not claim exact electricity bill until official consumer calculator boundary tests are validated."
+    },
+    {
+      "feature": "Temple directory",
+      "source": "https://hrce.tn.gov.in/hrcehome/temple_search.php?activity=temple_search",
+      "note": "Direct government directory link; no confirmed public API/license, no fake hours/bookings."
+    }
+  ]
+}
