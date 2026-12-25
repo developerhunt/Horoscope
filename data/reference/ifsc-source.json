@@ -1,0 +1,27 @@
+{
+  "feature": "IFSC lookup",
+  "verifiedAt": "2026-12-25",
+  "provider": {
+    "name": "Razorpay IFSC open API",
+    "url": "https://ifsc.razorpay.com/{IFSC}",
+    "source": "https://github.com/razorpay/ifsc",
+    "license": "MIT (repository)",
+    "latestPublishedRelease": "v2.0.62",
+    "releaseDate": "2026-09-01",
+    "rbiDataDateAtRelease": "2026-08-15",
+    "releaseCount": 183214
+  },
+  "officialReference": {
+    "url": "https://rbi.org.in/scripts/neft.aspx",
+    "consolidatedDataAsOf": "2026-12-15"
+  },
+  "verifiedPublicExample": {
+    "ifsc": "SBIN0000001",
+    "bank": "State Bank of India",
+    "branch": "KOLKATA MAIN",
+    "state": "WEST BENGAL",
+    "micr": "700002021",
+    "url": "https://ifsc.razorpay.com/SBIN0000001"
+  },
+  "implementation": "Require explicit search click with uppercase valid ^[A-Z]{4}0[A-Z0-9]{6}$; send only public bank branch identifier to provider, no personal or account data, credentials or OTP. Show bank, branch, locality, state, MICR and optional capabilities as returned; data retrieved timestamp and provider not mislabelled as current RBI. Distinguish 404 from offline/network, reject unexpected response and mismatched code. Link official RBI directory for validation before payments. No runtime account or transaction. Do not bundle entire stale release and claim current. Offline static site should make public API request only if CORS supported; otherwise direct provider link."
+}
