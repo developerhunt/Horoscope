@@ -1211,6 +1211,22 @@ except ImportError:
 
 app.include_router(build_tools_router())
 
+# Additive Panchapakshi router (Agastya 1879 offline dataset)
+try:
+    from tamil_panchapakshi.router import build_panchapakshi_router
+except ImportError:
+    from backend.tamil_panchapakshi.router import build_panchapakshi_router
+
+app.include_router(build_panchapakshi_router())
+
+# Additive Tamil Library router (Thirukkural & Aathichudi offline texts)
+try:
+    from tamil_library.router import build_library_router
+except ImportError:
+    from backend.tamil_library.router import build_library_router
+
+app.include_router(build_library_router())
+
 
 if __name__ == "__main__":
     import uvicorn

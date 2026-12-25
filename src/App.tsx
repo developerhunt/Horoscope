@@ -9,9 +9,11 @@ import { ArrowLeft, Check, Download, Compass, Sparkles, Heart } from 'lucide-rea
 
 const CalendarView = React.lazy(() => import('./calendar/CalendarView'));
 const ToolsView = React.lazy(() => import('./tools/ToolsView'));
+const PanchapakshiView = React.lazy(() => import('./panchapakshi/PanchapakshiView'));
+const LibraryView = React.lazy(() => import('./library/LibraryView'));
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'horoscope' | 'compatibility' | 'calendar' | 'tools'>('horoscope');
+  const [activeTab, setActiveTab] = useState<'horoscope' | 'compatibility' | 'calendar' | 'tools' | 'panchapakshi' | 'library'>('horoscope');
 
   const [formData, setFormData] = useState<HoroscopeInput>({
     name: '',
@@ -99,6 +101,12 @@ export default function App() {
             <button type="button" aria-pressed={activeTab === 'tools'}
               className={'rounded-lg px-3 py-2 text-xs font-semibold ' + (activeTab === 'tools' ? 'bg-[#254c42] text-white' : '')}
               onClick={() => setActiveTab('tools')}>கருவிகள்</button>
+            <button type="button" aria-pressed={activeTab === 'panchapakshi'}
+              className={'rounded-lg px-3 py-2 text-xs font-semibold font-tamil ' + (activeTab === 'panchapakshi' ? 'bg-[#254c42] text-white' : '')}
+              onClick={() => setActiveTab('panchapakshi')}>பஞ்சபட்சி</button>
+            <button type="button" aria-pressed={activeTab === 'library'}
+              className={'rounded-lg px-3 py-2 text-xs font-semibold font-tamil ' + (activeTab === 'library' ? 'bg-[#254c42] text-white' : '')}
+              onClick={() => setActiveTab('library')}>தமிழ் நூலகம்</button>
             <button
               type="button"
               onClick={() => setActiveTab('horoscope')}
@@ -207,6 +215,10 @@ export default function App() {
           <React.Suspense fallback={<p role="status">நாட்காட்டி திறக்கிறது…</p>}><CalendarView /></React.Suspense>
         ) : activeTab === 'tools' ? (
           <React.Suspense fallback={<p role="status">கருவிகள் திறக்கின்றன…</p>}><ToolsView /></React.Suspense>
+        ) : activeTab === 'panchapakshi' ? (
+          <React.Suspense fallback={<p role="status">பஞ்சபட்சி திறக்கிறது…</p>}><PanchapakshiView /></React.Suspense>
+        ) : activeTab === 'library' ? (
+          <React.Suspense fallback={<p role="status">தமிழ் நூலகம் திறக்கிறது…</p>}><LibraryView /></React.Suspense>
         ) : (
           /* TAB 2: MARRIAGE COMPATIBILITY ENGINE */
           <section className="animate-in fade-in duration-300">

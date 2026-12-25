@@ -176,6 +176,42 @@ class TestTnHolidayImporterOffline(unittest.TestCase):
         finally:
             importer.fetch_official_bytes = orig_fetch
 
+    def test_bilingual_2027_fixture_and_go_variants(self) -> None:
+        # 1. Realistic 2027 bilingual layout: thin-space G.O.Ms. No.613, mid-page running header/footer
+        # after row 7, 3-line wrapped bank closing, wrapped Tamil New Year + Ambedkar,
+        # separate serials 16/17 for 2027-08-15, closing footnote, and Tamil duplicate annexure.
+        bilingual_text = (FIX_DIR / "gazette_2027_bilingual_sample.txt").read_text(encoding="utf-8")
+        parsed27 = importer.parse_gazette_table_text(bilingual_text, 2027)
+        self.assertEqual(parsed27["errors"], [], f"Bilingual 2027 errors: {parsed27['errors']}")
+        self.assertEqual(parsed27["reviewRequired"], [])
+        self.assertEqual(parsed27["goRef"], "GO (Ms) No. 613")
+        self.assertEqual(len(parsed27["entries"]), 24)
+
+        # Verify Tamil duplicate annexure rows were ignored
+        self.assertFalse(any("பொங்கல்" in e["nameEn"] or "ஆங்கிலப்" in e["nameEn"] for e in parsed27["entries"]))
+
+        # Verify 3-line wrapped bank closing, wrapped Tamil New Year + Ambedkar, and split Aug 15
+        by_id = {e["id"]: e for e in parsed27["entries"]}
+        self.assertEqual(by_id["bank_closing"]["date"], "2027-04-01")
+        self.assertEqual(by_id["bank_closing"]["scope"], "bank_only")
+        self.assertEqual(by_id["tamil_new_year_ambedkar"]["date"], "2027-04-14")
+        aug15 = [e for e in parsed27["entries"] if e["date"] == "2027-08-15"]
+        self.assertEqual(sorted(e["id"] for e in aug15), ["independence_day", "milad_un_nabi"])
+
+        verified = json.loads(DATASET_PATH.read_text(encoding="utf-8"))
+        got = sorted((e["date"], e["id"], e["scope"]) for e in parsed27["entries"])
+        exp = sorted((e["date"], e["id"], e["scope"]) for e in verified["years"]["2027"])
+        self.assertEqual(got, exp)
+
+        # 2. Unparenthesized 2026 variant: "G.O. Ms. No. 708"
+        text26 = (FIX_DIR / "gazette_2026_sample.txt").read_text(encoding="utf-8")
+        text26_variant = text26.replace("G.O. (Ms) No. 708", "G.O. Ms. No. 708")
+        self.assertNotEqual(text26, text26_variant)
+        parsed26 = importer.parse_gazette_table_text(text26_variant, 2026)
+        self.assertEqual(parsed26["errors"], [], f"2026 G.O. Ms. No. 708 errors: {parsed26['errors']}")
+        self.assertEqual(parsed26["goRef"], "GO (Ms) No. 708")
+        self.assertEqual(len(parsed26["entries"]), 24)
+
 
 class TestAdvisoryWindowsPure(unittest.TestCase):
     def test_brahma_abhijit_and_durmuhurtham_all_weekdays(self) -> None:

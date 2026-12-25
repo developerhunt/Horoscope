@@ -112,8 +112,41 @@ DATE_PAT_TEXT = re.compile(
     re.IGNORECASE,
 )
 ROW_START_RE = re.compile(r"^\s*(\d{1,2})[.)]?\s{2,}(.+)$")
-GO_REF_RE = re.compile(r"G\.?\s*O\.?\s*\(([^)]+)\)\s*No\.?\s*(\d+)", re.IGNORECASE)
+# Accepts: G.O. (Ms) No. 708, G.O. Ms. No. 708, G.O.Ms.\u2009No.613, etc.
+GO_REF_RE = re.compile(
+    r"G\.?\s*O\.?\s*(?:\(\s*([^)]+?)\s*\)|([A-Za-z]+)\.?)\s*No\.?\s*(\d+)",
+    re.IGNORECASE,
+)
 WEEKDAY_RE = re.compile(r"\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|Mon|Tue|Wed|Thu|Fri|Sat|Sun)\b", re.IGNORECASE)
+UNICODE_SPACE_RE = re.compile(r"[\u00a0\u1680\u2000-\u200b\u202f\u205f\u3000]+")
+TAMIL_SCRIPT_RE = re.compile(r"[\u0B80-\u0BFF]{3,}")
+PAGE_FOOTER_RE = re.compile(
+    r"^\s*(?:[-–—]?\s*\d{1,3}\s*[-–—]?|\[\s*\d+\s*\]|page\s+\d+(?:\s+of\s+\d+)?)\s*$",
+    re.IGNORECASE,
+)
+RUNNING_HEADER_SUBSTRINGS = (
+    "tamil nadu government gazette",
+    "printed and published",
+    "part ii",
+    "section 1",
+    "notifications by government",
+    "public department",
+    "extraordinary",
+    "s.no",
+    "sl.no",
+    "day of week",
+    "name of the holiday",
+    "date of holiday",
+    "holiday date",
+)
+CLOSING_MARKERS = (
+    "by order of the governor",
+    "chief secretary",
+    "note:",
+    "note :",
+    "explanation",
+    "இணைப்பு",
+)
 
 
 # Full canonical statutory holiday IDs under the TN Negotiable Instruments Act annual list
@@ -148,7 +181,10 @@ REQUIRED_STATUTORY_HOLIDAY_IDS = frozenset({
 MIN_ANNUAL_RAW_ROWS = 23
 MIN_ANNUAL_ENTRIES = len(REQUIRED_STATUTORY_HOLIDAY_IDS)
 
-HEADER_YEAR_RE = re.compile(r"\bfor\s+the\s+year\s+(\d{4})\b", re.IGNORECASE)
+HEADER_YEAR_RE = re.compile(
+    r"\b(?:for|during)\s+the\s+(?:calendar\s+)?year\s+(\d{4})\b",
+    re.IGNORECASE,
+)
 
 
 def validate_official_url(url: str) -> str:
@@ -382,21 +418,78 @@ def _slugify(name: str) -> str:
     return slug[:40] or "unknown_holiday"
 
 
+def _normalize_unicode_spaces(text: str) -> str:
+    return UNICODE_SPACE_RE.sub(" ", text)
+
+
+def _is_running_boilerplate(stripped: str) -> bool:
+    if not stripped:
+        return True
+    if PAGE_FOOTER_RE.match(stripped):
+        return True
+    low = stripped.lower()
+    if DATE_PAT_NUMERIC.search(stripped) or DATE_PAT_TEXT.search(stripped):
+        return False
+    return any(sub in low for sub in RUNNING_HEADER_SUBSTRINGS)
+
+
+def _slice_english_annexure(text: str) -> Tuple[str, str]:
+    """Return (english_preamble_and_header, english_annexure_table_text).
+
+    Stops cleanly at the closing signature/footnote or Tamil duplicate annexure
+    so bilingual PDFs never produce duplicate rows or Tamil parse errors.
+    """
+    lines = [_normalize_unicode_spaces(ln) for ln in text.splitlines()]
+    # Cut off everything from the first Tamil-script annexure heading/line onward
+    eng_lines: List[str] = []
+    for ln in lines:
+        if "இணைப்பு" in ln or TAMIL_SCRIPT_RE.search(ln):
+            break
+        eng_lines.append(ln)
+
+    # Locate English ANNEXURE heading if present (take last heading before rows if repeated)
+    start_idx = 0
+    for idx, ln in enumerate(eng_lines):
+        if re.search(r"^\s*annexure\b", ln, re.IGNORECASE):
+            start_idx = idx + 1
+            break
+
+    preamble = "\n".join(eng_lines[:start_idx]) if start_idx > 0 else "\n".join(eng_lines)
+    table_lines: List[str] = []
+    seen_row = False
+    for ln in eng_lines[start_idx:]:
+        low = ln.strip().lower()
+        if seen_row and any(marker in low for marker in CLOSING_MARKERS):
+            break
+        if ROW_START_RE.match(ln):
+            seen_row = True
+        table_lines.append(ln)
+    return preamble, "\n".join(table_lines)
+
+
 def parse_gazette_table_text(
     text: str,
     target_year: int,
 ) -> Dict[str, Any]:
-    """Parse layout-extracted Gazette table text into validated structured holiday rows."""
+    """Parse layout-extracted Gazette table text (English Annexure only) into validated rows."""
     errors: List[str] = []
     warnings: List[str] = []
     raw_rows: List[ParsedRow] = []
 
-    go_match = GO_REF_RE.search(text)
-    go_ref = f"GO ({go_match.group(1).strip()}) No. {go_match.group(2)}" if go_match else None
-    if not go_ref:
-        errors.append("Missing G.O. reference in Gazette text (expected e.g. 'G.O. (Ms) No. 613').")
+    preamble_text, table_text = _slice_english_annexure(text)
+    header_search_text = preamble_text + "\n" + table_text[:600]
 
-    header_year_matches = HEADER_YEAR_RE.findall(text)
+    go_match = GO_REF_RE.search(header_search_text)
+    if go_match:
+        go_kind = (go_match.group(1) or go_match.group(2) or "").strip()
+        go_num = go_match.group(3)
+        go_ref: Optional[str] = f"GO ({go_kind}) No. {go_num}"
+    else:
+        go_num = None
+        go_ref = None
+        errors.append("Missing G.O. reference in Gazette text (expected e.g. 'G.O. (Ms) No. 613' or 'G.O. Ms. No. 708').")
+
+    header_year_matches = HEADER_YEAR_RE.findall(preamble_text)
     if header_year_matches:
         unique_hdr_years = sorted(set(header_year_matches))
         if unique_hdr_years != [str(target_year)]:
@@ -436,25 +529,11 @@ def parse_gazette_table_text(
         current_chunks = []
         current_date = None
 
-    for line in text.splitlines():
+    for line in table_text.splitlines():
         stripped = line.strip()
         if not stripped:
             continue
-        low = stripped.lower()
-        # Ignore header/footer boilerplate
-        if any(
-            skip in low
-            for skip in (
-                "tamil nadu government gazette",
-                "s.no",
-                "sl.no",
-                "holiday",
-                "day of week",
-                "by order of the governor",
-                "chief secretary",
-                "printed and published",
-            )
-        ) and not DATE_PAT_NUMERIC.search(stripped) and not DATE_PAT_TEXT.search(stripped):
+        if _is_running_boilerplate(stripped):
             continue
 
         m = ROW_START_RE.match(line)
@@ -465,7 +544,7 @@ def parse_gazette_table_text(
             current_chunks = [rest]
             current_date = _parse_date_token(rest)
         elif current_serial is not None:
-            # Continuation line for wrapped holiday name or trailing date/weekday
+            # Continuation line for wrapped holiday name (e.g. 3-line bank closing) or trailing date/weekday
             if current_date is None:
                 d_tok = _parse_date_token(stripped)
                 if d_tok:
@@ -492,7 +571,7 @@ def parse_gazette_table_text(
 
     entries: List[Dict[str, Any]] = []
     review_required: List[Dict[str, Any]] = []
-    short_go = f"GO {go_match.group(2)}" if go_match else f"GO {target_year}"
+    short_go = f"GO {go_num}" if go_num else f"GO {target_year}"
 
     for row in raw_rows:
         if not row.iso_date:
