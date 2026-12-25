@@ -1,6 +1,15 @@
 import DayTools from './DayTools';
 import CalendarExtras from './CalendarExtras';
+import CalendarAdvisorySection from './CalendarAdvisorySection';
 import CalendarBatchSections from './CalendarBatchSections';
+import {
+  computeAbhijitMuhurtham,
+  computeBrahmaMuhurtham,
+  computeDurmuhurtham,
+  computeThyajyamWindows,
+  evaluateKariNaal,
+} from './advisoryWindows';
+import { resolveFullNakshatraSpans, resolvePreviousSunset } from './advisorySpanHelper';
 import {
   buildAmirthadiSegments,
   evaluateVivahaCandidates,
@@ -322,6 +331,17 @@ function CalendarBody({
   }, [system, iso, sundayZeroWeekday, sl.rise, sl.set, dayWindows, activeTimelines]);
   const dayHolidays = useMemo(() => getTnHolidaysForDate(iso), [iso]);
   const dayFestivals = useMemo(() => getFestivalReferencesForDate(iso), [iso]);
+  const advisory = useMemo(() => {
+    const prevSet = resolvePreviousSunset(iso, p, system, isVakya ? 'center' : horizonMode);
+    const fullSpans = resolveFullNakshatraSpans(iso, p, system, sl.rise, sl.nextRise);
+    return {
+      brahma: computeBrahmaMuhurtham(prevSet, sl.rise),
+      abhijit: computeAbhijitMuhurtham(sundayZeroWeekday, sl.rise, sl.set, dayWindows[0]),
+      durmuhurtham: computeDurmuhurtham(sundayZeroWeekday, sl.rise, sl.set, sl.nextRise),
+      thyajyam: computeThyajyamWindows(sl.rise, sl.nextRise, fullSpans),
+      kariNaal: evaluateKariNaal(tamil.index, tamil.day),
+    };
+  }, [iso, p, system, isVakya, horizonMode, sl.rise, sl.set, sl.nextRise, sundayZeroWeekday, dayWindows, tamil.index, tamil.day]);
   const monthKey = `${system}_${start.toString()}_${end.toString()}_${location}`;
   const vivahaMonthCandidates = useMemo<VivahaEvaluation[]>(() => {
     const list: VivahaEvaluation[] = [];
@@ -792,6 +812,16 @@ function CalendarBody({
         onSelectDate={choose}
         placeZone={p.zone}
         horizonLabel={activeHorizonLabel}
+      />
+      <CalendarAdvisorySection
+        methodLabel={isVakya ? 'வாக்கியம்' : 'திருக்கணிதம்'}
+        tamilMonthName={months[tamil.index]}
+        brahma={advisory.brahma}
+        abhijit={advisory.abhijit}
+        durmuhurtham={advisory.durmuhurtham}
+        thyajyam={advisory.thyajyam}
+        kariNaal={advisory.kariNaal}
+        clock={clock}
       />
       <CalendarBatchSections
         selectedIso={iso}

@@ -10,6 +10,7 @@ import {
   ObservanceBadge,
   SoolamInfo,
 } from './observances';
+import { TN_HOLIDAYS_SUPPORTED_YEARS } from './muhurtham';
 import { Sparkles, Compass, Moon, Clock, CalendarDays } from 'lucide-react';
 
 interface CalendarExtrasProps {
@@ -120,7 +121,9 @@ export default function CalendarExtras({
           <p className="text-xs text-stone-600">
             விரத நாட்கள் தர்மசிந்து / பஞ்சாங்க நியமங்களின் (பிரதோஷம், மத்யாஹ்னம், நிஷீதம்,
             சந்திரோதயம், பகல் சஷ்டி சேர்க்கை) அடிப்படையில் கணிக்கப்படுகின்றன. தமிழ்நாடு அரசு
-            விடுமுறைகள் (2026–2027) மற்றும் பண்டிகை குறிப்புகள் கீழே தனித்த பிரிவுகளில் காட்டப்படுகின்றன.
+            விடுமுறைகள் ({TN_HOLIDAYS_SUPPORTED_YEARS.length > 0
+              ? `${Math.min(...TN_HOLIDAYS_SUPPORTED_YEARS)}–${Math.max(...TN_HOLIDAYS_SUPPORTED_YEARS)}`
+              : '—'}) மற்றும் பண்டிகை குறிப்புகள் கீழே தனித்த பிரிவுகளில் காட்டப்படுகின்றன.
           </p>
         </section>
       )}

@@ -7,6 +7,7 @@ import {
   FESTIVAL_REF_DISCLAIMER_TA,
   FESTIVAL_REF_SOURCE_LABEL_TA,
   FESTIVAL_REF_SOURCE_URL,
+  FESTIVAL_REF_SUPPORTED_YEARS,
   FestivalReferenceEntry,
   getFestivalReferencesForYear,
   getTnHolidaysForYear,
@@ -474,7 +475,11 @@ export default function CalendarBatchSections({
         </summary>
         {!festivalYear.available ? (
           <p className="mt-3 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 text-sm text-stone-700">
-            பாம்பு-வகை சென்னை வெளியீட்டு பண்டிகை குறிப்புப் பட்டியல் தற்போது 2026–2027 ஆண்டுகளுக்கு மட்டுமே சேர்க்கப்பட்டுள்ளது.
+            பாம்பு-வகை சென்னை வெளியீட்டு பண்டிகை குறிப்புப் பட்டியல் தற்போது{' '}
+            {FESTIVAL_REF_SUPPORTED_YEARS.length > 0
+              ? `${Math.min(...FESTIVAL_REF_SUPPORTED_YEARS)}–${Math.max(...FESTIVAL_REF_SUPPORTED_YEARS)}`
+              : '—'}{' '}
+            ஆண்டுகளுக்கு மட்டுமே சேர்க்கப்பட்டுள்ளது.
           </p>
         ) : (
           <div className="mt-3 space-y-3">

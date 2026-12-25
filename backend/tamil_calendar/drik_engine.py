@@ -38,6 +38,14 @@ from .extras import (
     sunday_zero_weekday,
     utc_midnight_ms,
 )
+from .advisory_windows import (
+    ADVISORY_FAITH_DISCLAIMER_TA,
+    compute_abhijit_muhurtham,
+    compute_brahma_muhurtham,
+    compute_durmuhurtham,
+    compute_thyajyam_windows,
+    evaluate_kari_naal,
+)
 from .muhurtham import (
     AMIRTHADI_SOURCE_URL,
     VIVAHA_REGIONAL_SOURCE_URL,
@@ -524,6 +532,48 @@ class CalendarService:
         tn_holidays = get_tn_holidays_for_date(iso)
         festival_refs = get_festival_references_for_date(iso)
 
+        # Previous local sunset & true full nakshatra spans [d-2, d+2]
+        prev_iso = (d - timedelta(days=1)).isoformat()
+        if prev_iso >= MIN_ISO:
+            prev_set = (
+                self._vakya_rise_set(prev_iso, place)["set"]
+                if is_vakya
+                else self._solar_lunar_times(prev_iso, place, horizon)["set"]
+            )
+        else:
+            prev_set = sl["set"] - DAY_MS
+
+        seen_nak: Dict[int, int] = {}
+        earliest_nak: Optional[int] = None
+        for delta in range(-2, 3):
+            d_iso = (d + timedelta(days=delta)).isoformat()
+            if MIN_ISO <= d_iso <= MAX_ISO:
+                tl = self._vakya_timeline(d_iso, place, 1) if is_vakya else self._drik_timeline(d_iso, place, 1)
+                if earliest_nak is None:
+                    earliest_nak = tl["initial"]
+                for ev in tl["events"]:
+                    seen_nak[ev["at"]] = ev["index"]
+        full_spans: List[Dict[str, Any]] = []
+        cur_start = sl["rise"] - 2 * DAY_MS
+        cur_idx = earliest_nak if earliest_nak is not None else cal["initial"][1]
+        for at_ms, idx_val in sorted(seen_nak.items()):
+            if at_ms > cur_start:
+                if at_ms > sl["rise"] and cur_start < sl["nextRise"]:
+                    full_spans.append({"nakshatraIndex0": cur_idx, "start": cur_start, "end": at_ms})
+                cur_start = at_ms
+            cur_idx = idx_val
+        if (sl["nextRise"] + 2 * DAY_MS) > sl["rise"] and cur_start < sl["nextRise"]:
+            full_spans.append({"nakshatraIndex0": cur_idx, "start": cur_start, "end": sl["nextRise"] + 2 * DAY_MS})
+
+        advisory_windows = {
+            "brahma": compute_brahma_muhurtham(prev_set, sl["rise"]),
+            "abhijit": compute_abhijit_muhurtham(wd, sl["rise"], sl["set"], windows[0]),
+            "durmuhurtham": compute_durmuhurtham(wd, sl["rise"], sl["set"], sl["nextRise"]),
+            "thyajyam": compute_thyajyam_windows(sl["rise"], sl["nextRise"], full_spans),
+            "kariNaal": evaluate_kari_naal(cal["tamil"]["index"], cal["tamil"]["day"]),
+            "disclaimerTa": ADVISORY_FAITH_DISCLAIMER_TA,
+        }
+
         formatted_events: List[List[Dict[str, Any]]] = []
         for k in range(5):
             limb_list: List[Dict[str, Any]] = []
@@ -581,6 +631,7 @@ class CalendarService:
             },
             "tnHolidays": tn_holidays,
             "festivalReferences": festival_refs,
+            "advisoryWindows": advisory_windows,
         }
         if is_vakya:
             payload.update({
