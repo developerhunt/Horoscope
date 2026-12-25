@@ -1,0 +1,1224 @@
+{
+  "schemaVersion": 1,
+  "id": "agastya-1879-panchapakshi-main-jamam",
+  "source": {
+    "edition": "Agastya Pancha Pakshi Shastram, 1879 Madras print",
+    "scan": "https://archive.org/details/dli.rmrl.000451_images",
+    "transcription": [
+      "https://jyotisha.vedicreader.com/s/shl?s=bc6f6c19a69",
+      "https://jyotisha.vedicreader.com/s/shl?s=57aa21fd496",
+      "https://jyotisha.vedicreader.com/s/shl?s=0355ef1f97f",
+      "https://jyotisha.vedicreader.com/s/shl?s=b9ce5675625",
+      "https://jyotisha.vedicreader.com/s/shl?s=069e500da0f"
+    ],
+    "note": "Numeric schedule derived independently from classical chapter 1 progression and chapter 2–5 verse/occupation grids. Uses occupation grid/verses for waning daytime where vākya chart headings conflict. Waxing-night weekday labels resolved by verse and occupation grids, not transposed letter grid. Friday waning-day duplicated states in transcription normalized to consistent rotation supported by verse/other days."
+  },
+  "scope": "Main five jamam per half-day only; no deterministic predictions or sub-period durations. Birth-star grouping from chapter 8 is not explicitly paksha-specific; other traditions differ so do not silently mix.",
+  "birdLabels": {
+    "vulture": "வல்லூறு",
+    "owl": "ஆந்தை",
+    "crow": "காகம்",
+    "cock": "கோழி",
+    "peacock": "மயில்"
+  },
+  "activityLabels": {
+    "eat": "ஊண்",
+    "walk": "நடை",
+    "rule": "அரசு",
+    "sleep": "துயில்",
+    "die": "சாவு"
+  },
+  "birthStarGroups": [
+    {
+      "from": 1,
+      "to": 5,
+      "bird": "vulture"
+    },
+    {
+      "from": 6,
+      "to": 11,
+      "bird": "owl"
+    },
+    {
+      "from": 12,
+      "to": 16,
+      "bird": "crow"
+    },
+    {
+      "from": 17,
+      "to": 21,
+      "bird": "cock"
+    },
+    {
+      "from": 22,
+      "to": 27,
+      "bird": "peacock"
+    }
+  ],
+  "nameVowelWaxing": {
+    "அ": "vulture",
+    "இ": "owl",
+    "உ": "crow",
+    "எ": "cock",
+    "ஒ": "peacock"
+  },
+  "paduBirdByWeekday": {
+    "waxing": [
+      "owl",
+      "crow",
+      "cock",
+      "peacock",
+      "vulture",
+      "owl",
+      "vulture"
+    ],
+    "waning": [
+      "crow",
+      "owl",
+      "vulture",
+      "peacock",
+      "cock",
+      "peacock",
+      "cock"
+    ]
+  },
+  "weekdayConvention": "0 Sunday..6 Saturday; selected sunrise civil date applies to night through next sunrise",
+  "timeConvention": "Five equal fractions of actual sunrise–sunset; five of sunset–next sunrise. Fixed 6 AM/PM reference separate if desired. Explicit phase selected by tithi at sunrise, with override for traditional convention.",
+  "schedule": {
+    "waxingDay": [
+      {
+        "weekday": 0,
+        "jamam": [
+          {
+            "vulture": "eat",
+            "owl": "walk",
+            "crow": "rule",
+            "cock": "sleep",
+            "peacock": "die"
+          },
+          {
+            "vulture": "walk",
+            "owl": "rule",
+            "crow": "sleep",
+            "cock": "die",
+            "peacock": "eat"
+          },
+          {
+            "vulture": "rule",
+            "owl": "sleep",
+            "crow": "die",
+            "cock": "eat",
+            "peacock": "walk"
+          },
+          {
+            "vulture": "sleep",
+            "owl": "die",
+            "crow": "eat",
+            "cock": "walk",
+            "peacock": "rule"
+          },
+          {
+            "vulture": "die",
+            "owl": "eat",
+            "crow": "walk",
+            "cock": "rule",
+            "peacock": "sleep"
+          }
+        ]
+      },
+      {
+        "weekday": 1,
+        "jamam": [
+          {
+            "owl": "eat",
+            "crow": "walk",
+            "cock": "rule",
+            "peacock": "sleep",
+            "vulture": "die"
+          },
+          {
+            "owl": "walk",
+            "crow": "rule",
+            "cock": "sleep",
+            "peacock": "die",
+            "vulture": "eat"
+          },
+          {
+            "owl": "rule",
+            "crow": "sleep",
+            "cock": "die",
+            "peacock": "eat",
+            "vulture": "walk"
+          },
+          {
+            "owl": "sleep",
+            "crow": "die",
+            "cock": "eat",
+            "peacock": "walk",
+            "vulture": "rule"
+          },
+          {
+            "owl": "die",
+            "crow": "eat",
+            "cock": "walk",
+            "peacock": "rule",
+            "vulture": "sleep"
+          }
+        ]
+      },
+      {
+        "weekday": 2,
+        "jamam": [
+          {
+            "vulture": "eat",
+            "owl": "walk",
+            "crow": "rule",
+            "cock": "sleep",
+            "peacock": "die"
+          },
+          {
+            "vulture": "walk",
+            "owl": "rule",
+            "crow": "sleep",
+            "cock": "die",
+            "peacock": "eat"
+          },
+          {
+            "vulture": "rule",
+            "owl": "sleep",
+            "crow": "die",
+            "cock": "eat",
+            "peacock": "walk"
+          },
+          {
+            "vulture": "sleep",
+            "owl": "die",
+            "crow": "eat",
+            "cock": "walk",
+            "peacock": "rule"
+          },
+          {
+            "vulture": "die",
+            "owl": "eat",
+            "crow": "walk",
+            "cock": "rule",
+            "peacock": "sleep"
+          }
+        ]
+      },
+      {
+        "weekday": 3,
+        "jamam": [
+          {
+            "owl": "eat",
+            "crow": "walk",
+            "cock": "rule",
+            "peacock": "sleep",
+            "vulture": "die"
+          },
+          {
+            "owl": "walk",
+            "crow": "rule",
+            "cock": "sleep",
+            "peacock": "die",
+            "vulture": "eat"
+          },
+          {
+            "owl": "rule",
+            "crow": "sleep",
+            "cock": "die",
+            "peacock": "eat",
+            "vulture": "walk"
+          },
+          {
+            "owl": "sleep",
+            "crow": "die",
+            "cock": "eat",
+            "peacock": "walk",
+            "vulture": "rule"
+          },
+          {
+            "owl": "die",
+            "crow": "eat",
+            "cock": "walk",
+            "peacock": "rule",
+            "vulture": "sleep"
+          }
+        ]
+      },
+      {
+        "weekday": 4,
+        "jamam": [
+          {
+            "crow": "eat",
+            "cock": "walk",
+            "peacock": "rule",
+            "vulture": "sleep",
+            "owl": "die"
+          },
+          {
+            "crow": "walk",
+            "cock": "rule",
+            "peacock": "sleep",
+            "vulture": "die",
+            "owl": "eat"
+          },
+          {
+            "crow": "rule",
+            "cock": "sleep",
+            "peacock": "die",
+            "vulture": "eat",
+            "owl": "walk"
+          },
+          {
+            "crow": "sleep",
+            "cock": "die",
+            "peacock": "eat",
+            "vulture": "walk",
+            "owl": "rule"
+          },
+          {
+            "crow": "die",
+            "cock": "eat",
+            "peacock": "walk",
+            "vulture": "rule",
+            "owl": "sleep"
+          }
+        ]
+      },
+      {
+        "weekday": 5,
+        "jamam": [
+          {
+            "cock": "eat",
+            "peacock": "walk",
+            "vulture": "rule",
+            "owl": "sleep",
+            "crow": "die"
+          },
+          {
+            "cock": "walk",
+            "peacock": "rule",
+            "vulture": "sleep",
+            "owl": "die",
+            "crow": "eat"
+          },
+          {
+            "cock": "rule",
+            "peacock": "sleep",
+            "vulture": "die",
+            "owl": "eat",
+            "crow": "walk"
+          },
+          {
+            "cock": "sleep",
+            "peacock": "die",
+            "vulture": "eat",
+            "owl": "walk",
+            "crow": "rule"
+          },
+          {
+            "cock": "die",
+            "peacock": "eat",
+            "vulture": "walk",
+            "owl": "rule",
+            "crow": "sleep"
+          }
+        ]
+      },
+      {
+        "weekday": 6,
+        "jamam": [
+          {
+            "peacock": "eat",
+            "vulture": "walk",
+            "owl": "rule",
+            "crow": "sleep",
+            "cock": "die"
+          },
+          {
+            "peacock": "walk",
+            "vulture": "rule",
+            "owl": "sleep",
+            "crow": "die",
+            "cock": "eat"
+          },
+          {
+            "peacock": "rule",
+            "vulture": "sleep",
+            "owl": "die",
+            "crow": "eat",
+            "cock": "walk"
+          },
+          {
+            "peacock": "sleep",
+            "vulture": "die",
+            "owl": "eat",
+            "crow": "walk",
+            "cock": "rule"
+          },
+          {
+            "peacock": "die",
+            "vulture": "eat",
+            "owl": "walk",
+            "crow": "rule",
+            "cock": "sleep"
+          }
+        ]
+      }
+    ],
+    "waxingNight": [
+      {
+        "weekday": 0,
+        "jamam": [
+          {
+            "crow": "eat",
+            "owl": "rule",
+            "vulture": "die",
+            "peacock": "walk",
+            "cock": "sleep"
+          },
+          {
+            "crow": "rule",
+            "owl": "die",
+            "vulture": "walk",
+            "peacock": "sleep",
+            "cock": "eat"
+          },
+          {
+            "crow": "die",
+            "owl": "walk",
+            "vulture": "sleep",
+            "peacock": "eat",
+            "cock": "rule"
+          },
+          {
+            "crow": "walk",
+            "owl": "sleep",
+            "vulture": "eat",
+            "peacock": "rule",
+            "cock": "die"
+          },
+          {
+            "crow": "sleep",
+            "owl": "eat",
+            "vulture": "rule",
+            "peacock": "die",
+            "cock": "walk"
+          }
+        ]
+      },
+      {
+        "weekday": 1,
+        "jamam": [
+          {
+            "cock": "eat",
+            "crow": "rule",
+            "owl": "die",
+            "vulture": "walk",
+            "peacock": "sleep"
+          },
+          {
+            "cock": "rule",
+            "crow": "die",
+            "owl": "walk",
+            "vulture": "sleep",
+            "peacock": "eat"
+          },
+          {
+            "cock": "die",
+            "crow": "walk",
+            "owl": "sleep",
+            "vulture": "eat",
+            "peacock": "rule"
+          },
+          {
+            "cock": "walk",
+            "crow": "sleep",
+            "owl": "eat",
+            "vulture": "rule",
+            "peacock": "die"
+          },
+          {
+            "cock": "sleep",
+            "crow": "eat",
+            "owl": "rule",
+            "vulture": "die",
+            "peacock": "walk"
+          }
+        ]
+      },
+      {
+        "weekday": 2,
+        "jamam": [
+          {
+            "crow": "eat",
+            "owl": "rule",
+            "vulture": "die",
+            "peacock": "walk",
+            "cock": "sleep"
+          },
+          {
+            "crow": "rule",
+            "owl": "die",
+            "vulture": "walk",
+            "peacock": "sleep",
+            "cock": "eat"
+          },
+          {
+            "crow": "die",
+            "owl": "walk",
+            "vulture": "sleep",
+            "peacock": "eat",
+            "cock": "rule"
+          },
+          {
+            "crow": "walk",
+            "owl": "sleep",
+            "vulture": "eat",
+            "peacock": "rule",
+            "cock": "die"
+          },
+          {
+            "crow": "sleep",
+            "owl": "eat",
+            "vulture": "rule",
+            "peacock": "die",
+            "cock": "walk"
+          }
+        ]
+      },
+      {
+        "weekday": 3,
+        "jamam": [
+          {
+            "cock": "eat",
+            "crow": "rule",
+            "owl": "die",
+            "vulture": "walk",
+            "peacock": "sleep"
+          },
+          {
+            "cock": "rule",
+            "crow": "die",
+            "owl": "walk",
+            "vulture": "sleep",
+            "peacock": "eat"
+          },
+          {
+            "cock": "die",
+            "crow": "walk",
+            "owl": "sleep",
+            "vulture": "eat",
+            "peacock": "rule"
+          },
+          {
+            "cock": "walk",
+            "crow": "sleep",
+            "owl": "eat",
+            "vulture": "rule",
+            "peacock": "die"
+          },
+          {
+            "cock": "sleep",
+            "crow": "eat",
+            "owl": "rule",
+            "vulture": "die",
+            "peacock": "walk"
+          }
+        ]
+      },
+      {
+        "weekday": 4,
+        "jamam": [
+          {
+            "peacock": "eat",
+            "cock": "rule",
+            "crow": "die",
+            "owl": "walk",
+            "vulture": "sleep"
+          },
+          {
+            "peacock": "rule",
+            "cock": "die",
+            "crow": "walk",
+            "owl": "sleep",
+            "vulture": "eat"
+          },
+          {
+            "peacock": "die",
+            "cock": "walk",
+            "crow": "sleep",
+            "owl": "eat",
+            "vulture": "rule"
+          },
+          {
+            "peacock": "walk",
+            "cock": "sleep",
+            "crow": "eat",
+            "owl": "rule",
+            "vulture": "die"
+          },
+          {
+            "peacock": "sleep",
+            "cock": "eat",
+            "crow": "rule",
+            "owl": "die",
+            "vulture": "walk"
+          }
+        ]
+      },
+      {
+        "weekday": 5,
+        "jamam": [
+          {
+            "vulture": "eat",
+            "peacock": "rule",
+            "cock": "die",
+            "crow": "walk",
+            "owl": "sleep"
+          },
+          {
+            "vulture": "rule",
+            "peacock": "die",
+            "cock": "walk",
+            "crow": "sleep",
+            "owl": "eat"
+          },
+          {
+            "vulture": "die",
+            "peacock": "walk",
+            "cock": "sleep",
+            "crow": "eat",
+            "owl": "rule"
+          },
+          {
+            "vulture": "walk",
+            "peacock": "sleep",
+            "cock": "eat",
+            "crow": "rule",
+            "owl": "die"
+          },
+          {
+            "vulture": "sleep",
+            "peacock": "eat",
+            "cock": "rule",
+            "crow": "die",
+            "owl": "walk"
+          }
+        ]
+      },
+      {
+        "weekday": 6,
+        "jamam": [
+          {
+            "owl": "eat",
+            "vulture": "rule",
+            "peacock": "die",
+            "cock": "walk",
+            "crow": "sleep"
+          },
+          {
+            "owl": "rule",
+            "vulture": "die",
+            "peacock": "walk",
+            "cock": "sleep",
+            "crow": "eat"
+          },
+          {
+            "owl": "die",
+            "vulture": "walk",
+            "peacock": "sleep",
+            "cock": "eat",
+            "crow": "rule"
+          },
+          {
+            "owl": "walk",
+            "vulture": "sleep",
+            "peacock": "eat",
+            "cock": "rule",
+            "crow": "die"
+          },
+          {
+            "owl": "sleep",
+            "vulture": "eat",
+            "peacock": "rule",
+            "cock": "die",
+            "crow": "walk"
+          }
+        ]
+      }
+    ],
+    "waningDay": [
+      {
+        "weekday": 0,
+        "jamam": [
+          {
+            "cock": "eat",
+            "vulture": "walk",
+            "crow": "rule",
+            "peacock": "sleep",
+            "owl": "die"
+          },
+          {
+            "cock": "die",
+            "vulture": "eat",
+            "crow": "walk",
+            "peacock": "rule",
+            "owl": "sleep"
+          },
+          {
+            "cock": "sleep",
+            "vulture": "die",
+            "crow": "eat",
+            "peacock": "walk",
+            "owl": "rule"
+          },
+          {
+            "cock": "rule",
+            "vulture": "sleep",
+            "crow": "die",
+            "peacock": "eat",
+            "owl": "walk"
+          },
+          {
+            "cock": "walk",
+            "vulture": "rule",
+            "crow": "sleep",
+            "peacock": "die",
+            "owl": "eat"
+          }
+        ]
+      },
+      {
+        "weekday": 1,
+        "jamam": [
+          {
+            "peacock": "eat",
+            "owl": "walk",
+            "cock": "rule",
+            "vulture": "sleep",
+            "crow": "die"
+          },
+          {
+            "peacock": "die",
+            "owl": "eat",
+            "cock": "walk",
+            "vulture": "rule",
+            "crow": "sleep"
+          },
+          {
+            "peacock": "sleep",
+            "owl": "die",
+            "cock": "eat",
+            "vulture": "walk",
+            "crow": "rule"
+          },
+          {
+            "peacock": "rule",
+            "owl": "sleep",
+            "cock": "die",
+            "vulture": "eat",
+            "crow": "walk"
+          },
+          {
+            "peacock": "walk",
+            "owl": "rule",
+            "cock": "sleep",
+            "vulture": "die",
+            "crow": "eat"
+          }
+        ]
+      },
+      {
+        "weekday": 2,
+        "jamam": [
+          {
+            "cock": "eat",
+            "vulture": "walk",
+            "crow": "rule",
+            "peacock": "sleep",
+            "owl": "die"
+          },
+          {
+            "cock": "die",
+            "vulture": "eat",
+            "crow": "walk",
+            "peacock": "rule",
+            "owl": "sleep"
+          },
+          {
+            "cock": "sleep",
+            "vulture": "die",
+            "crow": "eat",
+            "peacock": "walk",
+            "owl": "rule"
+          },
+          {
+            "cock": "rule",
+            "vulture": "sleep",
+            "crow": "die",
+            "peacock": "eat",
+            "owl": "walk"
+          },
+          {
+            "cock": "walk",
+            "vulture": "rule",
+            "crow": "sleep",
+            "peacock": "die",
+            "owl": "eat"
+          }
+        ]
+      },
+      {
+        "weekday": 3,
+        "jamam": [
+          {
+            "crow": "eat",
+            "peacock": "walk",
+            "owl": "rule",
+            "cock": "sleep",
+            "vulture": "die"
+          },
+          {
+            "crow": "die",
+            "peacock": "eat",
+            "owl": "walk",
+            "cock": "rule",
+            "vulture": "sleep"
+          },
+          {
+            "crow": "sleep",
+            "peacock": "die",
+            "owl": "eat",
+            "cock": "walk",
+            "vulture": "rule"
+          },
+          {
+            "crow": "rule",
+            "peacock": "sleep",
+            "owl": "die",
+            "cock": "eat",
+            "vulture": "walk"
+          },
+          {
+            "crow": "walk",
+            "peacock": "rule",
+            "owl": "sleep",
+            "cock": "die",
+            "vulture": "eat"
+          }
+        ]
+      },
+      {
+        "weekday": 4,
+        "jamam": [
+          {
+            "owl": "eat",
+            "cock": "walk",
+            "vulture": "rule",
+            "crow": "sleep",
+            "peacock": "die"
+          },
+          {
+            "owl": "die",
+            "cock": "eat",
+            "vulture": "walk",
+            "crow": "rule",
+            "peacock": "sleep"
+          },
+          {
+            "owl": "sleep",
+            "cock": "die",
+            "vulture": "eat",
+            "crow": "walk",
+            "peacock": "rule"
+          },
+          {
+            "owl": "rule",
+            "cock": "sleep",
+            "vulture": "die",
+            "crow": "eat",
+            "peacock": "walk"
+          },
+          {
+            "owl": "walk",
+            "cock": "rule",
+            "vulture": "sleep",
+            "crow": "die",
+            "peacock": "eat"
+          }
+        ]
+      },
+      {
+        "weekday": 5,
+        "jamam": [
+          {
+            "vulture": "eat",
+            "crow": "walk",
+            "peacock": "rule",
+            "owl": "sleep",
+            "cock": "die"
+          },
+          {
+            "vulture": "die",
+            "crow": "eat",
+            "peacock": "walk",
+            "owl": "rule",
+            "cock": "sleep"
+          },
+          {
+            "vulture": "sleep",
+            "crow": "die",
+            "peacock": "eat",
+            "owl": "walk",
+            "cock": "rule"
+          },
+          {
+            "vulture": "rule",
+            "crow": "sleep",
+            "peacock": "die",
+            "owl": "eat",
+            "cock": "walk"
+          },
+          {
+            "vulture": "walk",
+            "crow": "rule",
+            "peacock": "sleep",
+            "owl": "die",
+            "cock": "eat"
+          }
+        ]
+      },
+      {
+        "weekday": 6,
+        "jamam": [
+          {
+            "peacock": "eat",
+            "owl": "walk",
+            "cock": "rule",
+            "vulture": "sleep",
+            "crow": "die"
+          },
+          {
+            "peacock": "die",
+            "owl": "eat",
+            "cock": "walk",
+            "vulture": "rule",
+            "crow": "sleep"
+          },
+          {
+            "peacock": "sleep",
+            "owl": "die",
+            "cock": "eat",
+            "vulture": "walk",
+            "crow": "rule"
+          },
+          {
+            "peacock": "rule",
+            "owl": "sleep",
+            "cock": "die",
+            "vulture": "eat",
+            "crow": "walk"
+          },
+          {
+            "peacock": "walk",
+            "owl": "rule",
+            "cock": "sleep",
+            "vulture": "die",
+            "crow": "eat"
+          }
+        ]
+      }
+    ],
+    "waningNight": [
+      {
+        "weekday": 0,
+        "jamam": [
+          {
+            "vulture": "eat",
+            "cock": "walk",
+            "owl": "rule",
+            "peacock": "sleep",
+            "crow": "die"
+          },
+          {
+            "vulture": "sleep",
+            "cock": "die",
+            "owl": "eat",
+            "peacock": "walk",
+            "crow": "rule"
+          },
+          {
+            "vulture": "walk",
+            "cock": "rule",
+            "owl": "sleep",
+            "peacock": "die",
+            "crow": "eat"
+          },
+          {
+            "vulture": "die",
+            "cock": "eat",
+            "owl": "walk",
+            "peacock": "rule",
+            "crow": "sleep"
+          },
+          {
+            "vulture": "rule",
+            "cock": "sleep",
+            "owl": "die",
+            "peacock": "eat",
+            "crow": "walk"
+          }
+        ]
+      },
+      {
+        "weekday": 1,
+        "jamam": [
+          {
+            "cock": "eat",
+            "owl": "walk",
+            "peacock": "rule",
+            "crow": "sleep",
+            "vulture": "die"
+          },
+          {
+            "cock": "sleep",
+            "owl": "die",
+            "peacock": "eat",
+            "crow": "walk",
+            "vulture": "rule"
+          },
+          {
+            "cock": "walk",
+            "owl": "rule",
+            "peacock": "sleep",
+            "crow": "die",
+            "vulture": "eat"
+          },
+          {
+            "cock": "die",
+            "owl": "eat",
+            "peacock": "walk",
+            "crow": "rule",
+            "vulture": "sleep"
+          },
+          {
+            "cock": "rule",
+            "owl": "sleep",
+            "peacock": "die",
+            "crow": "eat",
+            "vulture": "walk"
+          }
+        ]
+      },
+      {
+        "weekday": 2,
+        "jamam": [
+          {
+            "vulture": "eat",
+            "cock": "walk",
+            "owl": "rule",
+            "peacock": "sleep",
+            "crow": "die"
+          },
+          {
+            "vulture": "sleep",
+            "cock": "die",
+            "owl": "eat",
+            "peacock": "walk",
+            "crow": "rule"
+          },
+          {
+            "vulture": "walk",
+            "cock": "rule",
+            "owl": "sleep",
+            "peacock": "die",
+            "crow": "eat"
+          },
+          {
+            "vulture": "die",
+            "cock": "eat",
+            "owl": "walk",
+            "peacock": "rule",
+            "crow": "sleep"
+          },
+          {
+            "vulture": "rule",
+            "cock": "sleep",
+            "owl": "die",
+            "peacock": "eat",
+            "crow": "walk"
+          }
+        ]
+      },
+      {
+        "weekday": 3,
+        "jamam": [
+          {
+            "owl": "eat",
+            "peacock": "walk",
+            "crow": "rule",
+            "vulture": "sleep",
+            "cock": "die"
+          },
+          {
+            "owl": "sleep",
+            "peacock": "die",
+            "crow": "eat",
+            "vulture": "walk",
+            "cock": "rule"
+          },
+          {
+            "owl": "walk",
+            "peacock": "rule",
+            "crow": "sleep",
+            "vulture": "die",
+            "cock": "eat"
+          },
+          {
+            "owl": "die",
+            "peacock": "eat",
+            "crow": "walk",
+            "vulture": "rule",
+            "cock": "sleep"
+          },
+          {
+            "owl": "rule",
+            "peacock": "sleep",
+            "crow": "die",
+            "vulture": "eat",
+            "cock": "walk"
+          }
+        ]
+      },
+      {
+        "weekday": 4,
+        "jamam": [
+          {
+            "crow": "eat",
+            "vulture": "walk",
+            "cock": "rule",
+            "owl": "sleep",
+            "peacock": "die"
+          },
+          {
+            "crow": "sleep",
+            "vulture": "die",
+            "cock": "eat",
+            "owl": "walk",
+            "peacock": "rule"
+          },
+          {
+            "crow": "walk",
+            "vulture": "rule",
+            "cock": "sleep",
+            "owl": "die",
+            "peacock": "eat"
+          },
+          {
+            "crow": "die",
+            "vulture": "eat",
+            "cock": "walk",
+            "owl": "rule",
+            "peacock": "sleep"
+          },
+          {
+            "crow": "rule",
+            "vulture": "sleep",
+            "cock": "die",
+            "owl": "eat",
+            "peacock": "walk"
+          }
+        ]
+      },
+      {
+        "weekday": 5,
+        "jamam": [
+          {
+            "peacock": "eat",
+            "crow": "walk",
+            "vulture": "rule",
+            "cock": "sleep",
+            "owl": "die"
+          },
+          {
+            "peacock": "sleep",
+            "crow": "die",
+            "vulture": "eat",
+            "cock": "walk",
+            "owl": "rule"
+          },
+          {
+            "peacock": "walk",
+            "crow": "rule",
+            "vulture": "sleep",
+            "cock": "die",
+            "owl": "eat"
+          },
+          {
+            "peacock": "die",
+            "crow": "eat",
+            "vulture": "walk",
+            "cock": "rule",
+            "owl": "sleep"
+          },
+          {
+            "peacock": "rule",
+            "crow": "sleep",
+            "vulture": "die",
+            "cock": "eat",
+            "owl": "walk"
+          }
+        ]
+      },
+      {
+        "weekday": 6,
+        "jamam": [
+          {
+            "cock": "eat",
+            "owl": "walk",
+            "peacock": "rule",
+            "crow": "sleep",
+            "vulture": "die"
+          },
+          {
+            "cock": "sleep",
+            "owl": "die",
+            "peacock": "eat",
+            "crow": "walk",
+            "vulture": "rule"
+          },
+          {
+            "cock": "walk",
+            "owl": "rule",
+            "peacock": "sleep",
+            "crow": "die",
+            "vulture": "eat"
+          },
+          {
+            "cock": "die",
+            "owl": "eat",
+            "peacock": "walk",
+            "crow": "rule",
+            "vulture": "sleep"
+          },
+          {
+            "cock": "rule",
+            "owl": "sleep",
+            "peacock": "die",
+            "crow": "eat",
+            "vulture": "walk"
+          }
+        ]
+      }
+    ]
+  },
+  "validation": {
+    "combinations": 700,
+    "allPermutations": true,
+    "cyclePerBird": true,
+    "sourceTranscriptionVerifiedVerses": true,
+    "physicalScanIndependentlyVerified": false
+  }
+}

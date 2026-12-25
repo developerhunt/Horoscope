@@ -1195,6 +1195,47 @@ def generate_horoscope_endpoint(payload: HoroscopeInput):
         )
 
 
+# Additive Tamil Calendar router (Drik DE421 + Vakyakarana 1962)
+try:
+    from tamil_calendar.router import build_calendar_router
+except ImportError:
+    from backend.tamil_calendar.router import build_calendar_router
+
+app.include_router(build_calendar_router(get_skyfield_data))
+
+# Additive Tamil Tools router (stateless offline utility parity)
+try:
+    from tamil_tools.router import build_tools_router
+except ImportError:
+    from backend.tamil_tools.router import build_tools_router
+
+app.include_router(build_tools_router())
+
+# Additive Panchapakshi router (Agastya 1879 offline dataset)
+try:
+    from tamil_panchapakshi.router import build_panchapakshi_router
+except ImportError:
+    from backend.tamil_panchapakshi.router import build_panchapakshi_router
+
+app.include_router(build_panchapakshi_router())
+
+# Additive Thirukkural router (1,330 offline original verses)
+try:
+    from tamil_library.router import build_library_router
+except ImportError:
+    from backend.tamil_library.router import build_library_router
+
+app.include_router(build_library_router())
+
+# Additive Gocara router (Brihat Samhita 104.4 + read-only DE421/Lahiri)
+try:
+    from tamil_gocara.router import build_gocara_router
+except ImportError:
+    from backend.tamil_gocara.router import build_gocara_router
+
+app.include_router(build_gocara_router(get_skyfield_data))
+
+
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)

@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "tn-govt-holidays-2026-2027",
+  "supportedYears": [2026, 2027],
+  "unavailableMessageTa": "அதிகாரப்பூர்வ அரசு விடுமுறைப் பட்டியல் இந்த ஆண்டிற்கு கிடைக்கவில்லை (தற்போது 2026–2027 மட்டும்).",
+  "unavailableMessageEn": "Official year not available (currently verified for 2026–2027 only).",
+  "disclaimerTa": "இது வருடாந்திர அறிவிக்கப்பட்ட தமிழ்நாடு அரசு பொது விடுமுறைப் பட்டியல் மற்றும் அறியப்பட்ட திருத்தங்கள் மட்டுமே. அரசு அலுவலக சனி/ஞாயிறு விடுமுறை விதிகள் பொது/வங்கி விடுமுறைகளிலிருந்து தனித்தவை. முஸ்லிம் பண்டிகைத் தேதிகள் பிறை தெரிவதைப் பொறுத்து அதிகாரப்பூர்வமாக மாற்றப்படலாம். உள்ளூர் / தேர்தல் விடுமுறைகள் முழுமையாக இடம்பெறவில்லை.",
+  "sources": {
+    "2026": {
+      "goRef": "GO (Ms) No. 708",
+      "labelTa": "தமிழ்நாடு அரசு ஆணை எண் 708 (2026 பொது விடுமுறை)",
+      "url": "https://www.stationeryprinting.tn.gov.in/extraordinary/2025/721_Ex_II_1_2025.pdf"
+    },
+    "2027": {
+      "goRef": "GO (Ms) No. 613",
+      "labelTa": "தமிழ்நாடு அரசு ஆணை எண் 613 (2027 பொது விடுமுறை)",
+      "url": "https://stationeryprinting.tn.gov.in/extraordinary/2026/437_Ex_II_1_2026.pdf"
+    },
+    "2026_amendment_547": {
+      "goRef": "GO (1D) No. 547",
+      "labelTa": "அரசு / கல்வி நிறுவனங்கள் மட்டும் (மாநிலப் பல்கலைக்கழகச் சுற்றறிக்கை)",
+      "url": "https://www.unom.ac.in/webportal/uploads/announcements/circular_festival_20261104131516_86197.pdf"
+    }
+  },
+  "years": {
+    "2026": [
+      { "date": "2026-01-01", "id": "new_year", "nameTa": "ஆங்கிலப் புத்தாண்டு", "nameEn": "New Year's Day", "scope": "public", "provisional": false, "goRef": "GO 708" },
+      { "date": "2026-01-15", "id": "pongal", "nameTa": "பொங்கல்", "nameEn": "Pongal", "scope": "public", "provisional": false, "goRef": "GO 708" },
+      { "date": "2026-01-16", "id": "thiruvalluvar_day", "nameTa": "திருவள்ளுவர் தினம்", "nameEn": "Thiruvalluvar Day", "scope": "public", "provisional": false, "goRef": "GO 708" },
+      { "date": "2026-01-17", "id": "uzhavar_thirunal", "nameTa": "உழவர் திருநாள்", "nameEn": "Uzhavar Thirunal", "scope": "public", "provisional": false, "goRef": "GO 708" },
+      { "date": "2026-01-26", "id": "republic_day", "nameTa": "குடியரசு தினம்", "nameEn": "Republic Day", "scope": "public", "provisional": false, "goRef": "GO 708" },
+      { "date": "2026-02-01", "id": "thaipusam", "nameTa": "தைப்பூசம்", "nameEn": "Thaipusam", "scope": "public", "provisional": false, "goRef": "GO 708" },
+      { "date": "2026-03-19", "id": "telugu_new_year", "nameTa": "தெலுங்கு வருடப்பிறப்பு (உகாதி)", "nameEn": "Telugu New Year's Day (Ugadi)", "scope": "public", "provisional": false, "goRef": "GO 708" },
+      { "date": "2026-03-21", "id": "eid_fitr", "nameTa": "ரம்ஜான் (ஈத்-உல்-ஃபித்ர்)", "nameEn": "Ramzan (Idul Fitr)", "scope": "public", "provisional": true, "goRef": "GO 708", "noteTa": "அரசு அறிவிப்பின்படி மாற்றத்திற்கு உட்பட்டது." },
+      { "date": "2026-03-31", "id": "mahavir_jayanti", "nameTa": "மகாவீர் ஜெயந்தி", "nameEn": "Mahaveer Jayanthi", "scope": "public", "provisional": false, "goRef": "GO 708" },
+      { "date": "2026-04-01", "id": "bank_closing", "nameTa": "வங்கி ஆண்டு கணக்கு முடிவு (வங்கிகளுக்கு மட்டும்)", "nameEn": "Annual Closing of Accounts for Commercial & Co-op Banks", "scope": "bank_only", "provisional": false, "goRef": "GO 708", "noteTa": "வங்கிகளுக்கு மட்டும் விடுமுறை; பொது அரசு விடுமுறை அல்ல." },
+      { "date": "2026-04-03", "id": "good_friday", "nameTa": "புனித வெள்ளி", "nameEn": "Good Friday", "scope": "public", "provisional": false, "goRef": "GO 708" },
+      { "date": "2026-04-14", "id": "tamil_new_year_ambedkar", "nameTa": "தமிழ் புத்தாண்டு / டாக்டர் பி. ஆர். அம்பேத்கர் பிறந்த நாள்", "nameEn": "Tamil New Year's Day & Dr. B. R. Ambedkar's Birthday", "scope": "public", "provisional": false, "goRef": "GO 708" },
+      { "date": "2026-05-01", "id": "may_day", "nameTa": "மே தினம் (தொழிலாளர் தினம்)", "nameEn": "May Day", "scope": "public", "provisional": false, "goRef": "GO 708" },
+      { "date": "2026-05-28", "id": "eid_adha", "nameTa": "பக்ரீத் (ஈத்-உல்-அதா)", "nameEn": "Bakrid (Idul Azha)", "scope": "public", "provisional": true, "goRef": "GO 708", "noteTa": "அரசு அறிவிப்பின்படி மாற்றத்திற்கு உட்பட்டது." },
+      { "date": "2026-06-26", "id": "muharram", "nameTa": "மொஹரம்", "nameEn": "Muharram", "scope": "public", "provisional": true, "goRef": "GO 708", "noteTa": "அரசு அறிவிப்பின்படி மாற்றத்திற்கு உட்பட்டது." },
+      { "date": "2026-08-15", "id": "independence_day", "nameTa": "சுதந்திர தினம்", "nameEn": "Independence Day", "scope": "public", "provisional": false, "goRef": "GO 708" },
+      { "date": "2026-08-26", "id": "milad_un_nabi", "nameTa": "மிலாடி நபி", "nameEn": "Milad-un-Nabi", "scope": "public", "provisional": true, "goRef": "GO 708", "noteTa": "அரசு அறிவிப்பின்படி மாற்றத்திற்கு உட்பட்டது." },
+      { "date": "2026-09-04", "id": "krishna_jayanti", "nameTa": "கிருஷ்ண ஜெயந்தி", "nameEn": "Krishna Jayanthi", "scope": "public", "provisional": false, "goRef": "GO 708" },
+      { "date": "2026-09-14", "id": "vinayaka_chaturthi", "nameTa": "விநாயகர் சதுர்த்தி", "nameEn": "Vinayakar Chathurthi", "scope": "public", "provisional": false, "goRef": "GO 708" },
+      { "date": "2026-10-02", "id": "gandhi_jayanti", "nameTa": "காந்தி ஜெயந்தி", "nameEn": "Gandhi Jayanthi", "scope": "public", "provisional": false, "goRef": "GO 708" },
+      { "date": "2026-10-19", "id": "ayudha_puja", "nameTa": "ஆயுத பூஜை", "nameEn": "Ayutha Pooja", "scope": "public", "provisional": false, "goRef": "GO 708" },
+      { "date": "2026-10-20", "id": "vijaya_dasami", "nameTa": "விஜயதசமி", "nameEn": "Vijaya Dasami", "scope": "public", "provisional": false, "goRef": "GO 708" },
+      { "date": "2026-11-08", "id": "deepavali", "nameTa": "தீபாவளி", "nameEn": "Deepavali", "scope": "public", "provisional": false, "goRef": "GO 708" },
+      { "date": "2026-12-25", "id": "christmas", "nameTa": "கிறிஸ்துமஸ்", "nameEn": "Christmas", "scope": "public", "provisional": false, "goRef": "GO 708" }
+    ],
+    "2027": [
+      { "date": "2027-01-01", "id": "new_year", "nameTa": "ஆங்கிலப் புத்தாண்டு", "nameEn": "New Year's Day", "scope": "public", "provisional": false, "goRef": "GO 613" },
+      { "date": "2027-01-15", "id": "pongal", "nameTa": "பொங்கல்", "nameEn": "Pongal", "scope": "public", "provisional": false, "goRef": "GO 613" },
+      { "date": "2027-01-16", "id": "thiruvalluvar_day", "nameTa": "திருவள்ளுவர் தினம்", "nameEn": "Thiruvalluvar Day", "scope": "public", "provisional": false, "goRef": "GO 613" },
+      { "date": "2027-01-17", "id": "uzhavar_thirunal", "nameTa": "உழவர் திருநாள்", "nameEn": "Uzhavar Thirunal", "scope": "public", "provisional": false, "goRef": "GO 613" },
+      { "date": "2027-01-22", "id": "thaipusam", "nameTa": "தைப்பூசம்", "nameEn": "Thaipusam", "scope": "public", "provisional": false, "goRef": "GO 613" },
+      { "date": "2027-01-26", "id": "republic_day", "nameTa": "குடியரசு தினம்", "nameEn": "Republic Day", "scope": "public", "provisional": false, "goRef": "GO 613" },
+      { "date": "2027-03-10", "id": "eid_fitr", "nameTa": "ரம்ஜான் (ஈத்-உல்-ஃபித்ர்)", "nameEn": "Ramzan (Idul Fitr)", "scope": "public", "provisional": true, "goRef": "GO 613", "noteTa": "அரசு அறிவிப்பின்படி மாற்றத்திற்கு உட்பட்டது." },
+      { "date": "2027-03-26", "id": "good_friday", "nameTa": "புனித வெள்ளி", "nameEn": "Good Friday", "scope": "public", "provisional": false, "goRef": "GO 613" },
+      { "date": "2027-04-01", "id": "bank_closing", "nameTa": "வங்கி ஆண்டு கணக்கு முடிவு (வங்கிகளுக்கு மட்டும்)", "nameEn": "Annual Closing of Accounts for Commercial & Co-op Banks", "scope": "bank_only", "provisional": false, "goRef": "GO 613", "noteTa": "வங்கிகளுக்கு மட்டும் விடுமுறை; பொது அரசு விடுமுறை அல்ல." },
+      { "date": "2027-04-07", "id": "telugu_new_year", "nameTa": "தெலுங்கு வருடப்பிறப்பு (உகாதி)", "nameEn": "Telugu New Year's Day (Ugadi)", "scope": "public", "provisional": false, "goRef": "GO 613" },
+      { "date": "2027-04-14", "id": "tamil_new_year_ambedkar", "nameTa": "தமிழ் புத்தாண்டு / டாக்டர் பி. ஆர். அம்பேத்கர் பிறந்த நாள்", "nameEn": "Tamil New Year's Day & Dr. B. R. Ambedkar's Birthday", "scope": "public", "provisional": false, "goRef": "GO 613" },
+      { "date": "2027-04-19", "id": "mahavir_jayanti", "nameTa": "மகாவீர் ஜெயந்தி", "nameEn": "Mahaveer Jayanthi", "scope": "public", "provisional": false, "goRef": "GO 613" },
+      { "date": "2027-05-01", "id": "may_day", "nameTa": "மே தினம் (தொழிலாளர் தினம்)", "nameEn": "May Day", "scope": "public", "provisional": false, "goRef": "GO 613" },
+      { "date": "2027-05-17", "id": "eid_adha", "nameTa": "பக்ரீத் (ஈத்-உல்-அதா)", "nameEn": "Bakrid (Idul Azha)", "scope": "public", "provisional": true, "goRef": "GO 613", "noteTa": "அரசு அறிவிப்பின்படி மாற்றத்திற்கு உட்பட்டது." },
+      { "date": "2027-06-15", "id": "muharram", "nameTa": "மொஹரம்", "nameEn": "Muharram", "scope": "public", "provisional": true, "goRef": "GO 613", "noteTa": "அரசு அறிவிப்பின்படி மாற்றத்திற்கு உட்பட்டது." },
+      { "date": "2027-08-15", "id": "independence_day", "nameTa": "சுதந்திர தினம்", "nameEn": "Independence Day", "scope": "public", "provisional": false, "goRef": "GO 613" },
+      { "date": "2027-08-15", "id": "milad_un_nabi", "nameTa": "மிலாடி நபி", "nameEn": "Milad-un-Nabi", "scope": "public", "provisional": true, "goRef": "GO 613", "noteTa": "அரசு அறிவிப்பின்படி மாற்றத்திற்கு உட்பட்டது." },
+      { "date": "2027-08-25", "id": "krishna_jayanti", "nameTa": "கிருஷ்ண ஜெயந்தி", "nameEn": "Krishna Jayanthi", "scope": "public", "provisional": false, "goRef": "GO 613" },
+      { "date": "2027-09-04", "id": "vinayaka_chaturthi", "nameTa": "விநாயகர் சதுர்த்தி", "nameEn": "Vinayakar Chathurthi", "scope": "public", "provisional": false, "goRef": "GO 613" },
+      { "date": "2027-10-02", "id": "gandhi_jayanti", "nameTa": "காந்தி ஜெயந்தி", "nameEn": "Gandhi Jayanthi", "scope": "public", "provisional": false, "goRef": "GO 613" },
+      { "date": "2027-10-08", "id": "ayudha_puja", "nameTa": "ஆயுத பூஜை", "nameEn": "Ayutha Pooja", "scope": "public", "provisional": false, "goRef": "GO 613" },
+      { "date": "2027-10-09", "id": "vijaya_dasami", "nameTa": "விஜயதசமி", "nameEn": "Vijaya Dasami", "scope": "public", "provisional": false, "goRef": "GO 613" },
+      { "date": "2027-10-28", "id": "deepavali", "nameTa": "தீபாவளி", "nameEn": "Deepavali", "scope": "public", "provisional": false, "goRef": "GO 613" },
+      { "date": "2027-12-25", "id": "christmas", "nameTa": "கிறிஸ்துமஸ்", "nameEn": "Christmas", "scope": "public", "provisional": false, "goRef": "GO 613" }
+    ]
+  },
+  "amendments": {
+    "2026": [
+      {
+        "date": "2026-11-09",
+        "id": "govt_edu_closure_nov9_2026",
+        "nameTa": "தீபாவளிக்கு மறுநாள் விடுமுறை (அரசு அலுவலகம் / கல்வி நிறுவனங்கள் மட்டும்)",
+        "nameEn": "Post-Deepavali Closure (Govt Offices & Educational Institutions Only)",
+        "scope": "govt_education_only",
+        "goRef": "GO (1D) No. 547",
+        "compensatingWorkingDay": "2026-11-28",
+        "noteTa": "NI வங்கி பொது விடுமுறை அல்ல; ஈடுசெய்யும் வேலை நாள்: 2026-11-28 (சனி).",
+        "sourceUrl": "https://www.unom.ac.in/webportal/uploads/announcements/circular_festival_20261104131516_86197.pdf"
+      }
+    ],
+    "2027": []
+  }
+}

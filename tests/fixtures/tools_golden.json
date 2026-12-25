@@ -1,0 +1,136 @@
+{
+  "emi": [
+    {
+      "principal": 100000,
+      "annualRatePct": 12,
+      "tenureMonths": 12,
+      "monthlyEmi": 8884.88,
+      "lastBalance": 0
+    },
+    {
+      "principal": 100,
+      "annualRatePct": 0,
+      "tenureMonths": 3,
+      "monthlyEmi": 33.33,
+      "lastInstallment": 33.34,
+      "totalInterest": 0,
+      "totalPayment": 100,
+      "lastBalance": 0
+    }
+  ],
+  "simpleInterest": {
+    "principal": 10000,
+    "annualRatePct": 8,
+    "years": 2.5,
+    "interest": 2000,
+    "totalAmount": 12000
+  },
+  "compoundInterest": [
+    {
+      "principal": 10000,
+      "annualRatePct": 10,
+      "years": 2,
+      "frequency": "yearly",
+      "interest": 2100,
+      "totalAmount": 12100
+    },
+    {
+      "principal": 10000,
+      "annualRatePct": 12,
+      "years": 1,
+      "frequency": "monthly",
+      "effectiveAnnualRatePct": 12.6825,
+      "interest": 1268.25,
+      "totalAmount": 11268.25
+    }
+  ],
+  "gst": [
+    {
+      "amount": 1000,
+      "ratePct": 18,
+      "mode": "exclusive",
+      "supplyType": "intra_state",
+      "baseAmount": 1000,
+      "gstAmount": 180,
+      "cgst": 90,
+      "sgst": 90,
+      "igst": 0,
+      "totalAmount": 1180
+    },
+    {
+      "amount": 1180,
+      "ratePct": 18,
+      "mode": "inclusive",
+      "supplyType": "inter_state",
+      "baseAmount": 1000,
+      "gstAmount": 180,
+      "cgst": 0,
+      "sgst": 0,
+      "igst": 180,
+      "totalAmount": 1180
+    },
+    {
+      "amount": 1,
+      "ratePct": 5,
+      "mode": "exclusive",
+      "supplyType": "intra_state",
+      "baseAmount": 1,
+      "gstAmount": 0.05,
+      "cgst": 0.03,
+      "sgst": 0.02,
+      "igst": 0,
+      "totalAmount": 1.05
+    }
+  ],
+  "discount": {
+    "originalPrice": 1000,
+    "discountPct": 10,
+    "extraDiscountPct": 10,
+    "savings": 190,
+    "finalPrice": 810,
+    "effectiveDiscountPct": 19
+  },
+  "percentage": [
+    { "mode": "percent_of", "a": 15, "b": 200, "result": 30 },
+    { "mode": "what_percent", "a": 25, "b": 200, "result": 12.5 },
+    { "mode": "percent_change", "a": 80, "b": 100, "result": 25 }
+  ],
+  "cash": {
+    "counts": { "500": 3, "200": 2, "50": 1, "1": 5 },
+    "totalNotes": 11,
+    "totalAmount": 1955
+  },
+  "dateDiff": [
+    {
+      "startDate": "2000-02-29",
+      "endDate": "2024-02-29",
+      "years": 24,
+      "months": 0,
+      "days": 0,
+      "totalDays": 8766
+    },
+    {
+      "startDate": "2024-01-31",
+      "endDate": "2024-03-01",
+      "years": 0,
+      "months": 1,
+      "days": 1,
+      "totalDays": 30
+    }
+  ],
+  "units": [
+    { "category": "area", "value": 1, "fromUnit": "cent", "toUnit": "sq_ft", "result": 435.6 },
+    { "category": "area", "value": 2400, "fromUnit": "sq_ft", "toUnit": "cent", "result": 5.50964 },
+    { "category": "area", "value": 1, "fromUnit": "hectare", "toUnit": "sq_m", "result": 10000 },
+    { "category": "length", "value": 1, "fromUnit": "ft", "toUnit": "m", "result": 0.3048 },
+    { "category": "temperature", "value": 0, "fromUnit": "C", "toUnit": "K", "result": 273.15 },
+    { "category": "temperature", "value": 100, "fromUnit": "C", "toUnit": "F", "result": 212 },
+    { "category": "temperature", "value": -273.15, "fromUnit": "C", "toUnit": "K", "result": 0 }
+  ],
+  "bmi": {
+    "weightKg": 70,
+    "heightCm": 175,
+    "bmi": 22.86,
+    "category": "normal"
+  }
+}

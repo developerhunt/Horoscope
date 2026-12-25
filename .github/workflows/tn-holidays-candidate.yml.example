@@ -1,0 +1,45 @@
+# Read-only candidate template — copy to .github/workflows/tn-holidays-candidate.yml
+# ONLY when you want manual/scheduled Gazette review artifacts.
+# Never auto-commits to main and does not touch deploy.yml.
+name: TN Holidays Candidate (Read-Only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      year:
+        description: "Target holiday year (e.g. 2028)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  generate-candidate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PDF extractor
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: Generate dry-run review candidate
+        id: generate
+        env:
+          TARGET_YEAR: ${{ inputs.year }}
+        run: |
+          if [[ ! "$TARGET_YEAR" =~ ^[0-9]{4}$ ]]; then
+            echo "Invalid year: must be a 4-digit integer." >&2
+            exit 1
+          fi
+          python3 scripts/import_tn_holidays.py \
+            --year "$TARGET_YEAR" \
+            --out /tmp/tn_holidays_candidate.json
+          echo "year=$TARGET_YEAR" >> "$GITHUB_OUTPUT"
+      - name: Upload candidate JSON artifact for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: tn-holidays-candidate-${{ steps.generate.outputs.year }}
+          path: /tmp/tn_holidays_candidate.json
+          retention-days: 30
